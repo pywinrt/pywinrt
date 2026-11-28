@@ -23,6 +23,7 @@
 #include "interp.h"
 #include "objects.h"
 #include "prelude.h"
+#include "resolve.h"
 #include "structs.h"
 #include "table.h"
 

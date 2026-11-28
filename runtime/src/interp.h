@@ -498,6 +498,4 @@ namespace py::interp
     PyObject* convert_out(projection& owner, arg_desc& arg, void* storage) noexcept;
 
     void release_value(arg_desc const& arg, void* storage) noexcept;
-
-    type_entry* resolve(projection& owner, uint32_t type, type_entry*& cache) noexcept;
 } // namespace py::interp

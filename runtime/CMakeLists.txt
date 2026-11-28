@@ -39,6 +39,7 @@ set(WINRT_RUNTIME_SOURCES
     "${WINRT_RUNTIME_SRC_PATH}/pycollections.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/pymapping.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/pysequence.cpp"
+    "${WINRT_RUNTIME_SRC_PATH}/resolve.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/runtime.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/shapes.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/structs.cpp"

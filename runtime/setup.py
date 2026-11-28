@@ -71,6 +71,7 @@ setup(
                 "src/pycollections.cpp",
                 "src/pymapping.cpp",
                 "src/pysequence.cpp",
+                "src/resolve.cpp",
                 "src/runtime.cpp",
                 "src/shapes.cpp",
                 "src/structs.cpp",

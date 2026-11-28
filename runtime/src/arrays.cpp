@@ -26,6 +26,7 @@
 #include "interp.h"
 #include "numerics-buffer.h"
 #include "prelude.h"
+#include "resolve.h"
 #include "runtime.h"
 #include "structs.h"
 #include "table.h"

@@ -27,6 +27,7 @@
 #include "handles.h"
 #include "implements.h"
 #include "interp.h"
+#include "resolve.h"
 #include "table.h"
 
 #include <cstdint>

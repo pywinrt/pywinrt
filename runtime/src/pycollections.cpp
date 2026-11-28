@@ -24,6 +24,7 @@
 #include "pycollections.h"
 #include "pymapping.h"
 #include "pysequence.h"
+#include "resolve.h"
 #include "table.h"
 
 #include <algorithm>

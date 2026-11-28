@@ -29,6 +29,7 @@
 #include "implements.h"
 #include "interp.h"
 #include "prelude.h"
+#include "resolve.h"
 #include "shapes.h"
 #include "table.h"
 #include "types.h"
