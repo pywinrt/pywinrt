@@ -42,13 +42,9 @@ namespace py::interp::numerics
          */
         uint8_t* floats_of(PyObject* self) noexcept
         {
-            auto const entry = find_type_entry(Py_TYPE(self));
+            auto const entry = instance_entry(self);
             if (!entry)
             {
-                PyErr_Format(
-                    PyExc_TypeError,
-                    "'%s' is not a type a projection table built",
-                    Py_TYPE(self)->tp_name);
                 return nullptr;
             }
 

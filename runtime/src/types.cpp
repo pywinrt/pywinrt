@@ -308,6 +308,27 @@ namespace py::interp
         return it == s->type_entries.end() ? nullptr : it->second;
     }
 
+    /**
+     * The type entry of exactly the type @p self is a value of, not of a base
+     * it derives from.
+     *
+     * @returns @c nullptr with a @c TypeError set when there is none.
+     */
+    type_entry* instance_entry(PyObject* self) noexcept
+    {
+        auto const entry = find_type_entry(Py_TYPE(self));
+        if (!entry)
+        {
+            PyErr_Format(
+                PyExc_TypeError,
+                "'%s' is not a type a projection table built",
+                Py_TYPE(self)->tp_name);
+            return nullptr;
+        }
+
+        return entry;
+    }
+
     // ----- building the types of a namespace -------------------------------
 
     /**

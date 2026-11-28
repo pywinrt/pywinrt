@@ -41,24 +41,6 @@ namespace py::interp::numerics
     namespace
     {
         /**
-         * The entry of the struct @p self is an instance of.
-         */
-        type_entry* instance_entry(PyObject* self) noexcept
-        {
-            auto const entry = find_type_entry(Py_TYPE(self));
-            if (!entry)
-            {
-                PyErr_Format(
-                    PyExc_TypeError,
-                    "'%s' is not a type a projection table built",
-                    Py_TYPE(self)->tp_name);
-                return nullptr;
-            }
-
-            return entry;
-        }
-
-        /**
          * The entry of the struct whose number slot is being called, found
          * from whichever operand is of it.
          *

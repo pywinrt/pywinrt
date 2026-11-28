@@ -783,13 +783,9 @@ namespace py::interp
          */
         Py_hash_t struct_hash(PyObject* self) noexcept
         {
-            auto const info = find_type_entry(Py_TYPE(self));
+            auto const info = instance_entry(self);
             if (!info)
             {
-                PyErr_Format(
-                    PyExc_TypeError,
-                    "'%s' is not a struct this runtime built",
-                    Py_TYPE(self)->tp_name);
                 return -1;
             }
 
@@ -812,10 +808,9 @@ namespace py::interp
                 return nullptr;
             }
 
-            auto const info = find_type_entry(Py_TYPE(self));
+            auto const info = instance_entry(self);
             if (!info)
             {
-                PyErr_SetString(PyExc_TypeError, "not a projected struct");
                 return nullptr;
             }
 
@@ -964,13 +959,9 @@ namespace py::interp
          */
         PyObject* struct_unpack(PyObject* self, PyObject* /*unused*/) noexcept
         {
-            auto const info = find_type_entry(Py_TYPE(self));
+            auto const info = instance_entry(self);
             if (!info)
             {
-                PyErr_Format(
-                    PyExc_TypeError,
-                    "'%s' is not a struct this runtime built",
-                    Py_TYPE(self)->tp_name);
                 return nullptr;
             }
 

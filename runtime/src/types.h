@@ -30,6 +30,8 @@ namespace py::interp
 
     type_entry* find_type_entry(PyTypeObject* type) noexcept;
 
+    type_entry* instance_entry(PyObject* self) noexcept;
+
     type_entry* ensure_entry(projection& proj, uint32_t index) noexcept;
 
     type_entry* ensure_named_entry(projection& proj, uint32_t index) noexcept;
