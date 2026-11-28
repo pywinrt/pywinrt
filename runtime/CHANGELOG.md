@@ -12,6 +12,7 @@ repository](../CHANGELOG.md).
 
 ### Fixed
 - `get_activation_factory()` refuses the metaclass of a runtime class.
+- A composable subclass refuses an `_I` wrapper or `Object` subclass as a base.
 
 ## [4.2.1] - 2026-11-23
 

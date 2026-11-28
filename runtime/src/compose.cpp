@@ -706,6 +706,20 @@ namespace py::interp
         }
 
         /**
+         * Raises the @c TypeError for @p base, which @p cls adds to the WinRT
+         * class it is composed into and which is no WinRT interface.
+         */
+        void set_added_base_error(PyTypeObject* cls, PyTypeObject* base) noexcept
+        {
+            PyErr_Format(
+                PyExc_TypeError,
+                "'%s' cannot derive from '%s', because a class derived from "
+                "a WinRT class can add only WinRT interfaces to it",
+                cls->tp_name,
+                base->tp_name);
+        }
+
+        /**
          * Refuses @p cls unless every base it adds to the WinRT class it is
          * composed into is a WinRT interface, which the object implements
          * itself. That class's own bases, and the Python classes already
@@ -714,10 +728,16 @@ namespace py::interp
          */
         bool check_composed_bases(PyTypeObject* cls) noexcept
         {
+            // A class that gets here derives from a composable class. Every
+            // valid base has the layout of object or derives from that class,
+            // so the class is in this one's chain of base classes unless a base
+            // before it has the same layout and takes its place, which makes
+            // that base no WinRT interface.
             auto const* const composed = class_of(cls);
             if (!composed)
             {
-                return true;
+                set_added_base_error(cls, cls->tp_base);
+                return false;
             }
 
             auto* const object_type = get_object_type();
@@ -746,9 +766,12 @@ namespace py::interp
                     continue;
                 }
 
-                if (auto const* const entry = find_type_entry(base))
+                if (find_type_entry(base))
                 {
-                    if (entry->category == table::category::interface_)
+                    // The abstract type of an interface, which a Python class
+                    // implements, rather than the wrapper a value of it comes
+                    // back as.
+                    if (interface_of(base))
                     {
                         continue;
                     }
@@ -778,12 +801,7 @@ namespace py::interp
                     return false;
                 }
 
-                PyErr_Format(
-                    PyExc_TypeError,
-                    "'%s' cannot derive from '%s', because a class derived from "
-                    "a WinRT class can add only WinRT interfaces to it",
-                    cls->tp_name,
-                    base->tp_name);
+                set_added_base_error(cls, base);
                 return false;
             }
 

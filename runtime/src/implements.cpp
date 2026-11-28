@@ -379,22 +379,22 @@ namespace py::interp
                    == *static_cast<winrt::guid const*>(entry.guid);
         }
 
-        /**
-         * The interface @p type is the abstract type of, or @c nullptr.
-         *
-         * Every projected interface has two Python types: the wrapper a value
-         * of it comes back as, bound to the underscored name, and the
-         * abstract type a Python implementation derives from, bound to the
-         * public one. Only the second says anything about what the object
-         * behind it can answer.
-         */
-        type_entry* interface_of(PyTypeObject* type) noexcept
-        {
-            auto* const entry = find_type_entry(type);
-
-            return entry && entry->implements.get() == type ? entry : nullptr;
-        }
     } // namespace
+
+    /**
+     * The interface @p type is the abstract type of, or @c nullptr.
+     *
+     * Every projected interface has two Python types: the wrapper a value of
+     * it comes back as, bound to the underscored name, and the abstract type a
+     * Python implementation derives from, bound to the public one. Only the
+     * second says anything about what the object behind it can answer.
+     */
+    type_entry* interface_of(PyTypeObject* type) noexcept
+    {
+        auto* const entry = find_type_entry(type);
+
+        return entry && entry->implements.get() == type ? entry : nullptr;
+    }
 
     int32_t tearoff::invoke(uint16_t slot, void* args) noexcept
     {

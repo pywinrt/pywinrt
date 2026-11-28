@@ -85,6 +85,8 @@ namespace py::interp
         reverse_call& calls,
         std::vector<tearoff>& tearoffs);
 
+    type_entry* interface_of(PyTypeObject* type) noexcept;
+
     bool implements_interfaces(PyTypeObject* type) noexcept;
 
     bool collect_interfaces(PyTypeObject* type, std::vector<type_entry*>& found);

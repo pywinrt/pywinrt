@@ -6,6 +6,7 @@ from typing import Any, Generic, Self, TypeVar
 from uuid import UUID
 
 import test_winrt.testcomponent as tc
+from winrt.system import Object
 from winrt.system.hresult import PYWINRT_E_UNRAISABLE_PYTHON_EXCEPTION
 import winrt.windows.foundation as wf
 import winrt.windows.foundation.collections as wfc
@@ -333,6 +334,86 @@ class TestComposable(unittest.TestCase):
         ):
 
             class _(tc.Override, Generic[T]):
+                pass
+
+    def test_the_wrapper_of_an_interface_is_refused(self) -> None:
+        # The type a value of an interface comes back as is not the interface,
+        # which is the type bound to the public name.
+        with self.assertRaisesRegex(
+            TypeError,
+            r"^'_' cannot derive from '.*\._IMapView', because a class derived "
+            r"from a WinRT class can add only WinRT interfaces to it$",
+        ):
+
+            class _(tc.Composable, wfc._IMapView):  # type: ignore[name-defined]
+                pass
+
+    def test_the_wrapper_of_an_interface_is_refused_before_the_class(self) -> None:
+        # The wrapper has the layout of a WinRT class, so ahead of the class it
+        # is the base that the class takes its layout from.
+        with self.assertRaisesRegex(
+            TypeError,
+            r"^'_' cannot derive from '.*\._IMapView', because a class derived "
+            r"from a WinRT class can add only WinRT interfaces to it$",
+        ):
+
+            class _(wfc._IMapView, tc.Composable):  # type: ignore[name-defined]
+                pass
+
+    def test_the_wrapper_of_an_interface_is_refused_before_a_derived_class(
+        self,
+    ) -> None:
+        class D(tc.Composable):
+            pass
+
+        with self.assertRaisesRegex(
+            TypeError,
+            r"^'_' cannot derive from '.*\._IMapView', because a class derived "
+            r"from a WinRT class can add only WinRT interfaces to it$",
+        ):
+
+            class _(wfc._IMapView, D):  # type: ignore[name-defined]
+                pass
+
+    def test_a_subclass_of_the_wrapper_is_refused_after_the_class(self) -> None:
+        class W(wfc._IMapView):  # type: ignore[name-defined]
+            pass
+
+        with self.assertRaisesRegex(
+            TypeError,
+            r"^'_' cannot derive from 'W', because a class derived "
+            r"from a WinRT class can add only WinRT interfaces to it$",
+        ):
+
+            class _(tc.Composable, W):
+                pass
+
+    def test_a_subclass_of_the_wrapper_is_refused_before_the_class(self) -> None:
+        # Named as itself, rather than as the wrapper whose layout it has.
+        class W(wfc._IMapView):  # type: ignore[name-defined]
+            pass
+
+        with self.assertRaisesRegex(
+            TypeError,
+            r"^'_' cannot derive from 'W', because a class derived "
+            r"from a WinRT class can add only WinRT interfaces to it$",
+        ):
+
+            class _(W, tc.Composable):
+                pass
+
+    def test_a_subclass_of_object_is_refused(self) -> None:
+        # It has the layout of a WinRT class and no type entry.
+        class P(Object):
+            pass
+
+        with self.assertRaisesRegex(
+            TypeError,
+            r"^'_' cannot derive from 'P', because a class derived "
+            r"from a WinRT class can add only WinRT interfaces to it$",
+        ):
+
+            class _(P, tc.Composable):
                 pass
 
     def test_a_python_base_is_refused_after_a_derived_class(self) -> None:
