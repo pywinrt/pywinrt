@@ -507,6 +507,14 @@ class TestActivationFactory(unittest.TestCase):
         ):
             interop.get_activation_factory(tc.Override, Derived)
 
+    def test_the_metaclass_of_a_runtime_class_is_no_iid(self) -> None:
+        # Its instances are classes, not values that hold an interface.
+        with self.assertRaisesRegex(
+            TypeError,
+            r"^'.*Uri_Static' is not a type a projection table gives values of$",
+        ):
+            interop.get_activation_factory(Uri, type(Uri))  # type: ignore[arg-type]
+
     def test_not_an_iid(self) -> None:
         with self.assertRaisesRegex(
             TypeError,
@@ -516,7 +524,7 @@ class TestActivationFactory(unittest.TestCase):
             interop.get_activation_factory(Uri, 42)  # type: ignore[arg-type]
 
     def test_not_a_runtime_class(self) -> None:
-        for cls in (IStringable, Point, int):
+        for cls in (IStringable, Point, int, type(Uri)):
             with (
                 self.subTest(cls=cls),
                 self.assertRaisesRegex(TypeError, "is not a runtime class"),

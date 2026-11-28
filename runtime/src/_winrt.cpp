@@ -81,13 +81,6 @@ namespace py::cpp::_winrt
                 continue;
             }
 
-            // The metaclass that carries a class's statics is remembered with
-            // the class's entry, and it implements nothing.
-            if (reinterpret_cast<PyTypeObject*>(base) == entry->statics.get())
-            {
-                continue;
-            }
-
             if (matches(entry->guid))
             {
                 return true;

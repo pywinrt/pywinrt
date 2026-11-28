@@ -99,13 +99,6 @@ namespace
             return not_an_object_type(name);
         }
 
-        // The metaclass that carries a class's statics is remembered with the
-        // class's entry, and no value is of it.
-        if (type == info->statics.get())
-        {
-            return not_an_object_type(name);
-        }
-
         return info;
     }
 

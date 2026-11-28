@@ -202,8 +202,7 @@ namespace py::cpp::_winrt
         /// The descriptor a projected type was built from, which is how the
         /// call path gets from the type of a value back to what the table said
         /// about it. One descriptor can be here more than once: an interface
-        /// registers both its wrapper and its abstract type, and a class with
-        /// statics registers its metaclass as well.
+        /// registers both its wrapper and its abstract type.
         std::unordered_map<PyTypeObject*, py::interp::type_entry*> type_entries;
         /// The Python type of each concrete parameterized interface, by the
         /// WinRT signature of the instance. Borrowed: the entry that built one

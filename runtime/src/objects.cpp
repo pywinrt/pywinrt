@@ -1047,11 +1047,6 @@ namespace py::interp
             return false;
         }
 
-        if (entry.statics && !remember(entry, entry.statics.get()))
-        {
-            return false;
-        }
-
         if (!bind_methods(collected, entry.py_type.get(), metaclass))
         {
             return false;
