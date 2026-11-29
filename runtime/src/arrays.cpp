@@ -89,14 +89,18 @@ namespace py::interp
                 arg_desc member{};
                 member.code = field.code;
                 member.type = field.type;
-                member.info = field.info;
+                member.info = load_published(field.info);
 
+                auto const cached = member.info;
                 if (!append_format(owner, member, out))
                 {
                     return false;
                 }
 
-                field.info = member.info;
+                if (member.info != cached)
+                {
+                    publish(field.info, member.info);
+                }
 
                 auto const name = PyUnicode_AsUTF8(field.name);
                 if (!name)
