@@ -4,7 +4,7 @@
 
 #include "handles.h"
 
-#include "interp.h"
+#include "dispatch.h"
 
 #include <atomic>
 #include <cstddef>

@@ -23,10 +23,10 @@
 #include <Python.h>
 
 #include "callbacks.h"
+#include "dispatch.h"
 #include "errors.h"
 #include "handles.h"
 #include "implements.h"
-#include "interp.h"
 #include "resolve.h"
 #include "table.h"
 

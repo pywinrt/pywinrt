@@ -6,7 +6,7 @@
 
 #include <Python.h>
 
-#include "interp.h"
+#include "dispatch.h"
 #include "numerics.h"
 
 #include <span>

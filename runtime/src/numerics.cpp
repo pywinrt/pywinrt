@@ -21,8 +21,8 @@
 // on that toolchain rather than keeping the runtime from linking at all.
 
 #include "convert.h"
+#include "dispatch.h"
 #include "handles.h"
-#include "interp.h"
 #include "numerics-traits.h"
 #include "numerics-values.h"
 #include "numerics.h"

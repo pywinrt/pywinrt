@@ -15,10 +15,10 @@
 
 #include "_winrt.h"
 #include "convert.h"
+#include "dispatch.h"
 #include "errors.h"
 #include "generics.h"
 #include "handles.h"
-#include "interp.h"
 #include "metaclass.h"
 #include "members.h"
 #include "prelude.h"

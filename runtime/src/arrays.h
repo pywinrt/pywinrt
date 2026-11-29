@@ -24,7 +24,7 @@
 
 #include "wrappers.h"
 
-#include "interp.h"
+#include "dispatch.h"
 
 #include <cstdint>
 #include <memory>

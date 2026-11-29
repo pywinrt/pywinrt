@@ -14,8 +14,8 @@
 #include <Python.h>
 
 #include "convert.h"
+#include "dispatch.h"
 #include "errors.h"
-#include "interp.h"
 #include "numerics-traits.h"
 #include "numerics.h"
 #include "structs.h"

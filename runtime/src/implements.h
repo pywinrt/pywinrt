@@ -23,7 +23,7 @@
 
 #include <Python.h>
 
-#include "interp.h"
+#include "dispatch.h"
 #include "shapes.h"
 
 #include <cstdint>

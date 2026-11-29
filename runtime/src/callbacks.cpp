@@ -15,10 +15,10 @@
 
 #include "arrays.h"
 #include "callbacks.h"
+#include "dispatch-convert.h"
+#include "dispatch.h"
 #include "errors.h"
 #include "handles.h"
-#include "interp-convert.h"
-#include "interp.h"
 #include "prelude.h"
 #include "table.h"
 

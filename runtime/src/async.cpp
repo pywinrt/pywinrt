@@ -20,8 +20,8 @@
 
 #include "_winrt.h"
 #include "async.h"
+#include "dispatch.h"
 #include "handles.h"
-#include "interp.h"
 #include "prelude.h"
 
 #include <atomic>

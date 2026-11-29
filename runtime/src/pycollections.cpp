@@ -16,10 +16,10 @@
 #include <Python.h>
 
 #include "callbacks.h"
+#include "dispatch.h"
 #include "errors.h"
 #include "handles.h"
 #include "implements.h"
-#include "interp.h"
 #include "prelude.h"
 #include "pycollections.h"
 #include "pymapping.h"

@@ -7,11 +7,11 @@
 
 #include "_winrt.h"
 #include "convert.h"
+#include "dispatch.h"
 #include "errors.h"
 #include "handles.h"
 #include "implements.h"
 #include "interop.h"
-#include "interp.h"
 #include "objects.h"
 #include "prelude.h"
 #include "runtime.h"

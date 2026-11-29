@@ -13,9 +13,9 @@
 
 #include "_winrt.h"
 #include "arrays.h"
+#include "dispatch.h"
 #include "errors.h"
 #include "handles.h"
-#include "interp.h"
 #include "members.h"
 #include "objects.h"
 #include "prelude.h"

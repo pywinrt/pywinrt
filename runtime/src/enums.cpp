@@ -2,9 +2,9 @@
 
 #include <Python.h>
 
+#include "dispatch.h"
 #include "enums.h"
 #include "handles.h"
-#include "interp.h"
 #include "table.h"
 #include "types.h"
 

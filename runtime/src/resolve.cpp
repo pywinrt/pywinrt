@@ -11,10 +11,10 @@
 #include <Python.h>
 
 #include "_winrt.h"
+#include "dispatch.h"
 #include "errors.h"
 #include "generics.h"
 #include "handles.h"
-#include "interp.h"
 #include "resolve.h"
 #include "runtime.h"
 #include "table.h"

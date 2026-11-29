@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "interp.h"
+#include "dispatch.h"
 
 #include <cstdint>
 
