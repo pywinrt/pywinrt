@@ -81,6 +81,32 @@ blittable = tc.Blittable(*fields)
 """
 )
 
+# a struct that holds a string and an IReference<Int64>, which is what has to
+# be duplicated, boxed and released, and the tuple of the same fields
+NON_BLITTABLE = (
+    TESTS
+    + """
+fields = (True, "b", "c", 4)
+non_blittable = tc.NonBlittable(*fields)
+echo = lambda a, b: (a, b)
+"""
+)
+
+# an operation that has already completed
+COMPLETED = """
+op = tc.TestRunner.create_async_operation(0, 42)
+op.get()
+"""
+
+# WinRT arrays, which the runtime holds as the ABI does and converts an
+# element at a time
+ARRAYS = """
+from winrt.system import Array, Int32
+strings = Array(str, ["item0", "item1", "item2"])
+integers = Array(Int32, range(16))
+structs = [tc.NonBlittable(True, "b", f"item{i}", i) for i in range(16)]
+"""
+
 FULL_VECTOR = (
     VECTOR
     + f"""
@@ -191,6 +217,60 @@ CASES = (
         STRUCTS,
         "tests.param13(fields, blittable)",
     ),
+    # A field read from a struct wrapper, which converts it without taking
+    # what the wrapper holds: a scalar, and a string, whose characters are
+    # copied into a str.
+    Case("struct field get", 200_000, 1, STRUCTS, "blittable.a"),
+    Case("struct string field get", 200_000, 1, NON_BLITTABLE, "non_blittable.c"),
+    # Param14() is Param13() for a struct that holds a string and an
+    # IReference<Int64>, so a wrapper is copied with its resources and the
+    # tuple is stored a field at a time, boxing the integer, and released
+    # once the call is over.
+    Case(
+        "struct with resources in, out",
+        100_000,
+        1,
+        NON_BLITTABLE,
+        "tests.param14(non_blittable, non_blittable)",
+    ),
+    Case(
+        "struct with resources, passing a tuple",
+        50_000,
+        1,
+        NON_BLITTABLE,
+        "tests.param14(fields, non_blittable)",
+    ),
+    # the struct the other way: WinRT passes it to a Python callable, which
+    # hands it back
+    Case(
+        "struct delegate invoked once",
+        100_000,
+        1,
+        NON_BLITTABLE,
+        "tests.param14_call(echo)",
+    ),
+    # an enum output, which calls the enum type with the integer
+    Case(
+        "enum property get",
+        200_000,
+        1,
+        COMPLETED,
+        "op.status",
+    ),
+    # an element of a WinRT array read and written, which copies and releases
+    # what the element holds
+    Case("Array[str] get", 200_000, 1, ARRAYS, "strings[1]"),
+    Case("Array[str] set", 200_000, 1, ARRAYS, 'strings[1] = "item"'),
+    # an array of structs that hold resources built and released, and the PEP
+    # 3118 format an array of integers exports
+    Case(
+        "Array[NonBlittable] make",
+        20_000,
+        1,
+        ARRAYS,
+        "Array(tc.NonBlittable, structs)",
+    ),
+    Case("Array[Int32] memoryview", 200_000, 1, ARRAYS, "memoryview(integers)"),
     # the other direction: a Python callable handed to WinRT as a delegate.
     # Param7Call() takes one, invokes it once with an integer and checks what
     # comes back, so this prices building the delegate, one call from WinRT
