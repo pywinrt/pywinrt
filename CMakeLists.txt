@@ -38,8 +38,12 @@ link_libraries("RuntimeObject.lib")
 # /GR- (-fno-rtti): nothing built here uses dynamic_cast or typeid, but MSVC
 # emits RTTI data anyway, most of it type descriptors in writable .data, which
 # only makes a module larger.
+#
+# /we4062: a switch over an enum with no default that misses an enumerator is
+# an error, as the -Wswitch of -Wall makes it for GCC and clang. MSVC has the
+# warning off even at /W4.
 if (MSVC)
-    add_compile_options(/bigobj /permissive- /W4 /WX /Gy /GR-)
+    add_compile_options(/bigobj /permissive- /W4 /WX /Gy /GR- /we4062)
 else()
     add_compile_options(-Werror -Wall -Wextra -fno-rtti)
 
