@@ -437,13 +437,16 @@ namespace py::interp
     /**
      * Wraps the struct at @p blob in its Python type and takes what it holds,
      * leaving @p blob empty. This is what a value WinRT has just handed over
-     * wants: nothing is duplicated and nothing is left to release.
+     * wants: nothing is duplicated and nothing is left to release. When the
+     * wrapper cannot be made, what @p blob holds is released instead, so it
+     * is taken either way.
      */
     PyObject* struct_take_python(type_entry& info, void* blob) noexcept
     {
         auto const self = info.py_type.get()->tp_alloc(info.py_type.get(), 0);
         if (!self)
         {
+            release_struct(info, blob);
             return nullptr;
         }
 
