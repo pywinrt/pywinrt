@@ -57,6 +57,23 @@ namespace py::table
         {
             throw format_error(std::move(message));
         }
+
+        /**
+         * Refuses @p code if this runtime does not know it, naming the record
+         * of @p kind at @p index that holds it. A newer format minor is refused
+         * before this, so only a corrupt table or a bug in the generator has
+         * such a code.
+         */
+        void check_type_code(uint32_t code, char const* kind, uint32_t index)
+        {
+            if (code >= type_code_count)
+            {
+                fail(
+                    std::string("table ") + kind + " " + std::to_string(index)
+                    + " has type code " + std::to_string(code)
+                    + ", which this runtime does not know");
+            }
+        }
     } // namespace
 
     // ----- file -----------------------------------------------------------
@@ -158,6 +175,16 @@ namespace py::table
         constant_count_ = constants_.size / constant_record_size;
         guid_count_ = guids_.size / 16;
         ref_count_ = refs_.size / 4;
+
+        for (uint32_t i = 0; i < param_count_; i++)
+        {
+            check_type_code(param_word(i, 1), "parameter", i);
+        }
+
+        for (uint32_t i = 0; i < field_count_; i++)
+        {
+            check_type_code(field_word(i, 2), "field", i);
+        }
     }
 
     file::section file::find_section(char const (&tag)[5], uint32_t record_size) const

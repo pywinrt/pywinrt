@@ -27,7 +27,7 @@ from typing import Any
 import test_winrt.testcomponent as tc
 import winrt._winrt
 import winrt.runtime._internals
-from winrt.table import build, parse
+from winrt.table import TYPE_CODES, build, parse
 
 from ._tables import (
     CATEGORY_STRUCT,
@@ -142,6 +142,30 @@ class TestTableFormat(unittest.TestCase):
 
         with self.assertRaises(ImportError):
             winrt._winrt.read_table(bytes(data))
+
+    def test_rejects_an_unknown_type_code(self) -> None:
+        """The first type code past the last one this runtime knows."""
+        unknown = len(TYPE_CODES)
+        data = find_table("test_winrt", "testcomponent")
+        count, directory = struct.unpack_from("<II", data, 16)
+        offsets = {
+            data[entry : entry + 4]: struct.unpack_from("<I", data, entry + 4)[0]
+            for entry in range(directory, directory + count * 12, 12)
+        }
+
+        # the type code is the second word of a parameter record and the third
+        # of a field record
+        for tag, word, kind in ((b"PARM", 1, "parameter"), (b"FLDS", 2, "field")):
+            with self.subTest(record=kind):
+                corrupt = bytearray(data)
+                struct.pack_into("<I", corrupt, offsets[tag] + word * 4, unknown)
+
+                with self.assertRaises(ImportError) as caught:
+                    winrt._winrt.read_table(bytes(corrupt))
+
+                self.assertIn(
+                    f"table {kind} 0 has type code {unknown},", str(caught.exception)
+                )
 
     def test_rejects_another_census(self) -> None:
         """

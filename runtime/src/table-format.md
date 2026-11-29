@@ -666,6 +666,7 @@ A reader checks, before it trusts anything:
   that the census revision is not ahead of its own
 - that both shape id limits are within the arrays in `shapes-generated.h`
 - that the string blob begins with a NUL and ends with a NUL
+- that every parameter and struct field has a type code it knows
 
 Everything else - a type ref, a list, a string ref - is bounds checked where it
 is read, and an out of range reference raises rather than reading past the end.

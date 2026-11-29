@@ -93,7 +93,9 @@ namespace py::table
      * How many type codes there are, one more than the last. A code added to
      * the enum without updating this fails the static_assert on the size of
      * code_rows in type-codes.h once its row is added, and C4062 for MSVC and
-     * -Wswitch for GCC and clang name a switch that misses its case.
+     * -Wswitch for GCC and clang name a switch that misses its case. If
+     * neither this nor code_rows was updated, file::file() refuses a table
+     * that holds the code.
      */
     inline constexpr uint32_t type_code_count
         = static_cast<uint32_t>(type_code::reference) + 1;
