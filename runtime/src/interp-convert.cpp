@@ -62,10 +62,40 @@ namespace py::interp
                 return convert(load<uint32_t>(storage));
             case table::type_code::event_token:
                 return convert(load<int64_t>(storage));
-            default:
-                // enum32 and hresult, which are both a signed 32 bit integer.
+            case table::type_code::hresult:
+            case table::type_code::enum32:
                 return convert(load<int32_t>(storage));
+            case table::type_code::void_:
+            case table::type_code::boolean:
+            case table::type_code::int8:
+            case table::type_code::uint8:
+            case table::type_code::int16:
+            case table::type_code::uint16:
+            case table::type_code::int32:
+            case table::type_code::uint32:
+            case table::type_code::int64:
+            case table::type_code::uint64:
+            case table::type_code::single:
+            case table::type_code::double_:
+            case table::type_code::char16:
+            case table::type_code::string:
+            case table::type_code::guid:
+            case table::type_code::object:
+            case table::type_code::datetime:
+            case table::type_code::timespan:
+            case table::type_code::struct_:
+            case table::type_code::interface_:
+            case table::type_code::class_:
+            case table::type_code::delegate:
+            case table::type_code::generic:
+            case table::type_code::reference:
+            case table::type_code::count:
+                break;
             }
+
+            // No other code is asked for. One that is reads as a signed 32
+            // bit integer, as enum32 and hresult are.
+            return convert(load<int32_t>(storage));
         }
     } // namespace
 
@@ -364,13 +394,16 @@ namespace py::interp
             store_widened(frame.args, arg.offset, reinterpret_cast<uintptr_t>(abi));
             return;
         }
-        default:
-            PyErr_Format(
-                PyExc_NotImplementedError,
-                "no conversion for type code %d",
-                static_cast<int>(arg.code));
-            throw python_exception();
+        case table::type_code::void_:
+        case table::type_code::count:
+            break;
         }
+
+        PyErr_Format(
+            PyExc_NotImplementedError,
+            "no conversion for type code %d",
+            static_cast<int>(arg.code));
+        throw python_exception();
     }
 
     /**
@@ -530,13 +563,16 @@ namespace py::interp
                 // original.
                 return struct_take_python(*info, storage);
             }
-            default:
-                PyErr_Format(
-                    PyExc_NotImplementedError,
-                    "no conversion for type code %d",
-                    static_cast<int>(arg.code));
-                return nullptr;
+            case table::type_code::void_:
+            case table::type_code::count:
+                break;
             }
+
+            PyErr_Format(
+                PyExc_NotImplementedError,
+                "no conversion for type code %d",
+                static_cast<int>(arg.code));
+            return nullptr;
         }
         catch (...)
         {
@@ -710,7 +746,27 @@ namespace py::interp
 
             return struct_to_python(*info, storage);
         }
-        default:
+        case table::type_code::void_:
+        case table::type_code::boolean:
+        case table::type_code::int8:
+        case table::type_code::uint8:
+        case table::type_code::int16:
+        case table::type_code::uint16:
+        case table::type_code::int32:
+        case table::type_code::uint32:
+        case table::type_code::int64:
+        case table::type_code::uint64:
+        case table::type_code::single:
+        case table::type_code::double_:
+        case table::type_code::char16:
+        case table::type_code::guid:
+        case table::type_code::hresult:
+        case table::type_code::event_token:
+        case table::type_code::datetime:
+        case table::type_code::timespan:
+        case table::type_code::enum32:
+        case table::type_code::enum_u32:
+        case table::type_code::count:
             break;
         }
 
@@ -888,12 +944,15 @@ namespace py::interp
 
             return;
         }
-        default:
-            PyErr_Format(
-                PyExc_NotImplementedError,
-                "no conversion for type code %d",
-                static_cast<int>(code));
-            throw python_exception();
+        case table::type_code::void_:
+        case table::type_code::count:
+            break;
         }
+
+        PyErr_Format(
+            PyExc_NotImplementedError,
+            "no conversion for type code %d",
+            static_cast<int>(code));
+        throw python_exception();
     }
 } // namespace py::interp

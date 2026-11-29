@@ -155,9 +155,23 @@ namespace py::interp
             case table::type_code::timespan:
                 return winrt::box_value(
                     convert_to<winrt::Windows::Foundation::TimeSpan>(value));
-            default:
-                return nullptr;
+            case table::type_code::void_:
+            case table::type_code::hresult:
+            case table::type_code::event_token:
+            case table::type_code::object:
+            case table::type_code::enum32:
+            case table::type_code::enum_u32:
+            case table::type_code::struct_:
+            case table::type_code::interface_:
+            case table::type_code::class_:
+            case table::type_code::delegate:
+            case table::type_code::generic:
+            case table::type_code::reference:
+            case table::type_code::count:
+                break;
             }
+
+            return nullptr;
         }
     } // namespace
 
