@@ -167,10 +167,10 @@ namespace py::interp
             case table::type_code::delegate:
             case table::type_code::generic:
             case table::type_code::reference:
-                break;
+                return nullptr;
             }
 
-            return nullptr;
+            table::unknown_type_code();
         }
     } // namespace
 

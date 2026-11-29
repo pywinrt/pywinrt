@@ -51,6 +51,18 @@ namespace py::interp
         }
 
         /**
+         * Sets a NotImplementedError naming @p code, a type code that has no
+         * conversion.
+         */
+        void set_no_conversion_error(table::type_code code) noexcept
+        {
+            PyErr_Format(
+                PyExc_NotImplementedError,
+                "no conversion for type code %d",
+                static_cast<int>(code));
+        }
+
+        /**
          * The integer behind a value whose Python type is built by calling it
          * with one: an enum member's number, an HRESULT, an event token.
          */
@@ -62,9 +74,10 @@ namespace py::interp
                 return convert(load<uint32_t>(storage));
             case table::type_code::event_token:
                 return convert(load<int64_t>(storage));
+            // hresult and enum32 are signed 32 bit integers. No other code is
+            // asked for, and one that is reads the same way.
             case table::type_code::hresult:
             case table::type_code::enum32:
-                return convert(load<int32_t>(storage));
             case table::type_code::void_:
             case table::type_code::boolean:
             case table::type_code::int8:
@@ -89,12 +102,10 @@ namespace py::interp
             case table::type_code::delegate:
             case table::type_code::generic:
             case table::type_code::reference:
-                break;
+                return convert(load<int32_t>(storage));
             }
 
-            // No other code is asked for. One that is reads as a signed 32
-            // bit integer, as enum32 and hresult are.
-            return convert(load<int32_t>(storage));
+            table::unknown_type_code();
         }
     } // namespace
 
@@ -394,14 +405,11 @@ namespace py::interp
             return;
         }
         case table::type_code::void_:
-            break;
+            set_no_conversion_error(arg.code);
+            throw python_exception();
         }
 
-        PyErr_Format(
-            PyExc_NotImplementedError,
-            "no conversion for type code %d",
-            static_cast<int>(arg.code));
-        throw python_exception();
+        table::unknown_type_code();
     }
 
     /**
@@ -564,14 +572,11 @@ namespace py::interp
                 return struct_take_python(*info, storage);
             }
             case table::type_code::void_:
-                break;
+                set_no_conversion_error(arg.code);
+                return nullptr;
             }
 
-            PyErr_Format(
-                PyExc_NotImplementedError,
-                "no conversion for type code %d",
-                static_cast<int>(arg.code));
-            return nullptr;
+            table::unknown_type_code();
         }
         catch (...)
         {
@@ -731,13 +736,12 @@ namespace py::interp
         case table::type_code::reference:
         {
             auto const abi = load<void*>(storage);
-            if (!abi)
+            if (abi)
             {
-                break;
+                static_cast<::IUnknown*>(abi)->AddRef();
             }
 
-            static_cast<::IUnknown*>(abi)->AddRef();
-            break;
+            return convert_out(owner, arg, storage);
         }
         case table::type_code::struct_:
         {
@@ -769,10 +773,10 @@ namespace py::interp
         case table::type_code::timespan:
         case table::type_code::enum32:
         case table::type_code::enum_u32:
-            break;
+            return convert_out(owner, arg, storage);
         }
 
-        return convert_out(owner, arg, storage);
+        table::unknown_type_code();
     }
 
     /**
@@ -947,13 +951,10 @@ namespace py::interp
             return;
         }
         case table::type_code::void_:
-            break;
+            set_no_conversion_error(code);
+            throw python_exception();
         }
 
-        PyErr_Format(
-            PyExc_NotImplementedError,
-            "no conversion for type code %d",
-            static_cast<int>(code));
-        throw python_exception();
+        table::unknown_type_code();
     }
 } // namespace py::interp

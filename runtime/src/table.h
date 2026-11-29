@@ -16,6 +16,7 @@
 
 #include <Python.h>
 
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -99,6 +100,38 @@ namespace py::table
      */
     inline constexpr uint32_t type_code_count
         = static_cast<uint32_t>(type_code::reference) + 1;
+
+    /**
+     * Marks the end of a switch over a type code whose cases each return or
+     * throw, which no value reaches. file::file() refuses a table that holds a
+     * code at or past type_code_count, so every code read from a table is one
+     * the switch lists.
+     *
+     * Reaching it anyway is undefined behavior, which is what lets the
+     * optimizer drop the check that a code is in range before the switch jumps
+     * through its table. It also tells the compiler that the switch does not
+     * fall off the end of its function, for MSVC's C4715 and for
+     * -Wreturn-type. MSVC keeps a call to it, and the range check with it,
+     * unless it is __forceinline, which is how its standard library declares
+     * std::unreachable().
+     *
+     * A debug build, one without NDEBUG, checks it with assert(), so a case
+     * that breaks out of its switch rather than returning fails there instead
+     * of running on.
+     */
+#if defined(_MSC_VER) && !defined(__clang__)
+    [[noreturn]] __forceinline void unknown_type_code() noexcept
+    {
+        assert(false && "a switch over a type code fell off its end");
+        __assume(false);
+    }
+#else
+    [[noreturn]] inline void unknown_type_code() noexcept
+    {
+        assert(false && "a switch over a type code fell off its end");
+        __builtin_unreachable();
+    }
+#endif
 
     enum class category : uint32_t
     {
