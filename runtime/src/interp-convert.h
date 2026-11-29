@@ -125,6 +125,8 @@ namespace py::interp
 
     void release_value(arg_desc const& arg, void* storage) noexcept;
 
+    bool owns_resources(table::type_code code, type_entry* const& info) noexcept;
+
     PyObject* convert_borrowed(
         projection& owner, arg_desc& arg, void* storage) noexcept;
 

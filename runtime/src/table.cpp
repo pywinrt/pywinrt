@@ -10,6 +10,7 @@
 
 #include "handles.h"
 #include "table.h"
+#include "type-codes.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -57,52 +58,6 @@ namespace py::table
             throw format_error(std::move(message));
         }
     } // namespace
-
-    value_layout get_value_layout(type_code code)
-    {
-        constexpr uint32_t ptr = static_cast<uint32_t>(sizeof(void*));
-
-        switch (code)
-        {
-        case type_code::boolean:
-        case type_code::int8:
-        case type_code::uint8:
-            return {1, 1};
-        case type_code::int16:
-        case type_code::uint16:
-        case type_code::char16:
-            return {2, 2};
-        case type_code::int32:
-        case type_code::uint32:
-        case type_code::single:
-        case type_code::enum32:
-        case type_code::enum_u32:
-        case type_code::hresult:
-            return {4, 4};
-        case type_code::int64:
-        case type_code::uint64:
-        case type_code::double_:
-        case type_code::datetime:
-        case type_code::timespan:
-        case type_code::event_token:
-            return {8, 8};
-        case type_code::guid:
-            // sixteen bytes of four byte fields, so four byte aligned
-            return {16, 4};
-        case type_code::string:
-        case type_code::object:
-        case type_code::interface_:
-        case type_code::class_:
-        case type_code::delegate:
-        case type_code::generic:
-        case type_code::reference:
-            return {ptr, ptr};
-        default:
-            fail(
-                "no layout for type code "
-                + std::to_string(static_cast<uint32_t>(code)));
-        }
-    }
 
     // ----- file -----------------------------------------------------------
 

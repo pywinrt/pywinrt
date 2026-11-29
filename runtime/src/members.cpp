@@ -22,6 +22,7 @@
 #include "protocols.h"
 #include "shapes.h"
 #include "table.h"
+#include "type-codes.h"
 #include "types.h"
 
 #include <algorithm>

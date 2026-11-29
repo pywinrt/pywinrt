@@ -1066,26 +1066,9 @@ namespace py::interp
             proj.names.push_back(std::move(interned));
             field.name = proj.names.back().get();
 
-            switch (field.code)
+            if (owns_resources(field.code, field.info))
             {
-            case table::type_code::string:
-            case table::type_code::object:
-            case table::type_code::interface_:
-            case table::type_code::class_:
-            case table::type_code::delegate:
-            case table::type_code::generic:
-            case table::type_code::reference:
                 entry.owns_resources = true;
-                break;
-            case table::type_code::struct_:
-                if (field.info->owns_resources)
-                {
-                    entry.owns_resources = true;
-                }
-
-                break;
-            default:
-                break;
             }
 
             PyGetSetDef def{};

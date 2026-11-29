@@ -77,6 +77,7 @@ setup(
                 "src/shapes.cpp",
                 "src/structs.cpp",
                 "src/table.cpp",
+                "src/type-codes.cpp",
                 "src/types.cpp",
             ],
             include_dirs=INCLUDE_DIRS,

@@ -31,6 +31,7 @@
 #include "runtime.h"
 #include "structs.h"
 #include "table.h"
+#include "type-codes.h"
 #include "types.h"
 #include "wrappers.h"
 
@@ -50,59 +51,6 @@ namespace py::interp
     namespace
     {
         /**
-         * The PEP 3118 format of a value that is not a struct, or @c nullptr
-         * for one that is: a struct's format is built from its fields.
-         */
-        char const* scalar_format(table::type_code code) noexcept
-        {
-            switch (code)
-            {
-            case table::type_code::boolean:
-                return "?";
-            case table::type_code::int8:
-                return "b";
-            case table::type_code::uint8:
-                return "B";
-            case table::type_code::int16:
-                return "h";
-            case table::type_code::uint16:
-                return "H";
-            case table::type_code::char16:
-                return "u";
-            case table::type_code::int32:
-            case table::type_code::hresult:
-            case table::type_code::enum32:
-                return "i";
-            case table::type_code::uint32:
-            case table::type_code::enum_u32:
-                return "I";
-            case table::type_code::int64:
-            case table::type_code::datetime:
-            case table::type_code::timespan:
-            case table::type_code::event_token:
-                return "q";
-            case table::type_code::uint64:
-                return "Q";
-            case table::type_code::single:
-                return "f";
-            case table::type_code::double_:
-                return "d";
-            case table::type_code::guid:
-                return "T{I2H8B}";
-            case table::type_code::string:
-            case table::type_code::object:
-            case table::type_code::interface_:
-            case table::type_code::class_:
-            case table::type_code::delegate:
-            case table::type_code::generic:
-            case table::type_code::reference:
-                return "P";
-            default:
-                return nullptr;
-            }
-        }
-
-        /**
          * Appends the PEP 3118 format of one value to @p out.
          *
          * A struct is spelled out field by field, each one named, which is
@@ -113,7 +61,7 @@ namespace py::interp
         bool append_format(
             projection& owner, arg_desc& value, std::string& out) noexcept
         {
-            if (auto const scalar = scalar_format(value.code))
+            if (auto const scalar = table::traits_of(value.code).format)
             {
                 out += scalar;
                 return true;
@@ -167,57 +115,6 @@ namespace py::interp
         }
 
         /**
-         * The WinRT name of a value's type, which is what
-         * Array._winrt_element_type_name_ answers.
-         */
-        wchar_t const* fundamental_name(table::type_code code) noexcept
-        {
-            switch (code)
-            {
-            case table::type_code::boolean:
-                return L"Boolean";
-            case table::type_code::int8:
-                return L"Int8";
-            case table::type_code::uint8:
-                return L"UInt8";
-            case table::type_code::int16:
-                return L"Int16";
-            case table::type_code::uint16:
-                return L"UInt16";
-            case table::type_code::int32:
-                return L"Int32";
-            case table::type_code::uint32:
-                return L"UInt32";
-            case table::type_code::int64:
-                return L"Int64";
-            case table::type_code::uint64:
-                return L"UInt64";
-            case table::type_code::single:
-                return L"Single";
-            case table::type_code::double_:
-                return L"Double";
-            case table::type_code::char16:
-                return L"Char16";
-            case table::type_code::string:
-                return L"String";
-            case table::type_code::guid:
-                return L"Guid";
-            case table::type_code::object:
-                return L"Object";
-            case table::type_code::hresult:
-                return L"Windows.Foundation.HResult";
-            case table::type_code::event_token:
-                return L"Windows.Foundation.EventRegistrationToken";
-            case table::type_code::datetime:
-                return L"Windows.Foundation.DateTime";
-            case table::type_code::timespan:
-                return L"Windows.Foundation.TimeSpan";
-            default:
-                return nullptr;
-            }
-        }
-
-        /**
          * The WinRT name of @p value's type.
          *
          * @returns @c false with a Python error set.
@@ -225,7 +122,7 @@ namespace py::interp
         bool element_name(
             projection& owner, arg_desc& value, std::wstring& out) noexcept
         {
-            if (auto const fundamental = fundamental_name(value.code))
+            if (auto const fundamental = table::traits_of(value.code).winrt_name)
             {
                 out = fundamental;
                 return true;
@@ -330,29 +227,6 @@ namespace py::interp
         }
 
         /**
-         * Whether a copy of one value is more than a copy of its bytes: a
-         * string has to be duplicated and an interface pointer referenced.
-         */
-        bool value_owns_resources(arg_desc const& value) noexcept
-        {
-            switch (value.code)
-            {
-            case table::type_code::string:
-            case table::type_code::object:
-            case table::type_code::interface_:
-            case table::type_code::class_:
-            case table::type_code::delegate:
-            case table::type_code::generic:
-            case table::type_code::reference:
-                return true;
-            case table::type_code::struct_:
-                return value.info && value.info->owns_resources;
-            default:
-                return false;
-            }
-        }
-
-        /**
          * The shape of one value of @p value's type as a block of floats, which
          * only a numerics struct has, once append_format() has resolved the
          * type.
@@ -391,7 +265,7 @@ namespace py::interp
             uint32_t count,
             size_t width)
         {
-            if (!value_owns_resources(value))
+            if (!owns_resources(value.code, value.info))
             {
                 std::memcpy(destination, source, count * width);
                 return;
@@ -552,7 +426,7 @@ namespace py::interp
 
         bool HoldsReferences() noexcept override
         {
-            return value_owns_resources(element_);
+            return owns_resources(element_.code, element_.info);
         }
 
         bool IsFillArray() noexcept override
@@ -1024,7 +898,7 @@ namespace py::interp
             return false;
         }
 
-        auto const holds_references = value_owns_resources(element);
+        auto const holds_references = owns_resources(element.code, element.info);
 
         if (holds_references)
         {
@@ -1409,7 +1283,7 @@ namespace py::interp
         auto* const bytes = static_cast<uint8_t*>(result.data);
         auto const* const source = static_cast<uint8_t const*>(view.buf);
 
-        if (!value_owns_resources(element))
+        if (!owns_resources(element.code, element.info))
         {
             std::memcpy(bytes, source, count * width);
             result.count = count;

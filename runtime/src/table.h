@@ -226,17 +226,14 @@ namespace py::table
     } // namespace param_flags
 
     /**
-     * The size and alignment of a value of @p code, where a pointer is as wide
-     * as it is on this architecture. A struct is not answered here, because its
-     * layout is computed from its fields.
+     * The size and alignment of a value, where a pointer is as wide as it is
+     * on this architecture.
      */
     struct value_layout
     {
         uint32_t size;
         uint32_t align;
     };
-
-    value_layout get_value_layout(type_code code);
 
     class file;
 

@@ -45,6 +45,7 @@ set(WINRT_RUNTIME_SOURCES
     "${WINRT_RUNTIME_SRC_PATH}/shapes.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/structs.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/table.cpp"
+    "${WINRT_RUNTIME_SRC_PATH}/type-codes.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/types.cpp"
 )
 pywinrt_add_module(_winrt "${WINRT_RUNTIME_SOURCES}")

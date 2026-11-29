@@ -23,6 +23,7 @@
 #include "resolve.h"
 #include "structs.h"
 #include "table.h"
+#include "type-codes.h"
 
 #include <cstdint>
 #include <cstring>
@@ -542,6 +543,38 @@ namespace py::interp
             to_PyErr();
             return nullptr;
         }
+    }
+
+    /**
+     * Whether a copy of a value of @p code is more than a copy of its bytes: a
+     * string has to be duplicated and an interface pointer referenced. A
+     * struct's @p info says whether any of its fields is either, and a struct
+     * whose type is not resolved yet holds nothing. @p info is read only for a
+     * struct, since it is the cache of a resolved type that another thread
+     * may publish.
+     */
+    bool owns_resources(table::type_code code, type_entry* const& info) noexcept
+    {
+        switch (table::traits_of(code).resources)
+        {
+        case table::resources::none:
+            return false;
+        case table::resources::string:
+        case table::resources::interface_:
+            return true;
+        case table::resources::struct_:
+        {
+            auto const entry = load_published(info);
+            if (!entry)
+            {
+                return false;
+            }
+
+            return entry->owns_resources;
+        }
+        }
+
+        return false;
     }
 
     /**
