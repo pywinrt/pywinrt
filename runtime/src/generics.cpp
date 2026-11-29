@@ -359,10 +359,14 @@ namespace py::interp
     /**
      * An IReference<T> holding @p value, which the caller owns a reference to.
      *
+     * It is never inlined. The boxing behind it is large, and in a caller
+     * such as convert_to_abi() it would make every conversion pay for a frame
+     * that only an IReference<T> needs.
+     *
      * @returns @c nullptr for None, which is the empty reference.
      * @throws python_exception if the value cannot be boxed.
      */
-    void* reference_from_python(type_entry& info, PyObject* value)
+    WINRT_IMPL_NOINLINE void* reference_from_python(type_entry& info, PyObject* value)
     {
         throw_if_pyobj_null(value);
 

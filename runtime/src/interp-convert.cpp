@@ -725,12 +725,20 @@ namespace py::interp
      * handed over. Whatever it stores belongs to that caller afterwards: a
      * string and an interface pointer each go over with a reference.
      *
+     * @p type and @p cache are what an arg_desc or a field_desc says the type
+     * of the value is, and a type this resolves is published into @p cache.
+     *
      * @throws python_exception on a conversion failure.
      */
     void convert_to_abi(
-        projection& owner, arg_desc& arg, PyObject* value, void* storage)
+        projection& owner,
+        table::type_code code,
+        uint32_t type,
+        type_entry*& cache,
+        PyObject* value,
+        void* storage)
     {
-        switch (arg.code)
+        switch (code)
         {
         case table::type_code::boolean:
             put<bool>(storage, convert_to<bool>(value));
@@ -802,7 +810,7 @@ namespace py::interp
         case table::type_code::class_:
         case table::type_code::generic:
         {
-            auto const info = resolve(owner, arg.type, arg.info);
+            auto const info = resolve(owner, type, cache);
             if (!info)
             {
                 throw python_exception();
@@ -822,7 +830,7 @@ namespace py::interp
         }
         case table::type_code::reference:
         {
-            auto const info = resolve(owner, arg.type, arg.info);
+            auto const info = resolve(owner, type, cache);
             if (!info)
             {
                 throw python_exception();
@@ -839,7 +847,7 @@ namespace py::interp
                 return;
             }
 
-            auto const info = resolve(owner, arg.type, arg.info);
+            auto const info = resolve(owner, type, cache);
             if (!info)
             {
                 throw python_exception();
@@ -859,7 +867,7 @@ namespace py::interp
         }
         case table::type_code::struct_:
         {
-            auto const info = resolve(owner, arg.type, arg.info);
+            auto const info = resolve(owner, type, cache);
             if (!info)
             {
                 throw python_exception();
@@ -884,7 +892,7 @@ namespace py::interp
             PyErr_Format(
                 PyExc_NotImplementedError,
                 "no conversion for type code %d",
-                static_cast<int>(arg.code));
+                static_cast<int>(code));
             throw python_exception();
         }
     }

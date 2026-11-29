@@ -18,14 +18,12 @@
 
 #include "convert.h"
 #include "errors.h"
-#include "generics.h"
 #include "handles.h"
 #include "interp-convert.h"
 #include "interp.h"
 #include "numerics-buffer.h"
 #include "numerics-statics.h"
 #include "numerics.h"
-#include "objects.h"
 #include "prelude.h"
 #include "resolve.h"
 #include "runtime.h"
@@ -137,139 +135,15 @@ namespace py::interp
 
         /**
          * Converts a Python value and stores it in one field, which then owns
-         * whatever it holds.
+         * whatever it holds, as the target of an output pointer does.
          *
          * @throws python_exception on a conversion failure.
          */
         void store_field(
             projection& owner, field_desc& field, PyObject* value, uint8_t* blob)
         {
-            auto* const slot = blob + field.offset;
-
-            switch (field.code)
-            {
-            case table::type_code::boolean:
-                *reinterpret_cast<bool*>(slot) = convert_to<bool>(value);
-                return;
-            case table::type_code::int8:
-                *reinterpret_cast<int8_t*>(slot) = convert_to<int8_t>(value);
-                return;
-            case table::type_code::uint8:
-                *reinterpret_cast<uint8_t*>(slot) = convert_to<uint8_t>(value);
-                return;
-            case table::type_code::int16:
-                *reinterpret_cast<int16_t*>(slot) = convert_to<int16_t>(value);
-                return;
-            case table::type_code::uint16:
-                *reinterpret_cast<uint16_t*>(slot) = convert_to<uint16_t>(value);
-                return;
-            case table::type_code::char16:
-                *reinterpret_cast<char16_t*>(slot) = convert_to<char16_t>(value);
-                return;
-            case table::type_code::int32:
-            case table::type_code::hresult:
-            case table::type_code::enum32:
-                *reinterpret_cast<int32_t*>(slot) = convert_to<int32_t>(value);
-                return;
-            case table::type_code::uint32:
-            case table::type_code::enum_u32:
-                *reinterpret_cast<uint32_t*>(slot) = convert_to<uint32_t>(value);
-                return;
-            case table::type_code::int64:
-                *reinterpret_cast<int64_t*>(slot) = convert_to<int64_t>(value);
-                return;
-            case table::type_code::uint64:
-                *reinterpret_cast<uint64_t*>(slot) = convert_to<uint64_t>(value);
-                return;
-            case table::type_code::single:
-                *reinterpret_cast<float*>(slot) = convert_to<float>(value);
-                return;
-            case table::type_code::double_:
-                *reinterpret_cast<double*>(slot) = convert_to<double>(value);
-                return;
-            case table::type_code::datetime:
-                *reinterpret_cast<int64_t*>(slot)
-                    = convert_to<winrt::Windows::Foundation::DateTime>(value)
-                          .time_since_epoch()
-                          .count();
-                return;
-            case table::type_code::timespan:
-                *reinterpret_cast<int64_t*>(slot)
-                    = convert_to<winrt::Windows::Foundation::TimeSpan>(value).count();
-                return;
-            case table::type_code::event_token:
-                *reinterpret_cast<int64_t*>(slot) = convert_to<int64_t>(value);
-                return;
-            case table::type_code::guid:
-            {
-                auto const value_guid = convert_to<winrt::guid>(value);
-                std::memcpy(slot, &value_guid, sizeof(value_guid));
-                return;
-            }
-            case table::type_code::string:
-            {
-                auto text = convert_to<winrt::hstring>(value);
-                *reinterpret_cast<void**>(slot) = winrt::detach_abi(text);
-                return;
-            }
-            case table::type_code::object:
-                *reinterpret_cast<void**>(slot) = unwrap_abi(value, nullptr);
-                return;
-            case table::type_code::interface_:
-            case table::type_code::class_:
-            case table::type_code::generic:
-            {
-                auto const info = resolve(owner, field.type, field.info);
-                if (!info || !info->guid)
-                {
-                    if (!PyErr_Occurred())
-                    {
-                        PyErr_SetString(
-                            PyExc_NotImplementedError,
-                            "no interface is known for this field");
-                    }
-
-                    throw python_exception();
-                }
-
-                *reinterpret_cast<void**>(slot) = unwrap_abi(value, info->guid);
-                return;
-            }
-            case table::type_code::reference:
-            {
-                auto const info = resolve(owner, field.type, field.info);
-                if (!info)
-                {
-                    throw python_exception();
-                }
-
-                *reinterpret_cast<void**>(slot) = reference_from_python(*info, value);
-                return;
-            }
-            case table::type_code::struct_:
-            {
-                auto const info = resolve(owner, field.type, field.info);
-                if (!info)
-                {
-                    throw python_exception();
-                }
-
-                struct_from_python(*info, value, slot);
-
-                if (Py_IS_TYPE(value, info->py_type.get()))
-                {
-                    // A nested struct copied out of a wrapper is borrowed, and
-                    // this field has to own what it holds.
-                    copy_struct_resources(*info, slot);
-                }
-
-                return;
-            }
-            default:
-                PyErr_SetString(
-                    PyExc_NotImplementedError, "a delegate is not interpreted yet");
-                throw python_exception();
-            }
+            convert_to_abi(
+                owner, field.code, field.type, field.info, value, blob + field.offset);
         }
     } // namespace
 

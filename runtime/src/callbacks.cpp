@@ -194,7 +194,8 @@ namespace py::interp
 
             if (auto* const storage = load<void*>(buffer + arg.offset))
             {
-                convert_to_abi(*member.owner, arg, value, storage);
+                convert_to_abi(
+                    *member.owner, arg.code, arg.type, arg.info, value, storage);
             }
         }
     }

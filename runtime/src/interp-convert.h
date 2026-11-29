@@ -137,5 +137,10 @@ namespace py::interp
         projection& owner, arg_desc& arg, void* storage) noexcept;
 
     void convert_to_abi(
-        projection& owner, arg_desc& arg, PyObject* value, void* storage);
+        projection& owner,
+        table::type_code code,
+        uint32_t type,
+        type_entry*& cache,
+        PyObject* value,
+        void* storage);
 } // namespace py::interp

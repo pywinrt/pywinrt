@@ -492,7 +492,13 @@ namespace py::interp
 
             try
             {
-                convert_to_abi(*owner_, element_, item, value.get());
+                convert_to_abi(
+                    *owner_,
+                    element_.code,
+                    element_.type,
+                    element_.info,
+                    item,
+                    value.get());
             }
             catch (...)
             {
