@@ -16,7 +16,6 @@
 
 #include <Python.h>
 
-#include "convert.h"
 #include "errors.h"
 #include "handles.h"
 #include "interp-convert.h"
@@ -71,66 +70,30 @@ namespace py::interp
             arg.code = field.code;
             arg.category = table::param_category::out;
             arg.type = field.type;
-            arg.info = field.info;
+            arg.info = load_published(field.info);
 
             return arg;
         }
 
         /**
          * Reads one field of a struct and converts it to Python, leaving what
-         * the struct holds untouched.
+         * the struct holds untouched, as a call from WinRT does with what it
+         * is passed.
          */
         PyObject* load_field(
             projection& owner, field_desc& field, uint8_t const* blob) noexcept
         {
-            auto* const value = const_cast<uint8_t*>(blob) + field.offset;
+            auto arg = as_arg(field);
+            auto const cached = arg.info;
+            auto const result = convert_borrowed(
+                owner, arg, const_cast<uint8_t*>(blob) + field.offset);
 
-            switch (field.code)
+            if (arg.info != cached)
             {
-            case table::type_code::string:
-            {
-                winrt::hstring text;
-                winrt::attach_abi(text, *reinterpret_cast<void* const*>(value));
-                auto const result = convert(text);
-                winrt::detach_abi(text);
-                return result;
+                publish(field.info, arg.info);
             }
-            case table::type_code::object:
-            case table::type_code::interface_:
-            case table::type_code::class_:
-            case table::type_code::delegate:
-            case table::type_code::generic:
-            case table::type_code::reference:
-            {
-                auto const abi = *reinterpret_cast<void* const*>(value);
-                if (abi)
-                {
-                    static_cast<::IUnknown*>(abi)->AddRef();
-                }
 
-                auto arg = as_arg(field);
-                auto const result = convert_out(owner, arg, value);
-                field.info = arg.info;
-                return result;
-            }
-            case table::type_code::struct_:
-            {
-                auto const info = resolve(owner, field.type, field.info);
-                if (!info)
-                {
-                    return nullptr;
-                }
-
-                return struct_to_python(*info, value);
-            }
-            default:
-            {
-                auto arg = as_arg(field);
-                auto const result = convert_out(owner, arg, value);
-                field.info = arg.info;
-                return result;
-            }
-            }
+            return result;
         }
 
         /**
