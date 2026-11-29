@@ -61,6 +61,7 @@ setup(
                 "src/handles.cpp",
                 "src/implements.cpp",
                 "src/interop.cpp",
+                "src/interp-convert.cpp",
                 "src/interp.cpp",
                 "src/members.cpp",
                 "src/numerics-buffer.cpp",

@@ -23,6 +23,7 @@
 #include "callbacks.h"
 #include "errors.h"
 #include "handles.h"
+#include "interp-convert.h"
 #include "interp.h"
 #include "numerics-buffer.h"
 #include "prelude.h"

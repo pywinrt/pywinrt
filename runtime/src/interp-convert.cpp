@@ -1,0 +1,574 @@
+// Converting the values of a call between Python and the ABI.
+//
+// interp-convert.h says which conversion does what. This file is the switch
+// over the type code that picks one for each value.
+
+// keeps <windows.h> from defining min and max as macros
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+
+#include <Python.h>
+
+#include "convert.h"
+#include "delegates.h"
+#include "errors.h"
+#include "generics.h"
+#include "handles.h"
+#include "interp-convert.h"
+#include "interp.h"
+#include "objects.h"
+#include "prelude.h"
+#include "resolve.h"
+#include "structs.h"
+#include "table.h"
+
+#include <cstdint>
+#include <cstring>
+#include <memory>
+
+namespace py::interp
+{
+    namespace
+    {
+        template<typename T>
+        void store(uint8_t* buffer, uint16_t offset, T value) noexcept
+        {
+            std::memcpy(buffer + offset, &value, sizeof(value));
+        }
+
+        uintptr_t widen(int32_t value) noexcept
+        {
+            return static_cast<uintptr_t>(static_cast<intptr_t>(value));
+        }
+
+        /**
+         * The integer behind a value whose Python type is built by calling it
+         * with one: an enum member's number, an HRESULT, an event token.
+         */
+        PyObject* integer_of(table::type_code code, void const* storage) noexcept
+        {
+            switch (code)
+            {
+            case table::type_code::enum_u32:
+                return convert(load<uint32_t>(storage));
+            case table::type_code::event_token:
+                return convert(load<int64_t>(storage));
+            default:
+                // enum32 and hresult, which are both a signed 32 bit integer.
+                return convert(load<int32_t>(storage));
+            }
+        }
+    } // namespace
+
+    call_frame::call_frame(size_t args_size, size_t out_size, size_t arg_count)
+    {
+        if (args_size + out_size > inline_storage)
+        {
+            storage = std::make_unique<uint8_t[]>(args_size + out_size);
+            args = storage.get();
+        }
+        else
+        {
+            args = inline_bytes;
+        }
+
+        std::memset(args, 0, args_size + out_size);
+        out = args + args_size;
+
+        if (arg_count > inline_cleanup)
+        {
+            overflow.resize(arg_count);
+            cleanup = overflow.data();
+        }
+        else
+        {
+            cleanup = inline_entries;
+        }
+    }
+
+    call_frame::~call_frame()
+    {
+        for (size_t i = 0; i < buffer_count; i++)
+        {
+            PyBuffer_Release(&buffers[i]);
+        }
+
+        for (size_t i = 0; i < cleanup_count; i++)
+        {
+            auto const& entry = cleanup[i];
+
+            switch (entry.what)
+            {
+            case cleanup_entry::kind::string:
+                release_string(entry.value);
+                break;
+            case cleanup_entry::kind::interface_:
+                static_cast<::IUnknown*>(entry.value)->Release();
+                break;
+            case cleanup_entry::kind::struct_:
+                release_struct(*entry.info, entry.value);
+                break;
+            }
+        }
+    }
+
+    /**
+     * A Py_buffer to borrow an array argument into, released when the
+     * call is over.
+     *
+     * @returns @c nullptr with a Python error set when the member
+     * passes more arrays than a frame holds.
+     */
+    Py_buffer* call_frame::borrow() noexcept
+    {
+        if (buffer_count == max_buffers)
+        {
+            PyErr_SetString(
+                PyExc_NotImplementedError,
+                "the member passes more arrays than one call can borrow");
+            return nullptr;
+        }
+
+        return &buffers[buffer_count++];
+    }
+
+    /**
+     * Where the value of an input argument goes.
+     *
+     * Ordinarily that is the argument's own slot in the buffer the trampoline
+     * reads. When the ABI wants a pointer instead, the value goes in the block
+     * the frame lays out beside the arguments - the same one the outputs are
+     * received into, which is the only scratch a call has - and the slot gets
+     * its address, which this fills in.
+     */
+    static uint8_t* in_storage(arg_desc const& arg, call_frame& frame) noexcept
+    {
+        if (!arg.by_reference)
+        {
+            return frame.args + arg.offset;
+        }
+
+        auto const storage = frame.out + arg.out_offset;
+        store_widened(frame.args, arg.offset, reinterpret_cast<uintptr_t>(storage));
+
+        return storage;
+    }
+
+    /**
+     * Converts one Python value into the argument buffer.
+     *
+     * @throws python_exception on a conversion failure.
+     */
+    void convert_in(
+        projection& owner, arg_desc& arg, PyObject* value, call_frame& frame)
+    {
+        switch (arg.code)
+        {
+        case table::type_code::boolean:
+            store_widened(frame.args, arg.offset, convert_to<bool>(value) ? 1 : 0);
+            return;
+        case table::type_code::int8:
+            store_widened(frame.args, arg.offset, widen(convert_to<int8_t>(value)));
+            return;
+        case table::type_code::uint8:
+            store_widened(frame.args, arg.offset, convert_to<uint8_t>(value));
+            return;
+        case table::type_code::int16:
+            store_widened(frame.args, arg.offset, widen(convert_to<int16_t>(value)));
+            return;
+        case table::type_code::uint16:
+            store_widened(frame.args, arg.offset, convert_to<uint16_t>(value));
+            return;
+        case table::type_code::char16:
+            store_widened(frame.args, arg.offset, convert_to<char16_t>(value));
+            return;
+        case table::type_code::int32:
+        case table::type_code::hresult:
+            store_widened(frame.args, arg.offset, widen(convert_to<int32_t>(value)));
+            return;
+        case table::type_code::uint32:
+            store_widened(frame.args, arg.offset, convert_to<uint32_t>(value));
+            return;
+        case table::type_code::int64:
+            store<int64_t>(frame.args, arg.offset, convert_to<int64_t>(value));
+            return;
+        case table::type_code::uint64:
+            store<int64_t>(
+                frame.args,
+                arg.offset,
+                static_cast<int64_t>(convert_to<uint64_t>(value)));
+            return;
+        case table::type_code::single:
+            store<float>(frame.args, arg.offset, convert_to<float>(value));
+            return;
+        case table::type_code::double_:
+            store<double>(frame.args, arg.offset, convert_to<double>(value));
+            return;
+        case table::type_code::datetime:
+            store<int64_t>(
+                frame.args,
+                arg.offset,
+                convert_to<winrt::Windows::Foundation::DateTime>(value)
+                    .time_since_epoch()
+                    .count());
+            return;
+        case table::type_code::timespan:
+            store<int64_t>(
+                frame.args,
+                arg.offset,
+                convert_to<winrt::Windows::Foundation::TimeSpan>(value).count());
+            return;
+        case table::type_code::event_token:
+            store<int64_t>(frame.args, arg.offset, convert_to<int64_t>(value));
+            return;
+        case table::type_code::guid:
+        {
+            auto const value_guid = convert_to<winrt::guid>(value);
+            std::memcpy(in_storage(arg, frame), &value_guid, sizeof(value_guid));
+            return;
+        }
+        case table::type_code::enum32:
+            store_widened(frame.args, arg.offset, widen(convert_to<int32_t>(value)));
+            return;
+        case table::type_code::enum_u32:
+            store_widened(frame.args, arg.offset, convert_to<uint32_t>(value));
+            return;
+        case table::type_code::string:
+        {
+            // The callee only borrows the HSTRING for the length of the call,
+            // but it still has to be a real one: a string reference needs the
+            // characters to stay put, and a Python string has no wchar_t buffer
+            // that does.
+            auto text = convert_to<winrt::hstring>(value);
+            auto const abi = winrt::detach_abi(text);
+            if (abi)
+            {
+                frame.add(cleanup_entry::kind::string, abi, nullptr);
+            }
+
+            store_widened(frame.args, arg.offset, reinterpret_cast<uintptr_t>(abi));
+            return;
+        }
+        case table::type_code::object:
+        {
+            auto const abi = unwrap_abi(value, nullptr);
+            if (abi)
+            {
+                frame.add(cleanup_entry::kind::interface_, abi, nullptr);
+            }
+
+            store_widened(frame.args, arg.offset, reinterpret_cast<uintptr_t>(abi));
+            return;
+        }
+        case table::type_code::interface_:
+        case table::type_code::class_:
+        case table::type_code::generic:
+        {
+            auto const info = resolve(owner, arg.type, arg.info);
+            if (!info)
+            {
+                throw python_exception();
+            }
+
+            if (!info->guid)
+            {
+                PyErr_Format(
+                    PyExc_NotImplementedError,
+                    "no interface is known for '%s'",
+                    info->winrt_name);
+                throw python_exception();
+            }
+
+            auto const abi = unwrap_abi(value, info->guid, info, arg.fill_buffer);
+            if (abi)
+            {
+                frame.add(cleanup_entry::kind::interface_, abi, nullptr);
+            }
+
+            store_widened(frame.args, arg.offset, reinterpret_cast<uintptr_t>(abi));
+            return;
+        }
+        case table::type_code::reference:
+        {
+            auto const info = resolve(owner, arg.type, arg.info);
+            if (!info)
+            {
+                throw python_exception();
+            }
+
+            auto const abi = reference_from_python(*info, value);
+            if (abi)
+            {
+                frame.add(cleanup_entry::kind::interface_, abi, nullptr);
+            }
+
+            store_widened(frame.args, arg.offset, reinterpret_cast<uintptr_t>(abi));
+            return;
+        }
+        case table::type_code::struct_:
+        {
+            auto const info = resolve(owner, arg.type, arg.info);
+            if (!info)
+            {
+                throw python_exception();
+            }
+
+            auto const borrowed = Py_IS_TYPE(value, info->py_type.get());
+            auto const storage = in_storage(arg, frame);
+
+            struct_from_python(*info, value, storage);
+
+            if (info->owns_resources && !borrowed)
+            {
+                // Built from a tuple, so the strings in it were created here.
+                frame.add(cleanup_entry::kind::struct_, storage, info);
+            }
+
+            return;
+        }
+        case table::type_code::delegate:
+        {
+            void* abi{};
+
+            if (!Py_IsNone(value))
+            {
+                auto const info = resolve(owner, arg.type, arg.info);
+                if (!info)
+                {
+                    throw python_exception();
+                }
+
+                // One that came out of WinRT goes back as itself rather than
+                // as a Python callable wrapped in a second delegate.
+                abi = Py_IS_TYPE(value, info->py_type.get())
+                          ? unwrap_abi(value, info->guid)
+                          : make_delegate(*info, value);
+
+                if (!abi)
+                {
+                    throw python_exception();
+                }
+
+                frame.add(cleanup_entry::kind::interface_, abi, nullptr);
+            }
+
+            store_widened(frame.args, arg.offset, reinterpret_cast<uintptr_t>(abi));
+            return;
+        }
+        default:
+            PyErr_Format(
+                PyExc_NotImplementedError,
+                "no conversion for type code %d",
+                static_cast<int>(arg.code));
+            throw python_exception();
+        }
+    }
+
+    /**
+     * Converts one value of @p arg's type from the ABI to Python, taking
+     * ownership of whatever the ABI handed over.
+     */
+    PyObject* convert_out(projection& owner, arg_desc& arg, void* storage) noexcept
+    {
+        try
+        {
+            switch (arg.code)
+            {
+            case table::type_code::boolean:
+                return convert(load<bool>(storage));
+            case table::type_code::int8:
+                return convert(load<int8_t>(storage));
+            case table::type_code::uint8:
+                return convert(load<uint8_t>(storage));
+            case table::type_code::int16:
+                return convert(load<int16_t>(storage));
+            case table::type_code::uint16:
+                return convert(load<uint16_t>(storage));
+            case table::type_code::char16:
+                return convert(load<char16_t>(storage));
+            case table::type_code::int32:
+                return convert(load<int32_t>(storage));
+            case table::type_code::uint32:
+                return convert(load<uint32_t>(storage));
+            case table::type_code::int64:
+                return convert(load<int64_t>(storage));
+            case table::type_code::uint64:
+                return convert(load<uint64_t>(storage));
+            case table::type_code::single:
+                return convert(load<float>(storage));
+            case table::type_code::double_:
+                return convert(load<double>(storage));
+            case table::type_code::datetime:
+                return convert(
+                    winrt::Windows::Foundation::DateTime{
+                        winrt::Windows::Foundation::TimeSpan{load<int64_t>(storage)}});
+            case table::type_code::timespan:
+                return convert(
+                    winrt::Windows::Foundation::TimeSpan{load<int64_t>(storage)});
+            case table::type_code::guid:
+                return convert(load<winrt::guid>(storage));
+            case table::type_code::string:
+            {
+                winrt::hstring text;
+                winrt::attach_abi(text, load<void*>(storage));
+                return convert(text);
+            }
+            case table::type_code::object:
+            {
+                winrt::Windows::Foundation::IInspectable value;
+                winrt::attach_abi(value, load<void*>(storage));
+                return convert(value);
+            }
+            case table::type_code::enum32:
+            case table::type_code::enum_u32:
+            case table::type_code::hresult:
+            case table::type_code::event_token:
+            {
+                // Four codes whose ABI is an integer and whose Python value is
+                // an instance of the type the record names: an enum member, an
+                // HRESULT, an event token. The type is called with the integer,
+                // which is what makes a member of the enum and what a subclass
+                // of int is built from, except for an event token, whose type
+                // cannot be called because only WinRT issues one, so int's own
+                // constructor makes it.
+                auto const info = resolve(owner, arg.type, arg.info);
+                if (!info)
+                {
+                    return nullptr;
+                }
+
+                pyobj_handle value{integer_of(arg.code, storage)};
+                if (!value)
+                {
+                    return nullptr;
+                }
+
+                if (arg.code == table::type_code::event_token)
+                {
+                    pyobj_handle token_args{PyTuple_Pack(1, value.get())};
+                    if (!token_args)
+                    {
+                        return nullptr;
+                    }
+
+                    return PyLong_Type.tp_new(
+                        info->py_type.get(), token_args.get(), nullptr);
+                }
+
+                return PyObject_CallOneArg(
+                    reinterpret_cast<PyObject*>(info->py_type.get()), value.get());
+            }
+            case table::type_code::interface_:
+            case table::type_code::class_:
+            case table::type_code::delegate:
+            case table::type_code::generic:
+            {
+                auto const abi = load<void*>(storage);
+                if (!abi)
+                {
+                    Py_RETURN_NONE;
+                }
+
+                auto const info = resolve(owner, arg.type, arg.info);
+                if (!info)
+                {
+                    static_cast<::IUnknown*>(abi)->Release();
+                    return nullptr;
+                }
+
+                if (!info->py_type)
+                {
+                    static_cast<::IUnknown*>(abi)->Release();
+                    PyErr_Format(
+                        PyExc_NotImplementedError,
+                        "'%s' has no Python type yet",
+                        info->winrt_name);
+                    return nullptr;
+                }
+
+                if (arg.query_interface)
+                {
+                    return wrap_activated_abi(info->py_type.get(), info->guid, abi);
+                }
+
+                return wrap_abi(info->py_type.get(), abi);
+            }
+            case table::type_code::reference:
+            {
+                auto const info = resolve(owner, arg.type, arg.info);
+                if (!info)
+                {
+                    if (auto const abi = load<void*>(storage))
+                    {
+                        static_cast<::IUnknown*>(abi)->Release();
+                    }
+
+                    return nullptr;
+                }
+
+                return reference_to_python(*info, load<void*>(storage));
+            }
+            case table::type_code::struct_:
+            {
+                auto const info = resolve(owner, arg.type, arg.info);
+                if (!info)
+                {
+                    return nullptr;
+                }
+
+                // The call handed the value over, so the wrapper takes what
+                // is in it rather than duplicating it and releasing the
+                // original.
+                return struct_take_python(*info, storage);
+            }
+            default:
+                PyErr_Format(
+                    PyExc_NotImplementedError,
+                    "no conversion for type code %d",
+                    static_cast<int>(arg.code));
+                return nullptr;
+            }
+        }
+        catch (...)
+        {
+            to_PyErr();
+            return nullptr;
+        }
+    }
+
+    /**
+     * Releases a value that was received but never converted, which is what a
+     * failure part way through the outputs leaves behind, and what an element
+     * of a WinRT array is when the array goes away.
+     */
+    void release_value(arg_desc const& arg, void* storage) noexcept
+    {
+        switch (arg.code)
+        {
+        case table::type_code::string:
+            release_string(load<void*>(storage));
+            break;
+        case table::type_code::object:
+        case table::type_code::interface_:
+        case table::type_code::class_:
+        case table::type_code::delegate:
+        case table::type_code::generic:
+        case table::type_code::reference:
+            if (auto const abi = load<void*>(storage))
+            {
+                static_cast<::IUnknown*>(abi)->Release();
+            }
+            break;
+        case table::type_code::struct_:
+            if (arg.info)
+            {
+                release_struct(*arg.info, storage);
+            }
+            break;
+        default:
+            break;
+        }
+    }
+} // namespace py::interp

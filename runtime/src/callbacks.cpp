@@ -20,6 +20,7 @@
 #include "errors.h"
 #include "generics.h"
 #include "handles.h"
+#include "interp-convert.h"
 #include "interp.h"
 #include "objects.h"
 #include "prelude.h"
@@ -34,14 +35,6 @@ namespace py::interp
 {
     namespace
     {
-        template<typename T>
-        T load(void const* storage) noexcept
-        {
-            T value;
-            std::memcpy(&value, storage, sizeof(value));
-            return value;
-        }
-
         template<typename T>
         void put(void* storage, T value) noexcept
         {

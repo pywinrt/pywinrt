@@ -20,6 +20,7 @@
 #include "errors.h"
 #include "generics.h"
 #include "handles.h"
+#include "interp-convert.h"
 #include "interp.h"
 #include "numerics-buffer.h"
 #include "numerics-statics.h"
@@ -63,7 +64,7 @@ namespace py::interp
     {
         /**
          * A field seen as the one output of a call, which is what the value
-         * conversions in interp.cpp take.
+         * conversions in interp-convert.cpp take.
          */
         arg_desc as_arg(field_desc const& field) noexcept
         {

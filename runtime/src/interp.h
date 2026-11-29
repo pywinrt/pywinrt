@@ -494,8 +494,4 @@ namespace py::interp
 
         return arg.by_reference;
     }
-
-    PyObject* convert_out(projection& owner, arg_desc& arg, void* storage) noexcept;
-
-    void release_value(arg_desc const& arg, void* storage) noexcept;
 } // namespace py::interp

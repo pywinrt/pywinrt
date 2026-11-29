@@ -16,6 +16,7 @@
 #include "async.h"
 #include "errors.h"
 #include "handles.h"
+#include "interp-convert.h"
 #include "interp.h"
 #include "objects.h"
 #include "prelude.h"
