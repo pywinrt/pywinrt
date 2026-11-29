@@ -37,19 +37,29 @@ namespace py::interp
         /**
          * What the table built for @p self, which is where the members behind
          * its protocol slots are.
+         *
+         * A Python class derived from a composable one has no entry of its
+         * own and inherits the slots, so for it this is the entry of the WinRT
+         * class it derives from. Its bases are walked only when the type
+         * itself has no entry, which a projected type always has.
          */
         type_entry* entry_of(PyObject* self) noexcept
         {
-            auto const info = find_type_entry(Py_TYPE(self));
-            if (!info)
+            auto* const type = Py_TYPE(self);
+
+            if (auto const info = find_type_entry(type))
             {
-                PyErr_Format(
-                    PyExc_TypeError,
-                    "'%s' is not a projected type",
-                    Py_TYPE(self)->tp_name);
+                return info;
             }
 
-            return info;
+            if (auto const info = class_of(type->tp_base))
+            {
+                return info;
+            }
+
+            PyErr_Format(
+                PyExc_TypeError, "'%s' is not a projected type", type->tp_name);
+            return nullptr;
         }
 
         /**
