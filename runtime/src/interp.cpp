@@ -28,6 +28,7 @@
 #include "protocols.h"
 #include "resolve.h"
 #include "table.h"
+#include "type-codes.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -210,7 +211,8 @@ namespace py::interp
             return;
         }
 
-        release_value(arg, out + arg.out_offset);
+        release_value(
+            table::traits_of(arg.code).resources, arg.info, out + arg.out_offset);
     }
 
     /**

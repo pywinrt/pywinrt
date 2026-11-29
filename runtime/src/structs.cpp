@@ -31,6 +31,7 @@
 #include "runtime.h"
 #include "structs.h"
 #include "table.h"
+#include "type-codes.h"
 #include "types.h"
 
 #include <cstddef>
@@ -286,35 +287,7 @@ namespace py::interp
 
         for (auto const& field : info.fields)
         {
-            auto* const slot = bytes + field.offset;
-
-            switch (field.code)
-            {
-            case table::type_code::string:
-                release_string(*reinterpret_cast<void**>(slot));
-                *reinterpret_cast<void**>(slot) = nullptr;
-                break;
-            case table::type_code::object:
-            case table::type_code::interface_:
-            case table::type_code::class_:
-            case table::type_code::delegate:
-            case table::type_code::generic:
-            case table::type_code::reference:
-                if (auto const abi = *reinterpret_cast<void**>(slot))
-                {
-                    static_cast<::IUnknown*>(abi)->Release();
-                    *reinterpret_cast<void**>(slot) = nullptr;
-                }
-                break;
-            case table::type_code::struct_:
-                if (field.info)
-                {
-                    release_struct(*field.info, slot);
-                }
-                break;
-            default:
-                break;
-            }
+            release_value(field.resources, field.info, bytes + field.offset);
         }
     }
 
@@ -333,34 +306,7 @@ namespace py::interp
 
         for (auto const& field : info.fields)
         {
-            auto* const slot = bytes + field.offset;
-
-            switch (field.code)
-            {
-            case table::type_code::string:
-                *reinterpret_cast<void**>(slot)
-                    = duplicate_string(*reinterpret_cast<void**>(slot));
-                break;
-            case table::type_code::object:
-            case table::type_code::interface_:
-            case table::type_code::class_:
-            case table::type_code::delegate:
-            case table::type_code::generic:
-            case table::type_code::reference:
-                if (auto const abi = *reinterpret_cast<void**>(slot))
-                {
-                    static_cast<::IUnknown*>(abi)->AddRef();
-                }
-                break;
-            case table::type_code::struct_:
-                if (field.info)
-                {
-                    copy_struct_resources(*field.info, slot);
-                }
-                break;
-            default:
-                break;
-            }
+            copy_value_resources(field.resources, field.info, bytes + field.offset);
         }
     }
 
@@ -865,34 +811,7 @@ namespace py::interp
 
                         // The field is about to be overwritten, so what it
                         // holds now has to go back first.
-                        auto const old = field.code;
-                        if (old == table::type_code::string)
-                        {
-                            release_string(
-                                *reinterpret_cast<void**>(blob + field.offset));
-                            *reinterpret_cast<void**>(blob + field.offset) = nullptr;
-                        }
-                        else if (
-                            old == table::type_code::object
-                            || old == table::type_code::interface_
-                            || old == table::type_code::class_
-                            || old == table::type_code::delegate
-                            || old == table::type_code::generic
-                            || old == table::type_code::reference)
-                        {
-                            if (auto const abi
-                                = *reinterpret_cast<void**>(blob + field.offset))
-                            {
-                                static_cast<::IUnknown*>(abi)->Release();
-                                *reinterpret_cast<void**>(blob + field.offset)
-                                    = nullptr;
-                            }
-                        }
-                        else if (old == table::type_code::struct_ && field.info)
-                        {
-                            release_struct(*field.info, blob + field.offset);
-                        }
-
+                        release_value(field.resources, field.info, blob + field.offset);
                         store_field(*info->owner, field, value, blob);
                         found = true;
                         break;
@@ -1013,6 +932,7 @@ namespace py::interp
             auto& field = entry.fields[i];
 
             field.code = record.field(i).code();
+            field.resources = table::traits_of(field.code).resources;
             field.type = record.field(i).type();
 
             if (field.code == table::type_code::struct_

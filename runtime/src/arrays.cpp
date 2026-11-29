@@ -173,40 +173,6 @@ namespace py::interp
         }
 
         /**
-         * Duplicates the strings and adds a reference to the interface
-         * pointers of a value that has already been copied byte for byte.
-         */
-        void copy_value_resources(arg_desc const& value, void* storage)
-        {
-            switch (value.code)
-            {
-            case table::type_code::string:
-                *static_cast<void**>(storage)
-                    = duplicate_string(*static_cast<void**>(storage));
-                break;
-            case table::type_code::object:
-            case table::type_code::interface_:
-            case table::type_code::class_:
-            case table::type_code::delegate:
-            case table::type_code::generic:
-            case table::type_code::reference:
-                if (auto const abi = *static_cast<void**>(storage))
-                {
-                    static_cast<::IUnknown*>(abi)->AddRef();
-                }
-                break;
-            case table::type_code::struct_:
-                if (value.info)
-                {
-                    copy_struct_resources(*value.info, storage);
-                }
-                break;
-            default:
-                break;
-            }
-        }
-
-        /**
          * Writes one argument into the buffer a trampoline reads, which packs
          * every argument that travels in a register as a whole one.
          */
@@ -271,10 +237,12 @@ namespace py::interp
                 return;
             }
 
+            auto const held = table::traits_of(value.code).resources;
+
             for (uint32_t i = 0; i < count; i++)
             {
                 std::memcpy(destination + i * width, source + i * width, width);
-                copy_value_resources(value, destination + i * width);
+                copy_value_resources(held, value.info, destination + i * width);
             }
         }
 
@@ -492,7 +460,8 @@ namespace py::interp
             }
 
             auto const result = convert_borrowed(*owner_, element_, value.get());
-            release_value(element_, value.get());
+            release_value(
+                table::traits_of(element_.code).resources, element_.info, value.get());
 
             return result;
         }
@@ -527,7 +496,10 @@ namespace py::interp
             }
             catch (...)
             {
-                release_value(element_, value.get());
+                release_value(
+                    table::traits_of(element_.code).resources,
+                    element_.info,
+                    value.get());
                 to_PyErr();
                 return false;
             }
@@ -561,7 +533,10 @@ namespace py::interp
             if (HoldsReferences())
             {
                 auto _gil = release_gil();
-                release_value(element_, value.get());
+                release_value(
+                    table::traits_of(element_.code).resources,
+                    element_.info,
+                    value.get());
             }
 
             if (refused)
@@ -677,10 +652,11 @@ namespace py::interp
                 if (HoldsReferences())
                 {
                     auto _gil = release_gil();
+                    auto const held = table::traits_of(element_.code).resources;
 
                     for (uint32_t i = 0; i < size_; i++)
                     {
-                        release_value(element_, at(i));
+                        release_value(held, element_.info, at(i));
                     }
                 }
 
@@ -1295,10 +1271,12 @@ namespace py::interp
             // exactly what it holds.
             try
             {
+                auto const held = table::traits_of(element.code).resources;
+
                 for (uint32_t i = 0; i < count; i++)
                 {
                     std::memcpy(bytes + i * width, source + i * width, width);
-                    copy_value_resources(element, bytes + i * width);
+                    copy_value_resources(held, element.info, bytes + i * width);
                     result.count = i + 1;
                 }
             }
@@ -1351,10 +1329,11 @@ namespace py::interp
         if (width != 0)
         {
             auto* const bytes = static_cast<uint8_t*>(received.data);
+            auto const held = table::traits_of(element.code).resources;
 
             for (uint32_t i = 0; i < received.count; i++)
             {
-                release_value(element, bytes + i * width);
+                release_value(held, element.info, bytes + i * width);
             }
         }
 

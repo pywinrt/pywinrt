@@ -578,36 +578,90 @@ namespace py::interp
     }
 
     /**
-     * Releases a value that was received but never converted, which is what a
-     * failure part way through the outputs leaves behind, and what an element
-     * of a WinRT array is when the array goes away.
+     * Releases the string or interface pointer a value holds, or what the
+     * fields of a struct of @p info's type hold, and leaves it null. What the
+     * value holds is what the row of its code says, which the caller reads
+     * once rather than per value. @p info is read only for a struct, since
+     * it is the cache of a resolved type that another thread may publish.
+     *
+     * This is what a failure part way through the outputs leaves behind, what
+     * an element of a WinRT array is when the array goes away, and what each
+     * field of a struct is when the struct does.
      */
-    void release_value(arg_desc const& arg, void* storage) noexcept
+    void release_value(
+        table::resources held, type_entry* const& info, void* storage) noexcept
     {
-        switch (arg.code)
+        switch (held)
         {
-        case table::type_code::string:
+        case table::resources::none:
+            return;
+        case table::resources::string:
             release_string(load<void*>(storage));
-            break;
-        case table::type_code::object:
-        case table::type_code::interface_:
-        case table::type_code::class_:
-        case table::type_code::delegate:
-        case table::type_code::generic:
-        case table::type_code::reference:
-            if (auto const abi = load<void*>(storage))
+            put<void*>(storage, nullptr);
+            return;
+        case table::resources::interface_:
+        {
+            auto const abi = load<void*>(storage);
+            if (!abi)
             {
-                static_cast<::IUnknown*>(abi)->Release();
+                return;
             }
-            break;
-        case table::type_code::struct_:
-            if (arg.info)
+
+            static_cast<::IUnknown*>(abi)->Release();
+            put<void*>(storage, nullptr);
+            return;
+        }
+        case table::resources::struct_:
+        {
+            auto const entry = load_published(info);
+            if (!entry)
             {
-                release_struct(*arg.info, storage);
+                return;
             }
-            break;
-        default:
-            break;
+
+            release_struct(*entry, storage);
+            return;
+        }
+        }
+    }
+
+    /**
+     * Duplicates the string and adds a reference to the interface pointer a
+     * value holds, or does so for the fields of a struct of @p info's type,
+     * once the value has been copied byte for byte.
+     */
+    void copy_value_resources(
+        table::resources held, type_entry* const& info, void* storage)
+    {
+        switch (held)
+        {
+        case table::resources::none:
+            return;
+        case table::resources::string:
+            put<void*>(storage, duplicate_string(load<void*>(storage)));
+            return;
+        case table::resources::interface_:
+        {
+            auto const abi = load<void*>(storage);
+            if (!abi)
+            {
+                return;
+            }
+
+            static_cast<::IUnknown*>(abi)->AddRef();
+            return;
+        }
+        case table::resources::struct_:
+        {
+            auto const entry = load_published(info);
+            if (!entry)
+            {
+                return;
+            }
+
+            copy_struct_resources(*entry, storage);
+            return;
+        }
         }
     }
 

@@ -21,6 +21,7 @@
 
 #include "shapes.h"
 #include "table.h"
+#include "type-codes.h"
 
 #include <atomic>
 #include <cstdint>
@@ -83,12 +84,19 @@ namespace py::interp
     struct field_desc
     {
         table::type_code code;
+        /// What a value of the field's code holds, from the code's row, so
+        /// that a release or a copy of the struct does not look it up per
+        /// field.
+        table::resources resources;
         /// Byte offset of the field in the struct's blob.
         uint32_t offset;
         /// The type the field's value belongs to, or @c table::no_ref.
         uint32_t type;
-        /// Resolved on first use, because the package that defines it may not
-        /// have been imported when this type was built.
+        /// The entry of that type. A struct's is resolved when the struct
+        /// type is built, because laying it out needs it. Any other is
+        /// resolved on first use, because the package that defines it may not
+        /// have been imported yet, so it is read with load_published() and
+        /// filled in with publish().
         type_entry* info;
         /// The struct this is a field of, which is what the getter needs to
         /// find the value in the object.

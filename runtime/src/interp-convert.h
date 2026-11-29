@@ -13,6 +13,8 @@
 #include <Python.h>
 
 #include "interp.h"
+#include "table.h"
+#include "type-codes.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -123,7 +125,11 @@ namespace py::interp
 
     PyObject* convert_out(projection& owner, arg_desc& arg, void* storage) noexcept;
 
-    void release_value(arg_desc const& arg, void* storage) noexcept;
+    void release_value(
+        table::resources held, type_entry* const& info, void* storage) noexcept;
+
+    void copy_value_resources(
+        table::resources held, type_entry* const& info, void* storage);
 
     bool owns_resources(table::type_code code, type_entry* const& info) noexcept;
 
