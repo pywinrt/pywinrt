@@ -87,9 +87,16 @@ namespace py::table
         delegate = 25,
         generic = 26,
         reference = 27,
-
-        count = 28,
     };
+
+    /**
+     * How many type codes there are, one more than the last. A code added to
+     * the enum without updating this fails the static_assert on the size of
+     * code_rows in type-codes.h once its row is added, and -Wswitch names a
+     * switch that misses its case.
+     */
+    inline constexpr uint32_t type_code_count
+        = static_cast<uint32_t>(type_code::reference) + 1;
 
     enum class category : uint32_t
     {

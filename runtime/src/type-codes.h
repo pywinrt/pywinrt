@@ -107,7 +107,7 @@ namespace py::table
          {pointer_size, pointer_size, "P", nullptr, resources::interface_}},
     };
 
-    static_assert(std::size(code_rows) == static_cast<size_t>(type_code::count));
+    static_assert(std::size(code_rows) == type_code_count);
 
     consteval bool code_rows_in_order() noexcept
     {

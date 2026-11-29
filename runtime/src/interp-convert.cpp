@@ -89,7 +89,6 @@ namespace py::interp
             case table::type_code::delegate:
             case table::type_code::generic:
             case table::type_code::reference:
-            case table::type_code::count:
                 break;
             }
 
@@ -395,7 +394,6 @@ namespace py::interp
             return;
         }
         case table::type_code::void_:
-        case table::type_code::count:
             break;
         }
 
@@ -566,7 +564,6 @@ namespace py::interp
                 return struct_take_python(*info, storage);
             }
             case table::type_code::void_:
-            case table::type_code::count:
                 break;
             }
 
@@ -772,7 +769,6 @@ namespace py::interp
         case table::type_code::timespan:
         case table::type_code::enum32:
         case table::type_code::enum_u32:
-        case table::type_code::count:
             break;
         }
 
@@ -951,7 +947,6 @@ namespace py::interp
             return;
         }
         case table::type_code::void_:
-        case table::type_code::count:
             break;
         }
 

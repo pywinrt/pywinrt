@@ -167,7 +167,6 @@ namespace py::interp
             case table::type_code::delegate:
             case table::type_code::generic:
             case table::type_code::reference:
-            case table::type_code::count:
                 break;
             }
 
