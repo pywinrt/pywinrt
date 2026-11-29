@@ -658,14 +658,14 @@ value of one is built by calling that type with the integer.
 
 A reader checks, before it trusts anything:
 
-- the magic, the format major, and that the format minor is not ahead of its own;
-- that the recorded file size is the size of the buffer;
+- the magic, the format major, and that the format minor is not ahead of its own
+- that the recorded file size is the size of the buffer
 - that every section lies inside the buffer, is eight byte aligned and, for the
-  record sections, has a size that is a whole number of records;
+  record sections, has a size that is a whole number of records
 - that the census lineage is the one `shapes-generated.h` was written from and
-  that the census revision is not ahead of its own;
-- that both shape id limits are within the arrays in `shapes-generated.h`;
-- that the string blob begins with a NUL and ends with a NUL.
+  that the census revision is not ahead of its own
+- that both shape id limits are within the arrays in `shapes-generated.h`
+- that the string blob begins with a NUL and ends with a NUL
 
 Everything else - a type ref, a list, a string ref - is bounds checked where it
 is read, and an out of range reference raises rather than reading past the end.
