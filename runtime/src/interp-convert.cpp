@@ -707,8 +707,8 @@ namespace py::interp
      * This is the other direction of a call: an argument WinRT passed in to a
      * Python implementation belongs to the caller for the length of the call,
      * so a reference has to be added rather than moved. Everything after that
-     * is the same conversion, which is why only the cases that own something
-     * are here.
+     * is convert_out()'s conversion, except that a string or a struct is
+     * copied rather than taken.
      */
     PyObject* convert_borrowed(projection& owner, arg_desc& arg, void* storage) noexcept
     {
