@@ -540,11 +540,13 @@ namespace py::interp
                 auto const info = resolve(owner, arg.type, arg.info);
                 if (!info)
                 {
-                    if (auto const abi = load<void*>(storage))
+                    auto const abi = load<void*>(storage);
+                    if (!abi)
                     {
-                        static_cast<::IUnknown*>(abi)->Release();
+                        return nullptr;
                     }
 
+                    static_cast<::IUnknown*>(abi)->Release();
                     return nullptr;
                 }
 
@@ -730,12 +732,16 @@ namespace py::interp
         case table::type_code::delegate:
         case table::type_code::generic:
         case table::type_code::reference:
-            if (auto const abi = load<void*>(storage))
+        {
+            auto const abi = load<void*>(storage);
+            if (!abi)
             {
-                static_cast<::IUnknown*>(abi)->AddRef();
+                break;
             }
 
+            static_cast<::IUnknown*>(abi)->AddRef();
             break;
+        }
         case table::type_code::struct_:
         {
             auto const info = resolve(owner, arg.type, arg.info);
