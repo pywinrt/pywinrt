@@ -3,7 +3,7 @@
 // A method is a descriptor object with a vectorcall entry, so that calling one
 // builds neither a bound method nor an argument tuple; a property is a getset
 // whose closure is the member it stands for. Either way the descriptor carries
-// what the call needs, which is why interp.cpp has nothing left to look up.
+// what the call needs, which is why dispatch.cpp has nothing left to look up.
 //
 // The other half of the file is where those descriptors come from: one pass
 // over a type's groups in the table turns each of them into a member_desc, its
@@ -393,7 +393,7 @@ namespace py::interp
             // the type argument is known, so a parameterized interface with
             // none has no shape here. The attribute is still bound, because it
             // is what an instance's own attribute overrides, and calling it is
-            // what interp.cpp refuses.
+            // what dispatch.cpp refuses.
 
             overload.slot = member.slot();
             overload.winrt_name = member.winrt_name().data();

@@ -4,7 +4,7 @@
 // fills the argument buffer the trampoline reads, queries the object for the
 // interface that declares the member, calls the vtable slot with the GIL
 // released, and converts the outputs back. Each value is converted by
-// interp-convert.cpp.
+// dispatch-convert.cpp.
 
 // keeps <windows.h> from defining min and max as macros
 #ifndef NOMINMAX

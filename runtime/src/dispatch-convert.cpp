@@ -1,6 +1,6 @@
 // Converting the values of a call between Python and the ABI.
 //
-// interp-convert.h says which conversion does what. This file is the switch
+// dispatch-convert.h says which conversion does what. This file is the switch
 // over the type code that picks one for each value.
 
 // keeps <windows.h> from defining min and max as macros

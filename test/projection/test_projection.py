@@ -4,8 +4,8 @@ The Python types that ``winrt-runtime`` builds from a projection table.
 A projection package ships a table and no compiled code, so everything a
 generated extension module used to provide - the classes, the interfaces, the
 structs, and the members bound to them - is made at import time by
-``runtime/src/types.cpp`` and called by ``runtime/src/interp.cpp``. This is what
-checks that what comes out is the same shape as what the thunks were.
+``runtime/src/types.cpp`` and called by ``runtime/src/dispatch.cpp``. This is
+what checks that what comes out is the same shape as what the thunks were.
 
 ``test_table.py`` checks that the generator and the runtime agree about the
 bytes. This checks that the runtime turns those bytes into the projection.

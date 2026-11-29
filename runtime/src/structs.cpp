@@ -62,7 +62,7 @@ namespace py::interp
     {
         /**
          * A field seen as the one output of a call, which is what the value
-         * conversions in interp-convert.cpp take.
+         * conversions in dispatch-convert.cpp take.
          */
         arg_desc as_arg(field_desc const& field) noexcept
         {

@@ -3,10 +3,10 @@
 //
 // A projection package says what its members are and not how to call them, so
 // the descriptors below are what members.cpp builds out of a table once, at
-// import, and what interp.cpp reads on every call. They hold what the call path
-// would otherwise have to look up again each time: where each argument sits in
-// the buffer the trampoline reads, which interface the object has to be queried
-// for, and which Python type a wrapped value belongs to.
+// import, and what dispatch.cpp reads on every call. They hold what the call
+// path would otherwise have to look up again each time: where each argument
+// sits in the buffer the trampoline reads, which interface the object has to
+// be queried for, and which Python type a wrapped value belongs to.
 //
 // The table itself stays the source of truth. Nothing here is written down
 // twice: a descriptor is a resolved view of the records in table.h, and
@@ -430,7 +430,7 @@ namespace py::interp
         py::pyobj_handle failure;
     };
 
-    // ----- interp.cpp -----------------------------------------------------
+    // ----- dispatch.cpp ---------------------------------------------------
 
     /**
      * The two objects a composable class's constructor passes between when a

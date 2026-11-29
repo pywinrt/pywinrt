@@ -1,6 +1,6 @@
 // A call that arrives from WinRT, made into a Python one.
 //
-// This is interp.cpp read backwards. There, a Python call is turned into a
+// This is dispatch.cpp read backwards. There, a Python call is turned into a
 // WinRT one from a member's descriptor; here the same descriptor turns a WinRT
 // call into a Python one: the arguments a reverse trampoline spilled into a
 // buffer are converted the other way round, a Python operation is run, and

@@ -16,7 +16,7 @@
 //
 // A parameter's own descriptor is what describes its elements - the type code
 // and type of an array parameter are the element's - so everything below takes
-// the arg_desc that interp.h already built.
+// the arg_desc that dispatch.h already built.
 
 #pragma once
 

@@ -6,7 +6,7 @@
 // or a time is converted by convert.h. An object, a struct, a delegate or an
 // IReference is converted by the file that knows that kind of type:
 // objects.cpp, structs.cpp, delegates.cpp or generics.cpp. What
-// interp-convert.cpp adds is the switch that picks one.
+// dispatch-convert.cpp adds is the switch that picks one.
 
 #pragma once
 

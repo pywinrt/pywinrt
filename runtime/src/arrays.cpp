@@ -8,7 +8,7 @@
 // because that is what the callee allocated them as.
 //
 // The element conversions themselves are the ones every other value goes
-// through, in interp-convert.cpp. What this file adds is the buffer format
+// through, in dispatch-convert.cpp. What this file adds is the buffer format
 // and the element width that the table only says implicitly, and a py::Array
 // whose element type is a type code.
 //
