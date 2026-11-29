@@ -8,9 +8,9 @@
 // because that is what the callee allocated them as.
 //
 // The element conversions themselves are the ones every other value goes
-// through, in interp.cpp and callbacks.cpp. What this file adds is the buffer
-// format and the element width that the table only says implicitly, and a
-// py::Array whose element type is a type code.
+// through, in interp-convert.cpp. What this file adds is the buffer format
+// and the element width that the table only says implicitly, and a py::Array
+// whose element type is a type code.
 //
 // The allocator is the one winrt::com_array uses, spelled the way C++/WinRT
 // spells it, because an array crossing the ABI has to be freed by whichever

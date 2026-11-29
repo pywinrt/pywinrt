@@ -63,12 +63,6 @@ namespace py::interp
         uint16_t lent_count{};
     };
 
-    PyObject* convert_borrowed(
-        projection& owner, arg_desc& arg, void* storage) noexcept;
-
-    void convert_to_abi(
-        projection& owner, arg_desc& arg, PyObject* value, void* storage);
-
     void read_inputs(
         member_desc const& member,
         overload_desc& overload,

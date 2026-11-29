@@ -125,4 +125,10 @@ namespace py::interp
     PyObject* convert_out(projection& owner, arg_desc& arg, void* storage) noexcept;
 
     void release_value(arg_desc const& arg, void* storage) noexcept;
+
+    PyObject* convert_borrowed(
+        projection& owner, arg_desc& arg, void* storage) noexcept;
+
+    void convert_to_abi(
+        projection& owner, arg_desc& arg, PyObject* value, void* storage);
 } // namespace py::interp

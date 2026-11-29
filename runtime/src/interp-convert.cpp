@@ -43,6 +43,12 @@ namespace py::interp
             return static_cast<uintptr_t>(static_cast<intptr_t>(value));
         }
 
+        template<typename T>
+        void put(void* storage, T value) noexcept
+        {
+            std::memcpy(storage, &value, sizeof(value));
+        }
+
         /**
          * The integer behind a value whose Python type is built by calling it
          * with one: an enum member's number, an HRESULT, an event token.
@@ -569,6 +575,230 @@ namespace py::interp
             break;
         default:
             break;
+        }
+    }
+
+    /**
+     * Converts one value of @p arg's type from the ABI to Python without
+     * taking what the ABI holds.
+     *
+     * This is the other direction of a call: an argument WinRT passed in to a
+     * Python implementation belongs to the caller for the length of the call,
+     * so a reference has to be added rather than moved. Everything after that
+     * is the same conversion, which is why only the cases that own something
+     * are here.
+     */
+    PyObject* convert_borrowed(projection& owner, arg_desc& arg, void* storage) noexcept
+    {
+        switch (arg.code)
+        {
+        case table::type_code::string:
+        {
+            winrt::hstring text;
+            winrt::attach_abi(text, load<void*>(storage));
+            auto const result = convert(text);
+            winrt::detach_abi(text);
+
+            return result;
+        }
+        case table::type_code::object:
+        case table::type_code::interface_:
+        case table::type_code::class_:
+        case table::type_code::delegate:
+        case table::type_code::generic:
+        case table::type_code::reference:
+            if (auto const abi = load<void*>(storage))
+            {
+                static_cast<::IUnknown*>(abi)->AddRef();
+            }
+
+            break;
+        case table::type_code::struct_:
+        {
+            auto const info = resolve(owner, arg.type, arg.info);
+            if (!info)
+            {
+                return nullptr;
+            }
+
+            return struct_to_python(*info, storage);
+        }
+        default:
+            break;
+        }
+
+        return convert_out(owner, arg, storage);
+    }
+
+    /**
+     * Converts @p value and stores it where an output pointer points.
+     *
+     * Unlike convert_in(), which fills a register slot, this writes the width
+     * the type code says, because what it writes to is a @c T* the caller
+     * handed over. Whatever it stores belongs to that caller afterwards: a
+     * string and an interface pointer each go over with a reference.
+     *
+     * @throws python_exception on a conversion failure.
+     */
+    void convert_to_abi(
+        projection& owner, arg_desc& arg, PyObject* value, void* storage)
+    {
+        switch (arg.code)
+        {
+        case table::type_code::boolean:
+            put<bool>(storage, convert_to<bool>(value));
+            return;
+        case table::type_code::int8:
+            put<int8_t>(storage, convert_to<int8_t>(value));
+            return;
+        case table::type_code::uint8:
+            put<uint8_t>(storage, convert_to<uint8_t>(value));
+            return;
+        case table::type_code::int16:
+            put<int16_t>(storage, convert_to<int16_t>(value));
+            return;
+        case table::type_code::uint16:
+            put<uint16_t>(storage, convert_to<uint16_t>(value));
+            return;
+        case table::type_code::char16:
+            put<char16_t>(storage, convert_to<char16_t>(value));
+            return;
+        case table::type_code::int32:
+        case table::type_code::hresult:
+        case table::type_code::enum32:
+            put<int32_t>(storage, convert_to<int32_t>(value));
+            return;
+        case table::type_code::uint32:
+        case table::type_code::enum_u32:
+            put<uint32_t>(storage, convert_to<uint32_t>(value));
+            return;
+        case table::type_code::int64:
+            put<int64_t>(storage, convert_to<int64_t>(value));
+            return;
+        case table::type_code::uint64:
+            put<uint64_t>(storage, convert_to<uint64_t>(value));
+            return;
+        case table::type_code::single:
+            put<float>(storage, convert_to<float>(value));
+            return;
+        case table::type_code::double_:
+            put<double>(storage, convert_to<double>(value));
+            return;
+        case table::type_code::datetime:
+            put<int64_t>(
+                storage,
+                convert_to<winrt::Windows::Foundation::DateTime>(value)
+                    .time_since_epoch()
+                    .count());
+            return;
+        case table::type_code::timespan:
+            put<int64_t>(
+                storage,
+                convert_to<winrt::Windows::Foundation::TimeSpan>(value).count());
+            return;
+        case table::type_code::event_token:
+            put<int64_t>(storage, convert_to<int64_t>(value));
+            return;
+        case table::type_code::guid:
+            put<winrt::guid>(storage, convert_to<winrt::guid>(value));
+            return;
+        case table::type_code::string:
+        {
+            auto text = convert_to<winrt::hstring>(value);
+            put<void*>(storage, winrt::detach_abi(text));
+            return;
+        }
+        case table::type_code::object:
+            put<void*>(storage, unwrap_abi(value, nullptr));
+            return;
+        case table::type_code::interface_:
+        case table::type_code::class_:
+        case table::type_code::generic:
+        {
+            auto const info = resolve(owner, arg.type, arg.info);
+            if (!info)
+            {
+                throw python_exception();
+            }
+
+            if (!info->guid)
+            {
+                PyErr_Format(
+                    PyExc_NotImplementedError,
+                    "no interface is known for '%s'",
+                    info->winrt_name);
+                throw python_exception();
+            }
+
+            put<void*>(storage, unwrap_abi(value, info->guid, info));
+            return;
+        }
+        case table::type_code::reference:
+        {
+            auto const info = resolve(owner, arg.type, arg.info);
+            if (!info)
+            {
+                throw python_exception();
+            }
+
+            put<void*>(storage, reference_from_python(*info, value));
+            return;
+        }
+        case table::type_code::delegate:
+        {
+            if (Py_IsNone(value))
+            {
+                put<void*>(storage, nullptr);
+                return;
+            }
+
+            auto const info = resolve(owner, arg.type, arg.info);
+            if (!info)
+            {
+                throw python_exception();
+            }
+
+            auto const abi = Py_IS_TYPE(value, info->py_type.get())
+                                 ? unwrap_abi(value, info->guid)
+                                 : make_delegate(*info, value);
+
+            if (!abi)
+            {
+                throw python_exception();
+            }
+
+            put<void*>(storage, abi);
+            return;
+        }
+        case table::type_code::struct_:
+        {
+            auto const info = resolve(owner, arg.type, arg.info);
+            if (!info)
+            {
+                throw python_exception();
+            }
+
+            // A wrapper is copied out of rather than emptied, because the
+            // Python object it belongs to goes on holding what is in it, so
+            // the strings and interface pointers of the copy are its own. One
+            // built from a tuple already owns what store_field() put in it.
+            auto const borrowed = Py_IS_TYPE(value, info->py_type.get());
+
+            struct_from_python(*info, value, storage);
+
+            if (info->owns_resources && borrowed)
+            {
+                copy_struct_resources(*info, storage);
+            }
+
+            return;
+        }
+        default:
+            PyErr_Format(
+                PyExc_NotImplementedError,
+                "no conversion for type code %d",
+                static_cast<int>(arg.code));
+            throw python_exception();
         }
     }
 } // namespace py::interp
