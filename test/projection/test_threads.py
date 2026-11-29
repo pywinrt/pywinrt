@@ -119,6 +119,7 @@ class WeakReference:
 # instances, the vtable a Python list stands in for an IIterable behind, and a
 # type from a second package, all for the first time.
 FIRST_USE_CODE = """
+import test  # the CRT report settings the suite runs with
 import threading
 import uuid
 

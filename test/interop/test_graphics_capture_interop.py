@@ -10,6 +10,7 @@ ON_CI = os.environ.get("CI")
 # A null window is refused by the interop call itself, which is reached only
 # once the activation factory has been got.
 FIRST_CALL_CODE = """
+import test  # the CRT report settings the suite runs with
 import winrt.windows.graphics.capture.interop as interop
 
 CO_E_NOTINITIALIZED = -2147221008

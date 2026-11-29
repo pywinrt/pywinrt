@@ -151,6 +151,7 @@ class TestCallbackThreadState(unittest.TestCase):
         # when the interpreter finalizes.
         code = "\n".join(
             [
+                "import test  # the CRT report settings the suite runs with",
                 "import threading",
                 "from winrt.windows.system import DispatcherQueueController",
                 "controller = DispatcherQueueController.create_on_dedicated_thread()",
