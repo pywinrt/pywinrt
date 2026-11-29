@@ -177,26 +177,6 @@ namespace py::interp
         }
 
         /**
-         * Writes one argument into the buffer a trampoline reads, which packs
-         * every argument that travels in a register as a whole one.
-         */
-        void store_argument(uint8_t* args, uint16_t offset, uintptr_t value) noexcept
-        {
-            std::memcpy(args + offset, &value, sizeof(value));
-        }
-
-        /**
-         * Reads one argument out of the buffer a trampoline spilled.
-         */
-        template<typename T>
-        T load_argument(uint8_t const* args, uint16_t offset) noexcept
-        {
-            T value;
-            std::memcpy(&value, args + offset, sizeof(value));
-            return value;
-        }
-
-        /**
          * The shape of one value of @p value's type as a block of floats, which
          * only a numerics struct has, once append_format() has resolved the
          * type.
@@ -1023,8 +1003,8 @@ namespace py::interp
             return false;
         }
 
-        store_argument(args, arg.offset, static_cast<uintptr_t>(count));
-        store_argument(args, arg.data_offset, reinterpret_cast<uintptr_t>(view->buf));
+        store_widened(args, arg.offset, static_cast<uintptr_t>(count));
+        store_widened(args, arg.data_offset, reinterpret_cast<uintptr_t>(view->buf));
 
         return true;
     }
@@ -1036,8 +1016,8 @@ namespace py::interp
     void point_at_array_output(
         arg_desc const& arg, array_out& received, uint8_t* args) noexcept
     {
-        store_argument(args, arg.offset, reinterpret_cast<uintptr_t>(&received.count));
-        store_argument(
+        store_widened(args, arg.offset, reinterpret_cast<uintptr_t>(&received.count));
+        store_widened(
             args, arg.data_offset, reinterpret_cast<uintptr_t>(&received.data));
     }
 
@@ -1175,8 +1155,8 @@ namespace py::interp
         uint8_t const* args,
         table_array*& lent) noexcept
     {
-        auto const count = load_argument<uint32_t>(args, arg.offset);
-        auto* const data = load_argument<void*>(args, arg.data_offset);
+        auto const count = load<uint32_t>(args + arg.offset);
+        auto* const data = load<void*>(args + arg.data_offset);
 
         if (arg.category == table::param_category::pass_array)
         {
@@ -1196,14 +1176,14 @@ namespace py::interp
     void array_result_to_abi(
         projection& owner, arg_desc& arg, PyObject* value, uint8_t* args)
     {
-        auto* const count = load_argument<uint32_t*>(args, arg.offset);
+        auto* const count = load<uint32_t*>(args + arg.offset);
 
         if (!count)
         {
             return;
         }
 
-        auto* const data = load_argument<void**>(args, arg.data_offset);
+        auto* const data = load<void**>(args + arg.data_offset);
 
         if (!data)
         {
