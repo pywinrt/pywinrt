@@ -24,22 +24,21 @@ namespace py::interp
 {
     /**
      * How much of a call's working storage fits on the stack. A shape whose
-     * arguments and outputs need more than this falls back to the heap; the
-     * census says that is no member of any metadata the tree projects.
+     * arguments and outputs need more than this falls back to the heap, which
+     * the census says no member of any metadata the tree projects needs.
      */
     inline constexpr size_t inline_storage = 512;
 
     /**
      * How many arguments can be given back without allocating. A cleanup
-     * entry is made by at most one parameter each, and the census says the
-     * widest member takes seventeen.
+     * entry is made by at most one parameter each, and this is more than the
+     * widest member in the census takes.
      */
     inline constexpr size_t inline_cleanup = 20;
 
     /**
-     * How many array arguments one call can borrow a Python buffer for.
-     * The census says the widest member of any metadata the tree projects
-     * passes or lends three.
+     * How many array arguments one call can borrow a Python buffer for,
+     * which is more than the widest member in the census passes or lends.
      */
     inline constexpr size_t max_buffers = 4;
 
@@ -96,7 +95,7 @@ namespace py::interp
         std::vector<cleanup_entry> overflow;
         cleanup_entry* cleanup;
         size_t cleanup_count{};
-        // Filled in by borrow(), so only the count needs initialising.
+        // Filled in by borrow(), so only the count needs initializing.
         Py_buffer buffers[max_buffers];
         size_t buffer_count{};
     };
