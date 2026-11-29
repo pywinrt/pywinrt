@@ -901,13 +901,13 @@
     "families": {
         "test-winrt": {
             "forward": {
-                "": 23,
+                "": 24,
                 "f4pp": 3,
                 "f8pp": 3,
                 "i8pp": 6,
-                "p": 163,
-                "pp": 50,
-                "ppp": 79,
+                "p": 174,
+                "pp": 55,
+                "ppp": 84,
                 "pppp": 26,
                 "ppppp": 3,
                 "pppppppp": 32,
@@ -1095,7 +1095,7 @@
                     "System.Guid"
                 ]
             },
-            "implementable_interfaces": 55,
+            "implementable_interfaces": 60,
             "delegates": 50
         },
         "wasdk": {

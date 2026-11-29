@@ -1564,6 +1564,443 @@
         ]
       },
       {
+        "name": "ComposableClosable",
+        "methods": [
+          {
+            "signature": "System.Void TestComponent.ComposableClosable::.ctor()",
+            "name": ".ctor",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Void TestComponent.ComposableClosable::Close()",
+            "name": "Close",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean TestComponent.ComposableClosable::get_IsClosed()",
+            "name": "get_IsClosed",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          }
+        ]
+      },
+      {
+        "name": "ComposableMap",
+        "methods": [
+          {
+            "signature": "System.Void TestComponent.ComposableMap::.ctor()",
+            "name": ".ctor",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Void TestComponent.ComposableMap::Clear()",
+            "name": "Clear",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Windows.Foundation.Collections.IIterator`1<Windows.Foundation.Collections.IKeyValuePair`2<System.String,System.Int32>> TestComponent.ComposableMap::First()",
+            "name": "First",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.Collections.IIterator`1",
+                "args": [
+                  {
+                    "name": "Windows.Foundation.Collections.IKeyValuePair`2",
+                    "args": [
+                      {
+                        "name": "System.String"
+                      },
+                      {
+                        "name": "System.Int32"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Windows.Foundation.Collections.IMapView`2<System.String,System.Int32> TestComponent.ComposableMap::GetView()",
+            "name": "GetView",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.Collections.IMapView`2",
+                "args": [
+                  {
+                    "name": "System.String"
+                  },
+                  {
+                    "name": "System.Int32"
+                  }
+                ]
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean TestComponent.ComposableMap::HasKey(System.String)",
+            "name": "HasKey",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": [
+              {
+                "name": "key",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Boolean TestComponent.ComposableMap::Insert(System.String,System.Int32)",
+            "name": "Insert",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": [
+              {
+                "name": "key",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              },
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.Int32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Int32 TestComponent.ComposableMap::Lookup(System.String)",
+            "name": "Lookup",
+            "return": {
+              "type": {
+                "name": "System.Int32"
+              }
+            },
+            "parameters": [
+              {
+                "name": "key",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void TestComponent.ComposableMap::Remove(System.String)",
+            "name": "Remove",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "key",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.UInt32 TestComponent.ComposableMap::get_Size()",
+            "name": "get_Size",
+            "return": {
+              "type": {
+                "name": "System.UInt32"
+              }
+            },
+            "parameters": []
+          }
+        ]
+      },
+      {
+        "name": "ComposableVector",
+        "methods": [
+          {
+            "signature": "System.Void TestComponent.ComposableVector::.ctor()",
+            "name": ".ctor",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Void TestComponent.ComposableVector::Append(System.Int32)",
+            "name": "Append",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.Int32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void TestComponent.ComposableVector::Clear()",
+            "name": "Clear",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Windows.Foundation.Collections.IIterator`1<System.Int32> TestComponent.ComposableVector::First()",
+            "name": "First",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.Collections.IIterator`1",
+                "args": [
+                  {
+                    "name": "System.Int32"
+                  }
+                ]
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Int32 TestComponent.ComposableVector::GetAt(System.UInt32)",
+            "name": "GetAt",
+            "return": {
+              "type": {
+                "name": "System.Int32"
+              }
+            },
+            "parameters": [
+              {
+                "name": "index",
+                "kind": "in",
+                "type": {
+                  "name": "System.UInt32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.UInt32 TestComponent.ComposableVector::GetMany(System.UInt32,System.Int32[])",
+            "name": "GetMany",
+            "return": {
+              "type": {
+                "name": "System.UInt32"
+              }
+            },
+            "parameters": [
+              {
+                "name": "startIndex",
+                "kind": "in",
+                "type": {
+                  "name": "System.UInt32"
+                }
+              },
+              {
+                "name": "items",
+                "kind": "fillArray",
+                "type": {
+                  "name": "System.Int32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "Windows.Foundation.Collections.IVectorView`1<System.Int32> TestComponent.ComposableVector::GetView()",
+            "name": "GetView",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.Collections.IVectorView`1",
+                "args": [
+                  {
+                    "name": "System.Int32"
+                  }
+                ]
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean TestComponent.ComposableVector::IndexOf(System.Int32,System.UInt32&)",
+            "name": "IndexOf",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": [
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.Int32"
+                }
+              },
+              {
+                "name": "index",
+                "kind": "out",
+                "type": {
+                  "name": "System.UInt32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void TestComponent.ComposableVector::InsertAt(System.UInt32,System.Int32)",
+            "name": "InsertAt",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "index",
+                "kind": "in",
+                "type": {
+                  "name": "System.UInt32"
+                }
+              },
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.Int32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void TestComponent.ComposableVector::RemoveAt(System.UInt32)",
+            "name": "RemoveAt",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "index",
+                "kind": "in",
+                "type": {
+                  "name": "System.UInt32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void TestComponent.ComposableVector::RemoveAtEnd()",
+            "name": "RemoveAtEnd",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Void TestComponent.ComposableVector::ReplaceAll(System.Int32[])",
+            "name": "ReplaceAll",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "items",
+                "kind": "passArray",
+                "type": {
+                  "name": "System.Int32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void TestComponent.ComposableVector::SetAt(System.UInt32,System.Int32)",
+            "name": "SetAt",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "index",
+                "kind": "in",
+                "type": {
+                  "name": "System.UInt32"
+                }
+              },
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.Int32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.UInt32 TestComponent.ComposableVector::get_Size()",
+            "name": "get_Size",
+            "return": {
+              "type": {
+                "name": "System.UInt32"
+              }
+            },
+            "parameters": []
+          }
+        ]
+      },
+      {
         "name": "CountedFactory",
         "methods": [
           {

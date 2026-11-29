@@ -25,6 +25,9 @@ __all__ = [
     "AsyncOperationSource",
     "Class",
     "Composable",
+    "ComposableClosable",
+    "ComposableMap",
+    "ComposableVector",
     "CountedFactory",
     "Derived",
     "DerivedOverride",
@@ -82,6 +85,8 @@ __all__ = [
     "TestHandler",
 ]
 
+winrt.runtime._internals.mixin_mutable_mapping(ComposableMap)
+winrt.runtime._internals.mixin_mutable_sequence(ComposableVector)
 winrt.runtime._internals.renamed_method(AsyncActionSource, "renamed_invoke_completed_handler", "invoke_completed_handler")
 winrt.runtime._internals.renamed_property(AsyncActionSource, "renamed_defers_completed_handler", "defers_completed_handler")
 winrt.runtime._internals.renamed_method(Override, "add_renamed_overridable_called", "add_overridable_called")

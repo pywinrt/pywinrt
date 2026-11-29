@@ -496,6 +496,123 @@ class TestComponent.Composable composable python_type
         method Two slot=6 inputs=0 outputs=1 declaring=TestComponent.IRequiredTwo shape=4 reverse=22
             out int32 return
 
+class TestComponent.ComposableClosable composable python_type closeable
+    py ComposableClosable
+    signature rc(TestComponent.ComposableClosable;{8072f86f-306a-5ea9-9bf8-a97a34e66d60})
+    default TestComponent.IComposableClosable
+    requires TestComponent.IComposableClosable
+    requires Windows.Foundation.IClosable
+    composable TestComponent.IComposableClosableFactory
+    constructor -
+        ctor .ctor slot=6 inputs=0 outputs=1 declaring=TestComponent.IComposableClosableFactory shape=117
+            in object name=baseInterface implicit
+            out object name=innerInterface implicit
+            out class type=TestComponent.ComposableClosable return
+    property is_closed
+        get get_IsClosed slot=6 inputs=0 outputs=1 declaring=TestComponent.IComposableClosable shape=4
+            out boolean return
+    method close
+        method Close slot=6 inputs=0 outputs=0 declaring=Windows.Foundation.IClosable shape=0 reverse=16 role=close
+
+class TestComponent.ComposableMap composable python_type iterable mapping mutable_mapping
+    py ComposableMap
+    signature rc(TestComponent.ComposableMap;{b374e0e6-f294-5bd1-b02b-8b6601265b53})
+    default TestComponent.IComposableMap
+    requires TestComponent.IComposableMap
+    requires Windows.Foundation.Collections.IMap<System.String,System.Int32>
+    requires Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>>
+    composable TestComponent.IComposableMapFactory
+    constructor -
+        ctor .ctor slot=6 inputs=0 outputs=1 declaring=TestComponent.IComposableMapFactory shape=117
+            in object name=baseInterface implicit
+            out object name=innerInterface implicit
+            out class type=TestComponent.ComposableMap return
+    property size
+        get get_Size slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=4 reverse=43 role=size
+            out uint32 return
+    method clear
+        method Clear slot=12 inputs=0 outputs=0 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=0 reverse=159 role=clear
+    method first
+        method First slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> shape=4 reverse=22 role=first
+            out parameterized type=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> return
+    method get_view
+        method GetView slot=9 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=4 reverse=99 role=get_view
+            out parameterized type=Windows.Foundation.Collections.IMapView<System.String,System.Int32> return
+    method has_key
+        method HasKey slot=8 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=51 reverse=65 role=has_key
+            in string name=key
+            out boolean return
+    method insert
+        method Insert slot=10 inputs=2 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=117 reverse=125 role=insert
+            in string name=key
+            in int32 name=value
+            out boolean return
+    method lookup
+        method Lookup slot=6 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=51 reverse=24 role=lookup
+            in string name=key
+            out int32 return
+    method remove
+        method Remove slot=11 inputs=1 outputs=0 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=4 reverse=141 role=remove
+            in string name=key
+
+class TestComponent.ComposableVector composable python_type iterable sequence mutable_sequence
+    py ComposableVector
+    signature rc(TestComponent.ComposableVector;{dc531aa4-3d22-5091-b6b7-6a246fb7ad11})
+    default TestComponent.IComposableVector
+    requires TestComponent.IComposableVector
+    requires Windows.Foundation.Collections.IVector<System.Int32>
+    requires Windows.Foundation.Collections.IIterable<System.Int32>
+    composable TestComponent.IComposableVectorFactory
+    constructor -
+        ctor .ctor slot=6 inputs=0 outputs=1 declaring=TestComponent.IComposableVectorFactory shape=117
+            in object name=baseInterface implicit
+            out object name=innerInterface implicit
+            out class type=TestComponent.ComposableVector return
+    property size
+        get get_Size slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=4 reverse=43 role=size
+            out uint32 return
+    method append
+        method Append slot=13 inputs=1 outputs=0 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=4 reverse=173 role=append
+            in int32 name=value
+    method clear
+        method Clear slot=15 inputs=0 outputs=0 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=0 reverse=193 role=clear
+    method first
+        method First slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterable<System.Int32> shape=4 reverse=22 role=first
+            out parameterized type=Windows.Foundation.Collections.IIterator<System.Int32> return
+    method get_at
+        method GetAt slot=6 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=51 reverse=24 role=get_at
+            in uint32 name=index
+            out int32 return
+    method get_many
+        method GetMany slot=16 inputs=2 outputs=1 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=195 reverse=205 role=get_many
+            in uint32 name=startIndex
+            fill_array int32 name=items
+            out uint32 return
+    method get_view
+        method GetView slot=8 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=4 reverse=62 role=get_view
+            out parameterized type=Windows.Foundation.Collections.IVectorView<System.Int32> return
+    method index_of
+        method IndexOf slot=9 inputs=1 outputs=2 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=117 reverse=101 role=index_of
+            in int32 name=value
+            out uint32 name=index
+            out boolean return
+    method insert_at
+        method InsertAt slot=11 inputs=2 outputs=0 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=51 reverse=144 role=insert_at
+            in uint32 name=index
+            in int32 name=value
+    method remove_at
+        method RemoveAt slot=12 inputs=1 outputs=0 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=4 reverse=162 role=remove_at
+            in uint32 name=index
+    method remove_at_end
+        method RemoveAtEnd slot=14 inputs=0 outputs=0 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=0 reverse=185 role=remove_at_end
+    method replace_all
+        method ReplaceAll slot=17 inputs=1 outputs=0 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=51 reverse=211 role=replace_all
+            pass_array int32 name=items
+    method set_at
+        method SetAt slot=10 inputs=2 outputs=0 declaring=Windows.Foundation.Collections.IVector<System.Int32> shape=51 reverse=124 role=set_at
+            in uint32 name=index
+            in int32 name=value
+
 class TestComponent.CountedFactory activatable python_type
     py CountedFactory
     signature rc(TestComponent.CountedFactory;{f9480a4b-b3c8-5b2e-b31c-5eb494883959})
@@ -684,11 +801,29 @@ interface TestComponent.IClass
 interface TestComponent.IComposable
     guid fb59f551-1648-57a8-9f32-1171eda56567
 
+interface TestComponent.IComposableClosable
+    guid 8072f86f-306a-5ea9-9bf8-a97a34e66d60
+
+interface TestComponent.IComposableClosableFactory
+    guid 718ee20a-b8ea-5021-bda9-e88dc12b5fa7
+
 interface TestComponent.IComposableFactory
     guid b7c48344-637c-5fbc-a7f7-1a27fe08cf6b
 
+interface TestComponent.IComposableMap
+    guid b374e0e6-f294-5bd1-b02b-8b6601265b53
+
+interface TestComponent.IComposableMapFactory
+    guid 3162a7cc-6ee6-53dc-9f70-437d13cf81ef
+
 interface TestComponent.IComposableStatics
     guid 2050a66f-2401-54fc-8c64-d21324a72cba
+
+interface TestComponent.IComposableVector
+    guid dc531aa4-3d22-5091-b6b7-6a246fb7ad11
+
+interface TestComponent.IComposableVectorFactory
+    guid c2bd6a6c-e147-5b4f-9a5a-1738386b4e18
 
 interface TestComponent.ICountedFactory
     guid f9480a4b-b3c8-5b2e-b31c-5eb494883959
@@ -813,6 +948,16 @@ interface Windows.Foundation.Collections.IIterable<Windows.Foundation.Collection
     method first
         method First slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> shape=4 reverse=22 role=first
             out parameterized type=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> return
+
+interface Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> concrete iterable
+    py winrt.windows.foundation.collections._IIterable[IKeyValuePair[String, Int32]]
+    guid 2aa69c56-c3a4-58f9-b14c-465bcaf8c7ba
+    signature pinterface({faa585ea-6214-4217-afda-7f46de5869b3};pinterface({02b51929-c1c4-4a7e-8940-0312b5c18500};string;i4))
+    base Windows.Foundation.Collections.IIterable
+    argument Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>
+    method first
+        method First slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> shape=4 reverse=22 role=first
+            out parameterized type=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> return
 
 interface Windows.Foundation.Collections.IIterable<Windows.Foundation.IStringable> concrete iterable
     py winrt.windows.foundation.collections._IIterable[IStringable]
@@ -1024,6 +1169,26 @@ interface Windows.Foundation.Collections.IIterator<Windows.Foundation.Collection
         method MoveNext slot=8 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> shape=4 reverse=62 role=move_next
             out boolean return
 
+interface Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> concrete iterable iterator
+    py winrt.windows.foundation.collections._IIterator[IKeyValuePair[String, Int32]]
+    guid 96c8b304-4108-5f67-8b2f-213975f085b2
+    signature pinterface({6a79e863-4300-459a-9966-cbb660963ee1};pinterface({02b51929-c1c4-4a7e-8940-0312b5c18500};string;i4))
+    base Windows.Foundation.Collections.IIterator
+    argument Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>
+    property current
+        get get_Current slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> shape=4 reverse=22 role=current
+            out parameterized type=Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32> return
+    property has_current
+        get get_HasCurrent slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> shape=4 reverse=43 role=has_current
+            out boolean return
+    method get_many
+        method GetMany slot=9 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> shape=117 reverse=101 role=get_many
+            fill_array parameterized type=Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32> name=items
+            out uint32 return
+    method move_next
+        method MoveNext slot=8 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> shape=4 reverse=62 role=move_next
+            out boolean return
+
 interface Windows.Foundation.Collections.IIterator<Windows.Foundation.IStringable> concrete iterable iterator
     py winrt.windows.foundation.collections._IIterator[IStringable]
     guid f7fb7559-892a-5b61-b251-e21928ebf067
@@ -1057,6 +1222,20 @@ interface Windows.Foundation.Collections.IKeyValuePair<System.String,System.Stri
     property value
         get get_Value slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IKeyValuePair<System.String,System.String> shape=4 reverse=43 role=pair_value
             out string return
+
+interface Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32> concrete
+    py winrt.windows.foundation.collections._IKeyValuePair[String, Int32]
+    guid 40e7e72d-cbab-588b-a227-9e60532f0121
+    signature pinterface({02b51929-c1c4-4a7e-8940-0312b5c18500};string;i4)
+    base Windows.Foundation.Collections.IKeyValuePair
+    argument System.String
+    argument System.Int32
+    property key
+        get get_Key slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32> shape=4 reverse=22 role=pair_key
+            out string return
+    property value
+        get get_Value slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32> shape=4 reverse=43 role=pair_value
+            out int32 return
 
 interface Windows.Foundation.Collections.IMap<System.String,System.String> concrete iterable mapping mutable_mapping
     py winrt.windows.foundation.collections._IMap[String, String]
@@ -1094,6 +1273,42 @@ interface Windows.Foundation.Collections.IMap<System.String,System.String> concr
         method Remove slot=11 inputs=1 outputs=0 declaring=Windows.Foundation.Collections.IMap<System.String,System.String> shape=4 reverse=141 role=remove
             in string name=key
 
+interface Windows.Foundation.Collections.IMap<System.String,System.Int32> concrete iterable mapping mutable_mapping
+    py winrt.windows.foundation.collections._IMap[String, Int32]
+    guid ae681871-dd82-5299-93ea-0275e4e073e7
+    signature pinterface({3c2925fe-8519-45c1-aa79-197b6718c1c1};string;i4)
+    base Windows.Foundation.Collections.IMap
+    requires Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>>
+    argument System.String
+    argument System.Int32
+    property size
+        get get_Size slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=4 reverse=43 role=size
+            out uint32 return
+    method clear
+        method Clear slot=12 inputs=0 outputs=0 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=0 reverse=159 role=clear
+    method first
+        method First slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> shape=4 reverse=22 role=first
+            out parameterized type=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> return
+    method get_view
+        method GetView slot=9 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=4 reverse=99 role=get_view
+            out parameterized type=Windows.Foundation.Collections.IMapView<System.String,System.Int32> return
+    method has_key
+        method HasKey slot=8 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=51 reverse=65 role=has_key
+            in string name=key
+            out boolean return
+    method insert
+        method Insert slot=10 inputs=2 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=117 reverse=125 role=insert
+            in string name=key
+            in int32 name=value
+            out boolean return
+    method lookup
+        method Lookup slot=6 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=51 reverse=24 role=lookup
+            in string name=key
+            out int32 return
+    method remove
+        method Remove slot=11 inputs=1 outputs=0 declaring=Windows.Foundation.Collections.IMap<System.String,System.Int32> shape=4 reverse=141 role=remove
+            in string name=key
+
 interface Windows.Foundation.Collections.IMapView<System.String,System.String> concrete iterable mapping
     py winrt.windows.foundation.collections._IMapView[String, String]
     guid ac7f26f2-feb7-5b2a-8ac4-345bc62caede
@@ -1120,6 +1335,33 @@ interface Windows.Foundation.Collections.IMapView<System.String,System.String> c
         method Split slot=9 inputs=0 outputs=2 declaring=Windows.Foundation.Collections.IMapView<System.String,System.String> shape=51 reverse=100 role=split
             out parameterized type=Windows.Foundation.Collections.IMapView<System.String,System.String> name=first
             out parameterized type=Windows.Foundation.Collections.IMapView<System.String,System.String> name=second
+
+interface Windows.Foundation.Collections.IMapView<System.String,System.Int32> concrete iterable mapping
+    py winrt.windows.foundation.collections._IMapView[String, Int32]
+    guid 06c17849-dfc8-501a-bf47-16152fa21d4b
+    signature pinterface({e480ce40-a338-4ada-adcf-272272e48cb9};string;i4)
+    base Windows.Foundation.Collections.IMapView
+    requires Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>>
+    argument System.String
+    argument System.Int32
+    property size
+        get get_Size slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IMapView<System.String,System.Int32> shape=4 reverse=43 role=size
+            out uint32 return
+    method first
+        method First slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> shape=4 reverse=22 role=first
+            out parameterized type=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.Int32>> return
+    method has_key
+        method HasKey slot=8 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IMapView<System.String,System.Int32> shape=51 reverse=65 role=has_key
+            in string name=key
+            out boolean return
+    method lookup
+        method Lookup slot=6 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IMapView<System.String,System.Int32> shape=51 reverse=24 role=lookup
+            in string name=key
+            out int32 return
+    method split
+        method Split slot=9 inputs=0 outputs=2 declaring=Windows.Foundation.Collections.IMapView<System.String,System.Int32> shape=51 reverse=100 role=split
+            out parameterized type=Windows.Foundation.Collections.IMapView<System.String,System.Int32> name=first
+            out parameterized type=Windows.Foundation.Collections.IMapView<System.String,System.Int32> name=second
 
 interface TestComponent.IOverloadClass
     guid ef902013-00f3-4549-9032-49e86d536c07
@@ -2738,6 +2980,10 @@ interface Windows.Foundation.IAsyncOperation external parameterized
 interface Windows.Foundation.IAsyncOperationWithProgress external parameterized
     py winrt.windows.foundation._IAsyncOperationWithProgress
     guid b5d036d7-e297-498f-ba60-0289e76e23dd
+
+interface Windows.Foundation.IClosable external
+    py winrt.windows.foundation._IClosable
+    guid 30d5a829-7fa4-4026-83bb-d75bae4ea99e
 
 interface Windows.Foundation.IPropertyValue external
     py winrt.windows.foundation._IPropertyValue
