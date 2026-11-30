@@ -15,7 +15,5 @@ namespace py::cpp::_winrt
 
     PyObject* Array_New(std::unique_ptr<py::Array> array) noexcept;
 
-    bool Array_Assign(PyObject* obj, std::unique_ptr<py::Array> array) noexcept;
-
     py::Array* Array_Get(PyObject* obj) noexcept;
 } // namespace py::cpp::_winrt

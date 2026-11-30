@@ -71,46 +71,6 @@ namespace py::cpp::_winrt
     }
 
     /**
-     * Assigns @p array to @p obj if @p obj is a System.Array.
-     * @param [in]  obj     The Python System.Array wrapper object.
-     * @param [in]  array   The WinRT array wrapper.
-     * @returns @c true on success, otherwise returns @c false and sets Python
-     * exception.
-     */
-    bool Array_Assign(PyObject* obj, std::unique_ptr<py::Array> array) noexcept
-    {
-        auto const state = get_module_state();
-        if (!state)
-        {
-            return false;
-        }
-
-        if (!Py_IS_TYPE(obj, state->array_type.get()))
-        {
-            {
-                PyErr_SetString(PyExc_TypeError, "argument must be System.Array");
-                return false;
-            }
-        }
-
-        auto const self = reinterpret_cast<Array*>(obj);
-
-        // Elements are only given to an array as it is made. One that has
-        // them could be in use on another thread, which replacing them would
-        // leave reading freed memory.
-        if (self->array)
-        {
-            PyErr_SetString(
-                PyExc_TypeError, "the elements of an Array cannot be replaced");
-            return false;
-        }
-
-        self->array = std::move(array);
-
-        return true;
-    }
-
-    /**
      * The array behind @p obj, or @c nullptr, with no error set, when @p obj
      * is not a winrt.system.Array.
      */

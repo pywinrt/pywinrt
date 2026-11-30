@@ -300,13 +300,4 @@ namespace py::interp
     {
         return std::make_unique<sequence_calls>(sequence);
     }
-
-    /**
-     * What WinRT reads @p iterator, a Python iterator, as an IIterator<T>
-     * through.
-     */
-    std::unique_ptr<collection_calls> make_sequence_iterator_calls(PyObject* iterator)
-    {
-        return std::make_unique<sequence_iterator_calls>(iterator);
-    }
 } // namespace py::interp

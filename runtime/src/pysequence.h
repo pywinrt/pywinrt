@@ -5,7 +5,7 @@
 // object - the sequence protocol is run on the object itself, so a WinRT
 // caller reading the collection reads whatever the Python side has put in it
 // by then. Any Python iterable at all is also an IIterable<T> this way, whose
-// one member hands back the iterator below.
+// one member hands back an iterator that pysequence.cpp makes.
 //
 // pycollections.h has the object all of these are carried in and what one call
 // comes down to; pymapping.h is the same for a Python mapping.
@@ -21,6 +21,4 @@
 namespace py::interp
 {
     std::unique_ptr<collection_calls> make_sequence_calls(PyObject* sequence);
-
-    std::unique_ptr<collection_calls> make_sequence_iterator_calls(PyObject* iterator);
 } // namespace py::interp

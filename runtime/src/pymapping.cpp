@@ -314,13 +314,4 @@ namespace py::interp
     {
         return std::make_unique<mapping_calls>(mapping);
     }
-
-    /**
-     * What WinRT reads the entries of @p mapping as an
-     * IIterator<IKeyValuePair<K, V>> through.
-     */
-    std::unique_ptr<collection_calls> make_mapping_iterator_calls(PyObject* mapping)
-    {
-        return std::make_unique<mapping_iterator_calls>(mapping);
-    }
 } // namespace py::interp
