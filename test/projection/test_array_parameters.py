@@ -99,6 +99,32 @@ class TestArrayParameters(unittest.TestCase):
                 self.check_forward(name, element, values)
                 self.check_reverse(name, element, values)
 
+    def test_received_array_equals_a_made_one(self) -> None:
+        # what a call hands back and what Array() makes are the same type
+        element: typing.Any
+        values: list[typing.Any]
+
+        for name, element, values in (
+            ("array7", Int32, [-1, 2, -3]),
+            ("array12", str, ["one", "two", "three"]),
+        ):
+            with self.subTest(member=name):
+                made = Array(element, values)
+
+                returned: Array[typing.Any]
+                received: Array[typing.Any]
+                returned, received = getattr(self.tests, name)(made, Array(element, 3))
+
+                for array in (returned, received):
+                    self.assertIs(type(array), Array)
+                    self.assertEqual(array, made)
+                    self.assertEqual(made, array)
+                    self.assertEqual(repr(array), repr(made))
+
+                self.assertNotEqual(returned, Array(element, values[:2]))
+                self.assertNotEqual(returned, Array(element, values[::-1]))
+                self.assertNotEqual(Array(element, values[1:]), returned)
+
     def test_blittable_struct(self) -> None:
         values = [blittable(1), blittable(2)]
         self.check_forward("array13", tc.Blittable, values)

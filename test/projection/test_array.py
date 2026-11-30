@@ -292,6 +292,24 @@ class TestWinrtArray(unittest.TestCase):
             self.assertEqual(m.format, "P")
             self.assertTrue(m.c_contiguous)
 
+    def test_object_element_is_read_back_as_object(self) -> None:
+        # the element is the object it was given, as the type the array names
+        uri = Uri("https://example.com")
+        a = Array(Object, [uri])
+
+        self.assertIs(type(a[0]), Object)
+        self.assertEqual(a[0], uri)
+
+    def test_object_element_implemented_in_python_is_itself(self) -> None:
+        class Stringable(IStringable):
+            def to_string(self) -> str:
+                return "stringable"
+
+        s = Stringable()
+        a = Array(Object, [s])
+
+        self.assertIs(a[0], s)
+
     def test_guid(self) -> None:
         actual = [
             uuid.UUID("00112233-4455-6677-8899-AABBCCDDEEFF"),

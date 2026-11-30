@@ -15,6 +15,7 @@ import sys
 import sysconfig
 import threading
 import time
+import typing
 import unittest
 import uuid
 from collections.abc import Callable
@@ -23,7 +24,7 @@ import test_winrt.testcomponent as tc
 import winrt._winrt as runtime
 import winrt.windows.data.json as wdj
 import winrt.windows.foundation as wf
-from winrt.system import Array
+from winrt.system import Array, Int32, Object, box_int32
 
 THREADS = 8
 
@@ -254,12 +255,35 @@ class TestThreads(unittest.TestCase):
 
         run_together(work)
 
+    def check_one_array(
+        self,
+        element: typing.Any,
+        read_as: type[object],
+        make: Callable[[int, int], object],
+    ) -> None:
+        """
+        Has every thread assign elements of ``element`` that ``make`` makes -
+        each one new, so that one that holds a reference frees the one it
+        replaces - while the others read, slice, compare and print the same
+        array.
+        """
+        shared: Array[typing.Any] = Array(element, [make(0, n) for n in range(4)])
+
+        def work(i: int) -> None:
+            for n in range(50):
+                shared[n % 4] = make(i, n)
+                self.assertIsInstance(shared[(n + 1) % 4], read_as)
+                self.assertEqual(len(shared[1:3]), 2)
+                # What these answer depends on what the other threads
+                # assigned meanwhile, so only that they answer is checked.
+                self.assertIsInstance(shared == shared, bool)
+                self.assertIsInstance(repr(shared), str)
+
+        run_together(work)
+
     def test_one_array(self) -> None:
-        # Every thread assigns elements that hold references - each one new,
-        # so that the one it replaces is freed - while the others read, slice,
-        # compare and print the same array. A string is one kind of array
-        # storage, and a runtime class and a struct with a string field are
-        # the other.
+        # A string is one kind of array storage, and a runtime class and a
+        # struct with a string field are the other.
         def string(i: int, n: int) -> str:
             return f"{i}-{n}"
 
@@ -271,20 +295,30 @@ class TestThreads(unittest.TestCase):
 
         for element, make in ((str, string), (wf.Uri, uri), (tc.NonBlittable, struct)):
             with self.subTest(element=element):
-                shared = Array(element, [make(0, n) for n in range(4)])
+                self.check_one_array(element, element, make)
 
-                def work(i: int) -> None:
-                    for n in range(50):
-                        shared[n % 4] = make(i, n)
-                        self.assertIsInstance(shared[(n + 1) % 4], element)
-                        self.assertEqual(len(shared[1:3]), 2)
-                        # What these answer depends on what the other
-                        # threads assigned meanwhile, so only that they answer
-                        # is checked.
-                        self.assertIsInstance(shared == shared, bool)
-                        self.assertIsInstance(repr(shared), str)
+    def test_one_array_of_runtime_elements(self) -> None:
+        # the element types that need no projection
+        def int32(i: int, n: int) -> int:
+            return i * 1000 + n
 
-                run_together(work)
+        def guid(i: int, n: int) -> uuid.UUID:
+            return uuid.UUID(int=i * 1000 + n)
+
+        def boxed(i: int, n: int) -> Object:
+            return box_int32(i * 1000 + n)
+
+        element: typing.Any
+        read_as: type[object]
+        make: Callable[[int, int], object]
+
+        for element, read_as, make in (
+            (Int32, int, int32),
+            (uuid.UUID, uuid.UUID, guid),
+            (Object, Object, boxed),
+        ):
+            with self.subTest(element=element):
+                self.check_one_array(element, read_as, make)
 
     def test_lent_array_taken_back_while_read(self) -> None:
         # The array a WinRT caller lends a Python handler is taken back when
