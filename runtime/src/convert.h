@@ -161,7 +161,7 @@ namespace py
 #endif
     }
 
-    template<typename T, typename = void>
+    template<typename T>
     struct converter
     {
         static_assert(
