@@ -9,7 +9,6 @@
 #include "errors.h"
 #include "handles.h"
 #include "prelude.h"
-#include "traits.h"
 #include "wrappers.h"
 
 #include <cstddef>
@@ -24,7 +23,7 @@ namespace py
     // The Python buffer protocol: the PEP 3118 format string for each element
     // type of a py::ComArray<T>.
 
-    template<typename T, typename = void>
+    template<typename T>
     inline constexpr const char* buffer_format = 0;
 
     template<>
@@ -73,18 +72,6 @@ namespace py
     inline constexpr const char* buffer_format<winrt::Windows::Foundation::IInspectable>
         = "P";
 
-    template<typename T>
-    inline constexpr const char*
-        buffer_format<T, std::enable_if_t<is_class_category_v<T>>> = "P";
-
-    template<typename T>
-    inline constexpr const char*
-        buffer_format<T, std::enable_if_t<is_interface_category_v<T>>> = "P";
-
-    template<typename T>
-    inline constexpr const char*
-        buffer_format<T, std::enable_if_t<is_pinterface_category_v<T>>> = "P";
-
     template<>
     inline constexpr const char* buffer_format<winrt::Windows::Foundation::DateTime>
         = "q";
@@ -129,8 +116,7 @@ namespace py
         {
             try
             {
-                auto replaced = std::exchange(
-                    array, winrt::com_array<T>(size, empty_instance<T>::get()));
+                auto replaced = std::exchange(array, winrt::com_array<T>(size));
                 release(replaced);
                 return true;
             }

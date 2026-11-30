@@ -18,7 +18,6 @@
 #include "handles.h"
 #include "prelude.h"
 #include "runtime.h"
-#include "traits.h"
 #include "wrappers.h"
 
 #include <chrono>
@@ -29,6 +28,28 @@
 
 namespace py
 {
+    /**
+     * Storage for the WinRT name of @p T as a NUL-terminated UTF-8 string.
+     */
+    template<typename T>
+    inline constexpr auto type_name_storage_v
+        = winrt::impl::concat(winrt::impl::to_utf8<T>(), '\0');
+
+    /**
+     * Gets the WinRT name of @p T as a NUL-terminated UTF-8 string suitable
+     * for the "%s" conversion of PyErr_Format().
+     *
+     * This is used instead of typeid(T).name() so that the runtime can be built
+     * without RTTI, whose type descriptors would only make the module larger.
+     * A WinRT name also reads better in an error message than an MSVC
+     * mangled name.
+     */
+    template<typename T>
+    constexpr char const* type_name() noexcept
+    {
+        return type_name_storage_v<T>.data();
+    }
+
     /**
      * Allocates the py::winrt_wrapper<T> layout of @p type_object and puts
      * @p instance in it.
