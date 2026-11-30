@@ -11,6 +11,33 @@
 #include "wrappers.h"
 
 #include <cstdint>
+#include <memory>
+
+namespace
+{
+    /**
+     * Allocates the py::winrt_wrapper layout of @p type_object, which is
+     * _winrt.Object, and puts @p instance, which is not empty, in it.
+     */
+    PyObject* wrap(
+        winrt::Windows::Foundation::IInspectable const& instance,
+        PyTypeObject* type_object) noexcept
+    {
+        auto py_instance = reinterpret_cast<
+            py::winrt_wrapper<winrt::Windows::Foundation::IInspectable>*>(
+            type_object->tp_alloc(type_object, 0));
+
+        if (!py_instance)
+        {
+            return nullptr;
+        }
+
+        // call C++ constructors on memory allocated from CPython heap
+        std::construct_at(&py_instance->obj, instance);
+
+        return reinterpret_cast<PyObject*>(py_instance);
+    }
+} // namespace
 
 PyObject* py::converter<winrt::Windows::Foundation::IInspectable>::convert(
     winrt::Windows::Foundation::IInspectable const& value) noexcept
@@ -32,7 +59,7 @@ PyObject* py::converter<winrt::Windows::Foundation::IInspectable>::convert(
         return nullptr;
     }
 
-    return wrap<winrt::Windows::Foundation::IInspectable>(value, object_type);
+    return wrap(value, object_type);
 }
 
 winrt::Windows::Foundation::IInspectable py::converter<

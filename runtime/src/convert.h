@@ -18,7 +18,6 @@
 #include "handles.h"
 #include "prelude.h"
 #include "runtime.h"
-#include "wrappers.h"
 
 #include <chrono>
 #include <cstdint>
@@ -28,67 +27,6 @@
 
 namespace py
 {
-    /**
-     * Storage for the WinRT name of @p T as a NUL-terminated UTF-8 string.
-     */
-    template<typename T>
-    inline constexpr auto type_name_storage_v
-        = winrt::impl::concat(winrt::impl::to_utf8<T>(), '\0');
-
-    /**
-     * Gets the WinRT name of @p T as a NUL-terminated UTF-8 string suitable
-     * for the "%s" conversion of PyErr_Format().
-     *
-     * This is used instead of typeid(T).name() so that the runtime can be built
-     * without RTTI, whose type descriptors would only make the module larger.
-     * A WinRT name also reads better in an error message than an MSVC
-     * mangled name.
-     */
-    template<typename T>
-    constexpr char const* type_name() noexcept
-    {
-        return type_name_storage_v<T>.data();
-    }
-
-    /**
-     * Allocates the py::winrt_wrapper<T> layout of @p type_object and puts
-     * @p instance in it.
-     *
-     * @p type_object is the Python type that projects @p T, which the caller
-     * has because it asked the runtime for it by name; None is what an empty
-     * @p instance becomes.
-     */
-    template<typename T>
-    PyObject* wrap(T instance, PyTypeObject* type_object)
-    {
-        if (!instance)
-        {
-            Py_RETURN_NONE;
-        }
-
-        if (!type_object)
-        {
-            PyErr_Format(
-                PyExc_NotImplementedError,
-                "py::wrap(%s instance, PyTypeObject* type_object == nullptr) is not implemented",
-                type_name<T>());
-            return nullptr;
-        }
-
-        auto py_instance = reinterpret_cast<py::winrt_wrapper<T>*>(
-            type_object->tp_alloc(type_object, 0));
-
-        if (!py_instance)
-        {
-            return nullptr;
-        }
-
-        // call C++ constructors on memory allocated from CPython heap
-        std::construct_at(&py_instance->obj, instance);
-
-        return reinterpret_cast<PyObject*>(py_instance);
-    }
-
     /**
      * PyLong_AsUInt32() as Python 3.14 has it: an object with __index__ is
      * taken, a negative number raises ValueError and one too large

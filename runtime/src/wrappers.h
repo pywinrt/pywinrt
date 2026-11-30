@@ -3,9 +3,9 @@
 // through, and py::IPywinrtObject, which finds the Python object behind a WinRT
 // one.
 //
-// This is only the storage. Creating these objects (py::wrap) and converting
-// their contents (py::converter) are in convert.h, and the WinRT side
-// of a Python subclass of a composable type is in the runtime's compose.cpp.
+// This is only the storage. Converting values (py::converter), which is what
+// creates these objects, is in convert.h and convert.cpp, and the WinRT side of
+// a Python subclass of a composable type is in the runtime's compose.cpp.
 
 #pragma once
 
