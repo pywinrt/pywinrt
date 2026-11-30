@@ -183,14 +183,9 @@ namespace py
             }
         }
 
-        bool Set(Py_ssize_t index, PyObject* item) noexcept override
+        bool Set(uint32_t index, PyObject* item) noexcept override
         {
-            if (index < 0)
-            {
-                index = array.size() + index;
-            }
-
-            if (index < 0 || static_cast<uint32_t>(index) >= array.size())
+            if (index >= array.size())
             {
                 PyErr_SetString(PyExc_IndexError, "index out of range");
                 return false;
@@ -211,9 +206,7 @@ namespace py
 
                     if (!refused)
                     {
-                        std::swap(
-                            array[static_cast<winrt::array_view<T>::size_type>(index)],
-                            value);
+                        std::swap(array[index], value);
                     }
                 }
 

@@ -110,7 +110,7 @@ namespace py
          * @returns @c true on success, otherwise sets Python error and returns
          * @c false.
          */
-        virtual bool Set(Py_ssize_t index, PyObject* item) noexcept = 0;
+        virtual bool Set(uint32_t index, PyObject* item) noexcept = 0;
 
         /**
          * Copies @p count elements starting at @p start into a new array of

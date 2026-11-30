@@ -636,11 +636,31 @@ class TestWinrtArray(unittest.TestCase):
 
         a[0] = 4
         a[-1] = 6
+        a[-3] = 5
 
-        self.assertEqual(list(a), [4, 2, 6])
+        self.assertEqual(list(a), [5, 2, 6])
 
-        with self.assertRaises(IndexError):
-            a[3] = 7
+        for index in (3, -4, -6):
+            with self.subTest(index=index):
+                with self.assertRaises(IndexError):
+                    a[index] = 7
+
+        self.assertEqual(list(a), [5, 2, 6])
+
+    def test_enum_item_assignment(self) -> None:
+        a = Array(PropertyType, [PropertyType.INT32, PropertyType.STRING])
+
+        a[-1] = PropertyType.GUID
+        a[-2] = PropertyType.UINT8
+
+        self.assertEqual(list(a), [PropertyType.UINT8, PropertyType.GUID])
+
+        for index in (2, -3, -4):
+            with self.subTest(index=index):
+                with self.assertRaises(IndexError):
+                    a[index] = PropertyType.EMPTY
+
+        self.assertEqual(list(a), [PropertyType.UINT8, PropertyType.GUID])
 
     def test_size_is_fixed(self) -> None:
         a = Array(Int32, [1, 2, 3])
@@ -660,7 +680,7 @@ class TestWinrtArray(unittest.TestCase):
     def test_index_out_of_range(self) -> None:
         a = Array(Int32, [1, 2, 3])
 
-        for index in (3, -4):
+        for index in (3, -4, -6):
             with self.subTest(index=index):
                 with self.assertRaises(IndexError):
                     a[index]

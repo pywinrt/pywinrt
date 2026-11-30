@@ -622,9 +622,36 @@ namespace py::cpp::_winrt
         return self->array->Size();
     }
 
+    /**
+     * Whether @p index names an element of @p self. A negative index is
+     * counted from the end before it gets here, so one still negative is out
+     * of range.
+     * @returns @c false with IndexError set when it does not.
+     */
+    static bool check_index(Array* self, Py_ssize_t index) noexcept
+    {
+        if (index < 0)
+        {
+            PyErr_SetString(PyExc_IndexError, "index out of range");
+            return false;
+        }
+
+        if (index >= static_cast<Py_ssize_t>(self->array->Size()))
+        {
+            PyErr_SetString(PyExc_IndexError, "index out of range");
+            return false;
+        }
+
+        return true;
+    }
+
     PyObject* Array_sq_item(Array* self, Py_ssize_t index) noexcept
     {
-        WINRT_ASSERT(index >= 0);
+        if (!check_index(self, index))
+        {
+            return nullptr;
+        }
+
         return self->array->At(static_cast<uint32_t>(index));
     }
 
@@ -637,7 +664,12 @@ namespace py::cpp::_winrt
             return -1;
         }
 
-        if (!self->array->Set(index, value))
+        if (!check_index(self, index))
+        {
+            return -1;
+        }
+
+        if (!self->array->Set(static_cast<uint32_t>(index), value))
         {
             return -1;
         }
@@ -706,19 +738,7 @@ namespace py::cpp::_winrt
             index += size;
         }
 
-        if (index < 0)
-        {
-            PyErr_SetString(PyExc_IndexError, "index out of range");
-            return nullptr;
-        }
-
-        if (index >= size)
-        {
-            PyErr_SetString(PyExc_IndexError, "index out of range");
-            return nullptr;
-        }
-
-        return self->array->At(static_cast<uint32_t>(index));
+        return Array_sq_item(self, index);
     }
 
     /**

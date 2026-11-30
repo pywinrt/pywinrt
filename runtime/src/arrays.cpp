@@ -450,7 +450,7 @@ namespace py::interp
             return result;
         }
 
-        bool Set(Py_ssize_t index, PyObject* item) noexcept override
+        bool Set(uint32_t index, PyObject* item) noexcept override
         {
             // Checked before the conversion as well as after it, so that an
             // index out of range is reported as one whatever the value is.
@@ -609,28 +609,17 @@ namespace py::interp
         }
 
         /**
-         * The element @p index names, counted from the end when it is
-         * negative, or @c nullptr when there is none. The caller holds the
-         * lock.
+         * The element @p index names, or @c nullptr when there is none. The
+         * caller holds the lock.
          */
-        uint8_t* slot(Py_ssize_t index) const noexcept
+        uint8_t* slot(uint32_t index) const noexcept
         {
-            if (index < 0)
-            {
-                index += size_;
-            }
-
-            if (index < 0)
+            if (index >= size_)
             {
                 return nullptr;
             }
 
-            if (static_cast<size_t>(index) >= size_)
-            {
-                return nullptr;
-            }
-
-            return at(static_cast<uint32_t>(index));
+            return at(index);
         }
 
         void clear() noexcept
