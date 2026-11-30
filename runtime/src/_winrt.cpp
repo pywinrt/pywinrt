@@ -7,8 +7,8 @@
 #include <Shobjidl.h>
 
 #include "_winrt.h"
-#include "_winrt_array.h"
-#include "_winrt_box.h"
+#include "array-type.h"
+#include "boxing.h"
 #include "convert.h"
 #include "dispatch.h"
 #include "errors.h"

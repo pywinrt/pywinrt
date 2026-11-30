@@ -9,7 +9,6 @@
 #include <Python.h>
 
 #include "_winrt.h"
-#include "_winrt_buffer.h"
 #include "com_array.h"
 #include "compose.h"
 #include "convert.h"
@@ -21,6 +20,7 @@
 #include "objects.h"
 #include "prelude.h"
 #include "protocols.h"
+#include "pybuffer.h"
 #include "pycollections.h"
 #include "runtime.h"
 #include "table.h"

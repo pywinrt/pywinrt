@@ -13,11 +13,10 @@ set(CPPWINRT_PATH "${WINRT_RUNTIME_INCLUDE_PATH}/cppwinrt")
 
 set(WINRT_RUNTIME_SOURCES
     "${WINRT_RUNTIME_SRC_PATH}/_winrt.cpp"
-    "${WINRT_RUNTIME_SRC_PATH}/_winrt_array.cpp"
-    "${WINRT_RUNTIME_SRC_PATH}/_winrt_box.cpp"
-    "${WINRT_RUNTIME_SRC_PATH}/_winrt_buffer.cpp"
+    "${WINRT_RUNTIME_SRC_PATH}/array-type.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/arrays.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/async.cpp"
+    "${WINRT_RUNTIME_SRC_PATH}/boxing.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/callbacks.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/collections.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/compose.cpp"
@@ -37,6 +36,7 @@ set(WINRT_RUNTIME_SOURCES
     "${WINRT_RUNTIME_SRC_PATH}/numerics.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/objects.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/protocols.cpp"
+    "${WINRT_RUNTIME_SRC_PATH}/pybuffer.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/pycollections.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/pymapping.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/pysequence.cpp"

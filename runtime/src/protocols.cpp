@@ -11,7 +11,6 @@
 #include <Python.h>
 
 #include "_winrt.h"
-#include "_winrt_buffer.h"
 #include "arrays.h"
 #include "async.h"
 #include "dispatch-convert.h"
@@ -21,6 +20,7 @@
 #include "objects.h"
 #include "prelude.h"
 #include "protocols.h"
+#include "pybuffer.h"
 #include "runtime.h"
 #include "table.h"
 #include "types.h"

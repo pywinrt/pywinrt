@@ -15,7 +15,6 @@
 #include <Python.h>
 
 #include "_winrt.h"
-#include "_winrt_buffer.h"
 #include "arrays.h"
 #include "compose.h"
 #include "dispatch-convert.h"
@@ -26,6 +25,7 @@
 #include "objects.h"
 #include "prelude.h"
 #include "protocols.h"
+#include "pybuffer.h"
 #include "resolve.h"
 #include "table.h"
 #include "type-codes.h"

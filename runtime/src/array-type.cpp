@@ -1,5 +1,5 @@
 #include "_winrt.h"
-#include "_winrt_array.h"
+#include "array-type.h"
 #include "arrays.h"
 #include "com_array.h"
 #include "handles.h"

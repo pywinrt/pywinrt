@@ -9,7 +9,7 @@
 
 #include "numerics-buffer.h"
 
-#include "_winrt_array.h"
+#include "array-type.h"
 #include "convert.h"
 #include "errors.h"
 #include "handles.h"

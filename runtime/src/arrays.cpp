@@ -18,7 +18,7 @@
 
 #include <Python.h>
 
-#include "_winrt_array.h"
+#include "array-type.h"
 #include "arrays.h"
 #include "callbacks.h"
 #include "dispatch-convert.h"

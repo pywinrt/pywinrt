@@ -5,10 +5,10 @@
 
 #include <Python.h>
 #include <Robuffer.h>
-#include "_winrt_buffer.h"
 #include "errors.h"
 #include "handles.h"
 #include "prelude.h"
+#include "pybuffer.h"
 
 #include <atomic>
 #include <cstdint>
