@@ -189,11 +189,21 @@ namespace py::interp
 
         std::wstring_view WinrtElementTypeName() noexcept override
         {
+            if (auto const fundamental = table::traits_of(element_.code).winrt_name)
+            {
+                return fundamental;
+            }
+
             return name_;
         }
 
         std::string_view Format() noexcept override
         {
+            if (auto const scalar = table::traits_of(element_.code).format)
+            {
+                return scalar;
+            }
+
             return format_;
         }
 
@@ -494,7 +504,11 @@ namespace py::interp
         projection* owner_;
         arg_desc element_;
         uint32_t value_size_;
+        /// The format of a struct, which the type code does not say, and
+        /// otherwise empty.
         std::string format_;
+        /// The name of a type a table names, which the type code does not
+        /// say, and otherwise empty.
         std::wstring name_;
         uint32_t size_{};
         void* data_{};
@@ -520,16 +534,24 @@ namespace py::interp
                 return nullptr;
             }
 
+            // What the type code says is not copied: the array reads it from
+            // the code's traits.
             std::string format;
-            if (!append_format(owner, element, format))
+            if (!table::traits_of(element.code).format)
             {
-                return nullptr;
+                if (!append_format(owner, element, format))
+                {
+                    return nullptr;
+                }
             }
 
             std::wstring name;
-            if (!element_name(owner, element, name))
+            if (!table::traits_of(element.code).winrt_name)
             {
-                return nullptr;
+                if (!element_name(owner, element, name))
+                {
+                    return nullptr;
+                }
             }
 
             try
