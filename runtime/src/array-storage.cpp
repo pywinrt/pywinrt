@@ -51,16 +51,24 @@ namespace py::interp
 
             explicit element_storage(size_t size) noexcept
             {
-                if (size > sizeof(inline_))
+                if (size <= sizeof(inline_))
                 {
-                    heap_.reset(new (std::nothrow) uint8_t[size]);
-                    data_ = heap_.get();
+                    std::memset(inline_, 0, size);
+                    return;
                 }
 
-                if (data_)
+                // make_unique() value-initializes the bytes, which zeroes them.
+                try
                 {
-                    std::memset(data_, 0, size);
+                    heap_ = std::make_unique<uint8_t[]>(size);
                 }
+                catch (std::bad_alloc const&)
+                {
+                    data_ = nullptr;
+                    return;
+                }
+
+                data_ = heap_.get();
             }
 
             /**
