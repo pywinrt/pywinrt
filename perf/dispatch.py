@@ -99,13 +99,28 @@ op.get()
 """
 
 # WinRT arrays, which the runtime holds as the ABI does and converts an
-# element at a time
-ARRAYS = """
-from winrt.system import Array, Int32
+# element at a time, the elements each kind of array is made from, and arrays
+# to pass to a member and for it to fill
+ARRAYS = (
+    TESTS
+    + f"""
+import array
+from winrt.system import Array, Int32, Object, box_int32
 strings = Array(str, ["item0", "item1", "item2"])
 integers = Array(Int32, range(16))
-structs = [tc.NonBlittable(True, "b", f"item{i}", i) for i in range(16)]
+all_integers = Array(Int32, range({ITEMS}))
+values = list(range(16))
+int_buffer = array.array("i", values)
+words = [f"item{{i}}" for i in range(16)]
+boxes = [box_int32(i) for i in range(16)]
+objects = Array(Object, boxes)
+structs = [tc.NonBlittable(True, "b", f"item{{i}}", i) for i in range(16)]
+passed_integers = Array(Int32, values)
+lent_integers = Array(Int32, 16)
+passed_strings = Array(str, words)
+lent_strings = Array(str, 16)
 """
+)
 
 FULL_VECTOR = (
     VECTOR
@@ -261,8 +276,26 @@ CASES = (
     # what the element holds
     Case("Array[str] get", 200_000, 1, ARRAYS, "strings[1]"),
     Case("Array[str] set", 200_000, 1, ARRAYS, 'strings[1] = "item"'),
-    # an array of structs that hold resources built and released, and the PEP
-    # 3118 format an array of integers exports
+    # Most of what an Object element costs to read is wrapping the object, so
+    # a change to the array itself moves this row little.
+    Case("Array[Object] get", 200_000, 1, ARRAYS, "objects[1]"),
+    Case("Array[Object] set", 200_000, 1, ARRAYS, "objects[1] = boxes[2]"),
+    # the same for an element that holds nothing to copy, the length and a
+    # slice of an array of 16 integers, and the iterator over an array of the
+    # same size as the IVector<String> cases
+    Case("Array[Int32] get", 200_000, 1, ARRAYS, "integers[1]"),
+    Case("Array[Int32] set", 200_000, 1, ARRAYS, "integers[1] = 5"),
+    Case("Array[Int32] len", 200_000, 1, ARRAYS, "len(integers)"),
+    Case(
+        "Array[Int32] iterate",
+        200,
+        ITEMS,
+        ARRAYS,
+        "for i in all_integers: pass",
+    ),
+    Case("Array[Int32] slice", 100_000, 1, ARRAYS, "integers[2:10]"),
+    # arrays of 16 elements built and released: structs that hold resources,
+    # strings, objects, and integers zeroed, from a list and from a buffer
     Case(
         "Array[NonBlittable] make",
         20_000,
@@ -270,7 +303,48 @@ CASES = (
         ARRAYS,
         "Array(tc.NonBlittable, structs)",
     ),
+    Case("Array[str] make", 50_000, 1, ARRAYS, "Array(str, words)"),
+    Case("Array[Object] make", 50_000, 1, ARRAYS, "Array(Object, boxes)"),
+    Case("Array[Int32] make of a count", 100_000, 1, ARRAYS, "Array(Int32, 16)"),
+    Case("Array[Int32] make from list", 100_000, 1, ARRAYS, "Array(Int32, values)"),
+    Case(
+        "Array[Int32] make from buffer",
+        100_000,
+        1,
+        ARRAYS,
+        "Array(Int32, int_buffer)",
+    ),
+    # the PEP 3118 format an array exports: writable integers, and read-only
+    # pointers for strings
     Case("Array[Int32] memoryview", 200_000, 1, ARRAYS, "memoryview(integers)"),
+    Case("Array[str] memoryview", 200_000, 1, ARRAYS, "memoryview(strings)"),
+    # arrays of 16 elements crossing a call: Array7() and Array12() read the
+    # first array, fill the second and hand back two new ones. The array to
+    # fill is reused, since the member overwrites every element of it.
+    Case(
+        "Array[Int32] pass, fill, receive",
+        50_000,
+        1,
+        ARRAYS,
+        "tests.array7(passed_integers, lent_integers)",
+    ),
+    Case(
+        "Array[str] pass, fill, receive",
+        20_000,
+        1,
+        ARRAYS,
+        "tests.array12(passed_strings, lent_strings)",
+    ),
+    # the interface IDs an object implements, which come back as an array.
+    # Most of the cost is the GetIids() call, so a change to the array itself
+    # moves this row little.
+    Case(
+        "_iids_ get",
+        100_000,
+        1,
+        "value = wdj.JsonValue.create_number_value(1.0)",
+        "value._iids_",
+    ),
     # the other direction: a Python callable handed to WinRT as a delegate.
     # Param7Call() takes one, invokes it once with an integer and checks what
     # comes back, so this prices building the delegate, one call from WinRT
