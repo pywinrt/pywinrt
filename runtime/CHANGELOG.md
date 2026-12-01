@@ -16,6 +16,7 @@ repository](../CHANGELOG.md).
 - A struct returned by a call is released when its wrapper cannot be made.
 - Collection and `with` protocols work on a composable subclass.
 - Assigning to an `Array` index below `-len` raises `IndexError`.
+- A 32-bit `Array` too big for memory raises `MemoryError` instead of crashing.
 
 ## [4.2.1] - 2026-11-23
 

@@ -7,6 +7,7 @@
 #include "prelude.h"
 #include "wrappers.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -68,6 +69,30 @@ namespace py::cpp::_winrt
         self->array = std::move(array);
 
         return reinterpret_cast<PyObject*>(self);
+    }
+
+    /**
+     * Whether @p count elements of @p width bytes each are few enough for an
+     * array to hold: their bytes have to be countable in a Py_ssize_t, which
+     * is what the length of the buffer an array exports is. On a 32-bit build
+     * a large enough count does not fit.
+     *
+     * @returns @c false with MemoryError set.
+     */
+    bool Array_CheckSize(uint32_t count, size_t width) noexcept
+    {
+        if (width == 0)
+        {
+            return true;
+        }
+
+        if (count > static_cast<size_t>(PY_SSIZE_T_MAX) / width)
+        {
+            PyErr_NoMemory();
+            return false;
+        }
+
+        return true;
     }
 
     /**

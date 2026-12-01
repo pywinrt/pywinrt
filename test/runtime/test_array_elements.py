@@ -756,6 +756,20 @@ class TestArrayElements(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, r"^first argument must be str or type$"):
             alias(3)
 
+    @unittest.skipUnless(pointer_size == 4, "only a 32-bit build has too few bytes")
+    def test_count_too_big_for_memory_raises_memory_error(self) -> None:
+        # Each count is refused before anything is allocated. On a 32-bit
+        # build the bytes of the first two wrap around 4 GiB to a few bytes,
+        # and those of the last are more than a buffer's length can count.
+        with self.assertRaises(MemoryError):
+            Array(Int32, 2**30 + 1)
+
+        with self.assertRaises(MemoryError):
+            Array(uuid.UUID, 2**28 + 1)
+
+        with self.assertRaises(MemoryError):
+            Array(Int32, 2**29)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -350,6 +350,11 @@ namespace py::interp
                 return true;
             }
 
+            if (!cpp::_winrt::Array_CheckSize(size, value_size_))
+            {
+                return false;
+            }
+
             auto const bytes = static_cast<size_t>(size) * value_size_;
             auto const data = ::WINRT_IMPL_CoTaskMemAlloc(bytes);
             if (!data)
@@ -1221,6 +1226,12 @@ namespace py::interp
             PyBuffer_Release(&view);
             out = {};
             return;
+        }
+
+        if (!cpp::_winrt::Array_CheckSize(count, width))
+        {
+            PyBuffer_Release(&view);
+            throw python_exception();
         }
 
         array_out result{};

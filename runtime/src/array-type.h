@@ -7,6 +7,8 @@
 
 #include "wrappers.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 
 namespace py::cpp::_winrt
@@ -16,4 +18,6 @@ namespace py::cpp::_winrt
     PyObject* Array_New(std::unique_ptr<py::Array> array) noexcept;
 
     py::Array* Array_Get(PyObject* obj) noexcept;
+
+    bool Array_CheckSize(uint32_t count, size_t width) noexcept;
 } // namespace py::cpp::_winrt

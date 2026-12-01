@@ -114,6 +114,11 @@ namespace py
 
         bool Alloc(uint32_t size) noexcept override
         {
+            if (!py::cpp::_winrt::Array_CheckSize(size, sizeof(T)))
+            {
+                return false;
+            }
+
             try
             {
                 auto replaced = std::exchange(array, winrt::com_array<T>(size));

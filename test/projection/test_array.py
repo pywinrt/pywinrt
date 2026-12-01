@@ -812,3 +812,10 @@ class TestWinrtArray(unittest.TestCase):
             repr(Array(FileAttributes, [FileAttributes.READ_ONLY])),
             f"Array(Windows.Storage.FileAttributes, [{FileAttributes.READ_ONLY!r}])",
         )
+
+    @unittest.skipUnless(pointer_size == 4, "only a 32-bit build has too few bytes")
+    def test_count_too_big_for_memory_raises_memory_error(self) -> None:
+        # On a 32-bit build the bytes of 2**28 + 1 Rects wrap around 4 GiB to
+        # 16, and the count is refused before anything is allocated.
+        with self.assertRaises(MemoryError):
+            Array(Rect, 2**28 + 1)
