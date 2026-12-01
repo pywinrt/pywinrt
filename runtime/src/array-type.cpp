@@ -5,11 +5,14 @@
 #include "handles.h"
 #include "numerics-buffer.h"
 #include "prelude.h"
+#include "table.h"
+#include "type-codes.h"
 #include "wrappers.h"
 
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -175,6 +178,87 @@ namespace py::cpp::_winrt
         return true;
     }
 
+    /**
+     * The format strings Array() takes, each the buffer format of the type code
+     * it names, which is what traits_of() says. Listed rather than found by
+     * searching every code's format, because a format can be the format of
+     * more than one code: "i" is also an HRESULT's and an enum's.
+     */
+    static constexpr py::table::type_code format_codes[] = {
+        py::table::type_code::boolean,
+        py::table::type_code::int8,
+        py::table::type_code::uint8,
+        py::table::type_code::int16,
+        py::table::type_code::uint16,
+        py::table::type_code::int32,
+        py::table::type_code::uint32,
+        py::table::type_code::int64,
+        py::table::type_code::uint64,
+        py::table::type_code::single,
+        py::table::type_code::double_,
+        py::table::type_code::char16,
+    };
+
+    /**
+     * The type code of the elements @p spelling names, when it is one of the
+     * format strings or one of the builtin types that Array() takes for a type
+     * no table names, or nothing when it is neither.
+     *
+     * The datetime C API has to have been imported when @p spelling is a type.
+     */
+    static std::optional<py::table::type_code> element_code(
+        module_state const& state, PyObject* spelling) noexcept
+    {
+        if (PyUnicode_Check(spelling))
+        {
+            for (auto const code : format_codes)
+            {
+                if (PyUnicode_CompareWithASCIIString(
+                        spelling, py::table::traits_of(code).format)
+                    == 0)
+                {
+                    return code;
+                }
+            }
+
+            return std::nullopt;
+        }
+
+        if (!PyType_Check(spelling))
+        {
+            return std::nullopt;
+        }
+
+        auto const type = reinterpret_cast<PyTypeObject*>(spelling);
+
+        if (type == &PyBool_Type)
+        {
+            return py::table::type_code::boolean;
+        }
+
+        if (type == &PyUnicode_Type)
+        {
+            return py::table::type_code::string;
+        }
+
+        if (type == state.uuid_type.get())
+        {
+            return py::table::type_code::guid;
+        }
+
+        if (type == PyDateTimeAPI->DateTimeType)
+        {
+            return py::table::type_code::datetime;
+        }
+
+        if (type == PyDateTimeAPI->DeltaType)
+        {
+            return py::table::type_code::timespan;
+        }
+
+        return std::nullopt;
+    }
+
     static PyObject* Array_tp_new(
         PyTypeObject* subtype, PyObject* args, PyObject* kwds) noexcept
     {
@@ -247,62 +331,9 @@ namespace py::cpp::_winrt
                     return nullptr;
                 }
             }
-
-            if (PyUnicode_CompareWithASCIIString(arg0, "?") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<bool>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "b") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<int8_t>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "B") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<uint8_t>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "h") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<int16_t>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "H") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<uint16_t>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "i") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<int32_t>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "I") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<uint32_t>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "q") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<int64_t>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "Q") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<uint64_t>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "f") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<float>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "d") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<double>>();
-            }
-            else if (PyUnicode_CompareWithASCIIString(arg0, "u") == 0)
-            {
-                self->array = std::make_unique<py::ComArray<char16_t>>();
-            }
-            else
-            {
-                PyErr_SetString(PyExc_ValueError, "unsupported format string");
-                return nullptr;
-            }
         }
-        else if (PyType_Check(arg0))
+
+        if (PyType_Check(arg0))
         {
             if (!PyDateTimeAPI)
             {
@@ -313,38 +344,31 @@ namespace py::cpp::_winrt
                     return nullptr;
                 }
             }
+        }
 
-            auto const state = get_module_state();
-            if (!state)
+        auto const state = get_module_state();
+        if (!state)
+        {
+            return nullptr;
+        }
+
+        if (auto const code = element_code(*state, arg0))
+        {
+            if (!py::interp::make_array_of(*state->fundamentals, *code, self->array))
             {
                 return nullptr;
             }
-
+        }
+        else if (PyUnicode_Check(arg0))
+        {
+            PyErr_SetString(PyExc_ValueError, "unsupported format string");
+            return nullptr;
+        }
+        else if (PyType_Check(arg0))
+        {
             auto type = reinterpret_cast<PyTypeObject*>(arg0);
 
-            if (type == &PyBool_Type)
-            {
-                self->array = std::make_unique<py::ComArray<bool>>();
-            }
-            else if (type == &PyUnicode_Type)
-            {
-                self->array = std::make_unique<py::ComArray<winrt::hstring>>();
-            }
-            else if (type == state->uuid_type.get())
-            {
-                self->array = std::make_unique<py::ComArray<winrt::guid>>();
-            }
-            else if (type == PyDateTimeAPI->DateTimeType)
-            {
-                self->array = std::make_unique<
-                    py::ComArray<winrt::Windows::Foundation::DateTime>>();
-            }
-            else if (type == PyDateTimeAPI->DeltaType)
-            {
-                self->array = std::make_unique<
-                    py::ComArray<winrt::Windows::Foundation::TimeSpan>>();
-            }
-            else if (type == state->object_type.get())
+            if (type == state->object_type.get())
             {
                 self->array = std::make_unique<
                     py::ComArray<winrt::Windows::Foundation::IInspectable>>();

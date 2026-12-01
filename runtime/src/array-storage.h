@@ -3,7 +3,8 @@
 // com_array.h cannot be, and the ways the interpreter makes them: from the
 // elements a call hands back, from the elements a WinRT caller passes or
 // lends, empty for a call that asks for an array to fill, and for Array(type)
-// of a projected type. array-storage.cpp says more.
+// of a projected type or of a type that a type code alone names, such as
+// Int32 or str. array-storage.cpp says more.
 
 #pragma once
 
