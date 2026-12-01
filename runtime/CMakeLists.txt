@@ -13,8 +13,10 @@ set(CPPWINRT_PATH "${WINRT_RUNTIME_INCLUDE_PATH}/cppwinrt")
 
 set(WINRT_RUNTIME_SOURCES
     "${WINRT_RUNTIME_SRC_PATH}/_winrt.cpp"
+    "${WINRT_RUNTIME_SRC_PATH}/array-arguments.cpp"
+    "${WINRT_RUNTIME_SRC_PATH}/array-elements.cpp"
+    "${WINRT_RUNTIME_SRC_PATH}/array-storage.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/array-type.cpp"
-    "${WINRT_RUNTIME_SRC_PATH}/arrays.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/async.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/boxing.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/callbacks.cpp"

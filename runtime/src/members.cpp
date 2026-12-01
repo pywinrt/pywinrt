@@ -12,7 +12,7 @@
 #include <Python.h>
 
 #include "_winrt.h"
-#include "arrays.h"
+#include "array-arguments.h"
 #include "dispatch.h"
 #include "errors.h"
 #include "handles.h"

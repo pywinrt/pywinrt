@@ -13,7 +13,8 @@
 
 #include <Python.h>
 
-#include "arrays.h"
+#include "array-arguments.h"
+#include "array-storage.h"
 #include "callbacks.h"
 #include "dispatch-convert.h"
 #include "dispatch.h"

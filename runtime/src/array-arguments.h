@@ -1,4 +1,4 @@
-// A WinRT array, as a Python object and as a pair of ABI arguments.
+// A WinRT array as a pair of ABI arguments.
 //
 // WinRT spells an array as two arguments - a count and a pointer to the
 // elements - and says in three different ways who owns them: the caller passes
@@ -11,8 +11,8 @@
 // any Python object that exports a buffer of the right shape, except that
 // elements holding references are only taken from a winrt.system.Array of the
 // same element type. Elements a call hands back become a winrt.system.Array
-// whose element type is a type code rather than a C++ type, which is the one
-// thing py::ComArray<T> in com_array.h cannot be.
+// whose element type is a type code, made by array_take_python() in
+// array-storage.h.
 //
 // A parameter's own descriptor is what describes its elements - the type code
 // and type of an array parameter are the element's - so everything below takes
@@ -22,12 +22,9 @@
 
 #include <Python.h>
 
-#include "wrappers.h"
-
 #include "dispatch.h"
 
 #include <cstdint>
-#include <memory>
 
 namespace py::interp
 {
@@ -43,6 +40,8 @@ namespace py::interp
         uint32_t count;
         void* data;
     };
+
+    struct table_array;
 
     bool borrow_array(
         projection& owner,
@@ -62,33 +61,6 @@ namespace py::interp
     void point_at_array_output(
         arg_desc const& arg, array_out& received, uint8_t* args) noexcept;
 
-    PyObject* array_take_python(
-        projection& owner, arg_desc& element, array_out& received) noexcept;
-
-    PyObject* array_to_python(
-        projection& owner,
-        arg_desc& element,
-        uint32_t count,
-        void const* data) noexcept;
-
-    /**
-     * The array behind a winrt.system.Array that the interpreter made.
-     *
-     * Opaque here because only a lent array has to be named again: it points
-     * at memory a WinRT caller owns, so it has to be taken back before the
-     * call it was lent for returns.
-     */
-    struct table_array;
-
-    PyObject* array_lend_python(
-        projection& owner,
-        arg_desc& element,
-        uint32_t count,
-        void* data,
-        table_array*& lent) noexcept;
-
-    void take_back_array(table_array& lent) noexcept;
-
     PyObject* array_argument_to_python(
         projection& owner,
         arg_desc& arg,
@@ -102,8 +74,4 @@ namespace py::interp
         projection& owner, arg_desc& element, PyObject* value, array_out& out);
 
     void release_array(arg_desc const& element, array_out& received) noexcept;
-
-    PyObject* new_array(projection& owner, arg_desc& element, uint32_t count) noexcept;
-
-    bool make_array_of(PyTypeObject* type, std::unique_ptr<py::Array>& array) noexcept;
 } // namespace py::interp

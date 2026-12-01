@@ -1,6 +1,6 @@
 #include "_winrt.h"
+#include "array-storage.h"
 #include "array-type.h"
-#include "arrays.h"
 #include "com_array.h"
 #include "handles.h"
 #include "numerics-buffer.h"

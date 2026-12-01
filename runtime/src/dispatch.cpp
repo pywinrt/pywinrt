@@ -15,7 +15,8 @@
 #include <Python.h>
 
 #include "_winrt.h"
-#include "arrays.h"
+#include "array-arguments.h"
+#include "array-storage.h"
 #include "compose.h"
 #include "dispatch-convert.h"
 #include "dispatch.h"
