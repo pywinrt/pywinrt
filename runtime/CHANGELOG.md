@@ -17,6 +17,7 @@ repository](../CHANGELOG.md).
 - Collection and `with` protocols work on a composable subclass.
 - Assigning to an `Array` index below `-len` raises `IndexError`.
 - A 32-bit `Array` too big for memory raises `MemoryError` instead of crashing.
+- `Array(Object)` and `unbox_*()` raise `RuntimeError` on uncomposed subclasses.
 
 ## [4.2.1] - 2026-11-23
 
