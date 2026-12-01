@@ -331,15 +331,10 @@ namespace py::interp
 
             // What value holds now is the element it replaced, or the one
             // refused, or, when a lent array was taken back meanwhile, the one
-            // there was nowhere to put. The one it replaced may hold the last
-            // reference to a proxy.
+            // there was nowhere to put.
             if (HoldsReferences())
             {
-                auto _gil = release_gil();
-                release_value(
-                    table::traits_of(element_.code).resources,
-                    element_.info,
-                    value.get());
+                release_values(value.get(), 1);
             }
 
             if (refused)
@@ -435,21 +430,49 @@ namespace py::interp
             return at(index);
         }
 
+        /**
+         * Releases what @p count elements at @p first hold.
+         *
+         * An interface pointer, a struct's included, may be the last reference
+         * to a proxy, which is let go of without the GIL, as a wrapper's is.
+         * A string is let go of with it, since releasing one runs nothing but
+         * the release, which costs less than letting go of the GIL does.
+         */
+        void release_values(uint8_t* first, uint32_t count) noexcept
+        {
+            auto const held = table::traits_of(element_.code).resources;
+
+            if (held == table::resources::string)
+            {
+                release_each(held, first, count);
+                return;
+            }
+
+            auto _gil = release_gil();
+            release_each(held, first, count);
+        }
+
+        /**
+         * Releases what @p count elements at @p first hold, which is
+         * @p held, with the GIL as the caller has it.
+         */
+        void release_each(
+            table::resources held, uint8_t* first, uint32_t count) noexcept
+        {
+            for (uint32_t i = 0; i < count; i++)
+            {
+                release_value(
+                    held, element_.info, first + static_cast<size_t>(i) * value_size_);
+            }
+        }
+
         void clear() noexcept
         {
             if (data_ && owns_)
             {
-                // An element may hold the last reference to a proxy, which is
-                // let go of without the GIL, as a wrapper's is.
                 if (HoldsReferences())
                 {
-                    auto _gil = release_gil();
-                    auto const held = table::traits_of(element_.code).resources;
-
-                    for (uint32_t i = 0; i < size_; i++)
-                    {
-                        release_value(held, element_.info, at(i));
-                    }
+                    release_values(at(0), size_);
                 }
 
                 ::WINRT_IMPL_CoTaskMemFree(data_);
