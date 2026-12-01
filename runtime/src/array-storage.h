@@ -12,6 +12,7 @@
 #include "wrappers.h"
 
 #include "dispatch.h"
+#include "table.h"
 
 #include <cstdint>
 #include <memory>
@@ -50,4 +51,9 @@ namespace py::interp
     PyObject* new_array(projection& owner, arg_desc& element, uint32_t count) noexcept;
 
     bool make_array_of(PyTypeObject* type, std::unique_ptr<py::Array>& array) noexcept;
+
+    bool make_array_of(
+        projection& owner,
+        table::type_code code,
+        std::unique_ptr<py::Array>& array) noexcept;
 } // namespace py::interp

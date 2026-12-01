@@ -763,4 +763,28 @@ namespace py::interp
 
         return array != nullptr;
     }
+
+    /**
+     * The storage of a winrt.system.Array of @p code, which is the type code
+     * of a type no table names, such as int32 or string.
+     *
+     * @p owner is the module state's projection that has no table, so a code
+     * that does name a type, which only a table could say more about, raises
+     * rather than reading one.
+     *
+     * @returns @c false with a Python error set.
+     */
+    bool make_array_of(
+        projection& owner,
+        table::type_code code,
+        std::unique_ptr<py::Array>& array) noexcept
+    {
+        arg_desc element{};
+        element.code = code;
+        element.type = table::no_ref;
+
+        array = make_table_array(owner, element);
+
+        return array != nullptr;
+    }
 } // namespace py::interp

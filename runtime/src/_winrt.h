@@ -185,6 +185,11 @@ namespace py::cpp::_winrt
         /// owns bound to them.
         std::unordered_map<std::string, std::unique_ptr<py::interp::projection>>
             projections;
+        /// The owner of the arrays whose element type no table names, such as
+        /// winrt.system.Array(Int32) or Array(str), which a type code alone
+        /// describes. It has no table and no types, so resolving a type
+        /// reference through it raises rather than reading a table.
+        std::unique_ptr<py::interp::projection> fundamentals;
         py::pytype_handle object_meta_type;
         py::pytype_handle object_type;
         py::pytype_handle array_type;

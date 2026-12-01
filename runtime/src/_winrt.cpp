@@ -1162,6 +1162,19 @@ namespace py::cpp::_winrt
             return -1;
         }
 
+        std::unique_ptr<py::interp::projection> fundamentals;
+
+        try
+        {
+            fundamentals = std::make_unique<py::interp::projection>();
+        }
+        catch (...)
+        {
+            py::to_PyErr();
+            return -1;
+        }
+
+        state->fundamentals = std::move(fundamentals);
         state->object_meta_type = std::move(object_meta_type);
         state->object_type = std::move(object_type);
         state->array_type = std::move(array_type);
