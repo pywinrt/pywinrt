@@ -14,11 +14,13 @@
 #include "array-elements.h"
 #include "array-storage.h"
 #include "array-type.h"
+#include "convert.h"
 #include "dispatch-convert.h"
 #include "dispatch.h"
 #include "errors.h"
 #include "handles.h"
 #include "prelude.h"
+#include "structs.h"
 #include "table.h"
 #include "type-codes.h"
 #include "types.h"
@@ -33,6 +35,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 namespace py::interp
@@ -85,6 +88,31 @@ namespace py::interp
             uint8_t* data_{inline_};
         };
 
+        /**
+         * Room for one element that is bytes and nothing else, which is as
+         * wide as a GUID at most.
+         */
+        using plain_value = uint64_t[2];
+
+        consteval bool plain_values_fit() noexcept
+        {
+            for (auto const& row : table::code_rows)
+            {
+                if (row.traits.resources != table::resources::none)
+                {
+                    continue;
+                }
+
+                if (row.traits.size > sizeof(plain_value))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        static_assert(plain_values_fit());
     } // namespace
 
     /**
@@ -241,6 +269,421 @@ namespace py::interp
 
         PyObject* At(uint32_t index) noexcept override
         {
+            switch (element_.code)
+            {
+            case table::type_code::boolean:
+                return value_at<bool>(index);
+            case table::type_code::int8:
+                return value_at<int8_t>(index);
+            case table::type_code::uint8:
+                return value_at<uint8_t>(index);
+            case table::type_code::int16:
+                return value_at<int16_t>(index);
+            case table::type_code::uint16:
+                return value_at<uint16_t>(index);
+            case table::type_code::int32:
+                return value_at<int32_t>(index);
+            case table::type_code::uint32:
+                return value_at<uint32_t>(index);
+            case table::type_code::int64:
+                return value_at<int64_t>(index);
+            case table::type_code::uint64:
+                return value_at<uint64_t>(index);
+            case table::type_code::single:
+                return value_at<float>(index);
+            case table::type_code::double_:
+                return value_at<double>(index);
+            case table::type_code::char16:
+                return value_at<char16_t>(index);
+            case table::type_code::guid:
+                return value_at<winrt::guid>(index);
+            case table::type_code::datetime:
+                return value_at<winrt::Windows::Foundation::DateTime>(index);
+            case table::type_code::timespan:
+                return value_at<winrt::Windows::Foundation::TimeSpan>(index);
+            case table::type_code::string:
+                return string_at(index);
+            case table::type_code::void_:
+            case table::type_code::hresult:
+            case table::type_code::event_token:
+            case table::type_code::enum32:
+            case table::type_code::enum_u32:
+                return plain_at(index);
+            case table::type_code::object:
+            case table::type_code::struct_:
+            case table::type_code::interface_:
+            case table::type_code::class_:
+            case table::type_code::delegate:
+            case table::type_code::generic:
+            case table::type_code::reference:
+                return owned_at(index);
+            }
+
+            table::unknown_type_code();
+        }
+
+        bool Set(uint32_t index, PyObject* item) noexcept override
+        {
+            // Checked before the conversion as well as after it, so that an
+            // index out of range is reported as one whatever the value is.
+            if (index >= Size())
+            {
+                PyErr_SetString(PyExc_IndexError, "index out of range");
+                return false;
+            }
+
+            switch (element_.code)
+            {
+            case table::type_code::boolean:
+                return value_set<bool>(index, item);
+            case table::type_code::int8:
+                return value_set<int8_t>(index, item);
+            case table::type_code::uint8:
+                return value_set<uint8_t>(index, item);
+            case table::type_code::int16:
+                return value_set<int16_t>(index, item);
+            case table::type_code::uint16:
+                return value_set<uint16_t>(index, item);
+            case table::type_code::int32:
+                return value_set<int32_t>(index, item);
+            case table::type_code::uint32:
+                return value_set<uint32_t>(index, item);
+            case table::type_code::int64:
+                return value_set<int64_t>(index, item);
+            case table::type_code::uint64:
+                return value_set<uint64_t>(index, item);
+            case table::type_code::single:
+                return value_set<float>(index, item);
+            case table::type_code::double_:
+                return value_set<double>(index, item);
+            case table::type_code::char16:
+                return value_set<char16_t>(index, item);
+            case table::type_code::guid:
+                return value_set<winrt::guid>(index, item);
+            case table::type_code::datetime:
+                return value_set<winrt::Windows::Foundation::DateTime>(index, item);
+            case table::type_code::timespan:
+                return value_set<winrt::Windows::Foundation::TimeSpan>(index, item);
+            case table::type_code::string:
+                return string_set(index, item);
+            case table::type_code::void_:
+            case table::type_code::hresult:
+            case table::type_code::event_token:
+            case table::type_code::enum32:
+            case table::type_code::enum_u32:
+                return plain_set(index, item);
+            case table::type_code::object:
+            case table::type_code::struct_:
+            case table::type_code::interface_:
+            case table::type_code::class_:
+            case table::type_code::delegate:
+            case table::type_code::generic:
+            case table::type_code::reference:
+                return owned_set(index, item);
+            }
+
+            table::unknown_type_code();
+        }
+
+        std::unique_ptr<py::Array> Slice(
+            uint32_t start, uint32_t count) noexcept override
+        {
+            std::unique_ptr<table_array> copy;
+
+            try
+            {
+                copy = std::make_unique<table_array>(
+                    *owner_, element_, value_size_, format_, name_);
+            }
+            catch (...)
+            {
+                to_PyErr();
+                return nullptr;
+            }
+
+            if (!copy->Alloc(count))
+            {
+                return nullptr;
+            }
+
+            if (count == 0)
+            {
+                return copy;
+            }
+
+            auto copied = false;
+
+            try
+            {
+                guard lock{*this};
+
+                // A lent array that was taken back since the caller measured
+                // it has nothing left to copy.
+                if (static_cast<uint64_t>(start) + count <= size_)
+                {
+                    copy_values(element_, copy->at(0), at(start), count, value_size_);
+                    copied = true;
+                }
+            }
+            catch (...)
+            {
+                to_PyErr();
+                return nullptr;
+            }
+
+            if (!copied)
+            {
+                if (!copy->Alloc(0))
+                {
+                    return nullptr;
+                }
+            }
+
+            return copy;
+        }
+
+      private:
+        /**
+         * At() of an element of a fundamental type, which is @p T as the ABI
+         * lays it out: the element is read as one under the lock and
+         * converted with the converter of @p T after it.
+         */
+        template<typename T>
+        PyObject* value_at(uint32_t index) noexcept
+        {
+            static_assert(std::is_trivially_copyable_v<T>);
+
+            T value{};
+            auto copied = false;
+
+            {
+                guard lock{*this};
+
+                if (auto const source = slot(index))
+                {
+                    value = load<T>(source);
+                    copied = true;
+                }
+            }
+
+            if (!copied)
+            {
+                PyErr_SetString(PyExc_IndexError, "index out of range");
+                return nullptr;
+            }
+
+            return convert(value);
+        }
+
+        /**
+         * Set() of an element of a fundamental type, once the index has been
+         * checked.
+         */
+        template<typename T>
+        bool value_set(uint32_t index, PyObject* item) noexcept
+        {
+            static_assert(std::is_trivially_copyable_v<T>);
+
+            T value{};
+
+            try
+            {
+                value = convert_to<T>(item);
+            }
+            catch (...)
+            {
+                to_PyErr();
+                return false;
+            }
+
+            auto stored = false;
+
+            {
+                guard lock{*this};
+
+                if (auto const target = slot(index))
+                {
+                    std::memcpy(target, &value, sizeof(value));
+                    stored = true;
+                }
+            }
+
+            if (!stored)
+            {
+                PyErr_SetString(PyExc_IndexError, "index out of range");
+                return false;
+            }
+
+            return true;
+        }
+
+        /**
+         * At() of a string element. A duplicate of the string is taken under
+         * the lock, so that another thread assigning the element cannot
+         * release it under the conversion.
+         */
+        PyObject* string_at(uint32_t index) noexcept
+        {
+            winrt::hstring text;
+            auto copied = false;
+
+            try
+            {
+                guard lock{*this};
+
+                if (auto const source = slot(index))
+                {
+                    winrt::attach_abi(text, duplicate_string(load<void*>(source)));
+                    copied = true;
+                }
+            }
+            catch (...)
+            {
+                to_PyErr();
+                return nullptr;
+            }
+
+            if (!copied)
+            {
+                PyErr_SetString(PyExc_IndexError, "index out of range");
+                return nullptr;
+            }
+
+            return convert(text);
+        }
+
+        /**
+         * Set() of a string element, once the index has been checked.
+         */
+        bool string_set(uint32_t index, PyObject* item) noexcept
+        {
+            winrt::hstring text;
+
+            try
+            {
+                text = convert_to<winrt::hstring>(item);
+            }
+            catch (...)
+            {
+                to_PyErr();
+                return false;
+            }
+
+            auto refused = false;
+            auto stored = false;
+
+            {
+                guard lock{*this};
+
+                refused = Exported();
+
+                if (!refused)
+                {
+                    if (auto const target = slot(index))
+                    {
+                        auto const replaced = load<void*>(target);
+                        auto const abi = winrt::detach_abi(text);
+                        std::memcpy(target, &abi, sizeof(abi));
+                        winrt::attach_abi(text, replaced);
+                        stored = true;
+                    }
+                }
+            }
+
+            // What text holds now is the string replaced, or the one refused,
+            // or, when a lent array was taken back meanwhile, the one there
+            // was nowhere to put. It is released with the GIL held as it goes
+            // out of scope.
+            if (refused)
+            {
+                SetExportedError();
+                return false;
+            }
+
+            if (!stored)
+            {
+                PyErr_SetString(PyExc_IndexError, "index out of range");
+                return false;
+            }
+
+            return true;
+        }
+
+        /**
+         * At() of an element that is bytes and nothing else, which needs no
+         * room but the stack and nothing released after the conversion.
+         */
+        PyObject* plain_at(uint32_t index) noexcept
+        {
+            plain_value value{};
+            auto copied = false;
+
+            {
+                guard lock{*this};
+
+                if (auto const source = slot(index))
+                {
+                    std::memcpy(value, source, value_size_);
+                    copied = true;
+                }
+            }
+
+            if (!copied)
+            {
+                PyErr_SetString(PyExc_IndexError, "index out of range");
+                return nullptr;
+            }
+
+            return convert_out(*owner_, element_, value);
+        }
+
+        /**
+         * Set() of an element that is bytes and nothing else, which has
+         * nothing to release, whether it is replaced or refused.
+         */
+        bool plain_set(uint32_t index, PyObject* item) noexcept
+        {
+            plain_value value{};
+
+            try
+            {
+                convert_to_abi(
+                    *owner_, element_.code, element_.type, element_.info, item, value);
+            }
+            catch (...)
+            {
+                to_PyErr();
+                return false;
+            }
+
+            auto stored = false;
+
+            {
+                guard lock{*this};
+
+                if (auto const target = slot(index))
+                {
+                    std::memcpy(target, value, value_size_);
+                    stored = true;
+                }
+            }
+
+            if (!stored)
+            {
+                PyErr_SetString(PyExc_IndexError, "index out of range");
+                return false;
+            }
+
+            return true;
+        }
+
+        /**
+         * At() of an element that holds an interface pointer or is a struct.
+         * Out of line, so that the room it needs is not part of the frame of
+         * At().
+         */
+        WINRT_IMPL_NOINLINE PyObject* owned_at(uint32_t index) noexcept
+        {
             // The element is converted from a copy of it, so that another
             // thread assigning it cannot release it under the conversion.
             element_storage value{value_size_};
@@ -281,23 +724,13 @@ namespace py::interp
             return result;
         }
 
-        bool Set(uint32_t index, PyObject* item) noexcept override
+        /**
+         * Set() of an element that holds an interface pointer or is a struct,
+         * once the index has been checked. Out of line for the same reason as
+         * owned_at().
+         */
+        WINRT_IMPL_NOINLINE bool owned_set(uint32_t index, PyObject* item) noexcept
         {
-            // Checked before the conversion as well as after it, so that an
-            // index out of range is reported as one whatever the value is.
-            auto present = false;
-
-            {
-                guard lock{*this};
-                present = slot(index) != nullptr;
-            }
-
-            if (!present)
-            {
-                PyErr_SetString(PyExc_IndexError, "index out of range");
-                return false;
-            }
-
             element_storage value{value_size_};
             if (!value.get())
             {
@@ -370,64 +803,6 @@ namespace py::interp
             return true;
         }
 
-        std::unique_ptr<py::Array> Slice(
-            uint32_t start, uint32_t count) noexcept override
-        {
-            std::unique_ptr<table_array> copy;
-
-            try
-            {
-                copy = std::make_unique<table_array>(
-                    *owner_, element_, value_size_, format_, name_);
-            }
-            catch (...)
-            {
-                to_PyErr();
-                return nullptr;
-            }
-
-            if (!copy->Alloc(count))
-            {
-                return nullptr;
-            }
-
-            if (count == 0)
-            {
-                return copy;
-            }
-
-            auto copied = false;
-
-            try
-            {
-                guard lock{*this};
-
-                // A lent array that was taken back since the caller measured
-                // it has nothing left to copy.
-                if (static_cast<uint64_t>(start) + count <= size_)
-                {
-                    copy_values(element_, copy->at(0), at(start), count, value_size_);
-                    copied = true;
-                }
-            }
-            catch (...)
-            {
-                to_PyErr();
-                return nullptr;
-            }
-
-            if (!copied)
-            {
-                if (!copy->Alloc(0))
-                {
-                    return nullptr;
-                }
-            }
-
-            return copy;
-        }
-
-      private:
         uint8_t* at(uint32_t index) const noexcept
         {
             return static_cast<uint8_t*>(data_)
