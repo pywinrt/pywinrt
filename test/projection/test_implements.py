@@ -306,6 +306,45 @@ class TestImplements(unittest.TestCase):
                 gc.collect()
                 self.assertIsNone(kept_ref(), "the element of an array let go of")
 
+    def test_object_refused_by_an_exported_array_is_released(self) -> None:
+        # An array whose buffer is exported refuses to replace an element that
+        # holds a reference, and lets go of the one it was given.
+        for element_type in (Object, tc.IRequiredOne):
+            with self.subTest(element_type=element_type.__name__):
+                refused = One()
+                refused_ref = weakref.ref(refused)
+
+                array: Array[Any] = Array(element_type, 1)
+
+                with memoryview(array), self.assertRaises(BufferError):
+                    array[0] = refused
+
+                del refused
+                gc.collect()
+                self.assertIsNone(refused_ref(), "the element refused")
+
+    def test_object_read_from_an_array_is_released(self) -> None:
+        # Reading an element takes a reference of its own and gives it back,
+        # so reading it again and again neither keeps the object alive nor
+        # lets go of the array's reference.
+        for element_type in (Object, tc.IRequiredOne):
+            with self.subTest(element_type=element_type.__name__):
+                kept = One()
+                kept_ref = weakref.ref(kept)
+
+                array: Array[Any] = Array(element_type, [kept])
+                del kept
+
+                for _ in range(1000):
+                    self.assertIs(array[0], kept_ref())
+
+                gc.collect()
+                self.assertIsNotNone(kept_ref(), "the array should hold it")
+
+                del array
+                gc.collect()
+                self.assertIsNone(kept_ref(), "the element of an array let go of")
+
     def test_abstract_type_is_not_instantiable(self) -> None:
         with self.assertRaisesRegex(TypeError, "abstract class IStringable"):
             wf.IStringable()  # type: ignore[abstract]

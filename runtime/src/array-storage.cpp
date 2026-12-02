@@ -19,6 +19,7 @@
 #include "dispatch.h"
 #include "errors.h"
 #include "handles.h"
+#include "objects.h"
 #include "prelude.h"
 #include "structs.h"
 #include "table.h"
@@ -310,6 +311,7 @@ namespace py::interp
             case table::type_code::enum_u32:
                 return plain_at(index);
             case table::type_code::object:
+                return object_at(index);
             case table::type_code::struct_:
             case table::type_code::interface_:
             case table::type_code::class_:
@@ -373,6 +375,7 @@ namespace py::interp
             case table::type_code::enum_u32:
                 return plain_set(index, item);
             case table::type_code::object:
+                return object_set(index, item);
             case table::type_code::struct_:
             case table::type_code::interface_:
             case table::type_code::class_:
@@ -594,6 +597,101 @@ namespace py::interp
             // or, when a lent array was taken back meanwhile, the one there
             // was nowhere to put. It is released with the GIL held as it goes
             // out of scope.
+            if (refused)
+            {
+                SetExportedError();
+                return false;
+            }
+
+            if (!stored)
+            {
+                PyErr_SetString(PyExc_IndexError, "index out of range");
+                return false;
+            }
+
+            return true;
+        }
+
+        /**
+         * At() of an Object element. A reference to the object is taken under
+         * the lock, so that another thread assigning the element cannot
+         * release it under the conversion.
+         */
+        PyObject* object_at(uint32_t index) noexcept
+        {
+            winrt::Windows::Foundation::IInspectable value;
+            auto copied = false;
+
+            {
+                guard lock{*this};
+
+                if (auto const source = slot(index))
+                {
+                    winrt::copy_from_abi(value, load<void*>(source));
+                    copied = true;
+                }
+            }
+
+            if (!copied)
+            {
+                PyErr_SetString(PyExc_IndexError, "index out of range");
+                return nullptr;
+            }
+
+            return convert(value);
+        }
+
+        /**
+         * Set() of an Object element, once the index has been checked. The
+         * value is converted as any value typed Object is, which no interface
+         * ID narrows.
+         */
+        bool object_set(uint32_t index, PyObject* item) noexcept
+        {
+            winrt::Windows::Foundation::IInspectable value;
+
+            try
+            {
+                winrt::attach_abi(value, unwrap_abi(item, nullptr));
+            }
+            catch (...)
+            {
+                to_PyErr();
+                return false;
+            }
+
+            auto refused = false;
+            auto stored = false;
+
+            {
+                guard lock{*this};
+
+                refused = Exported();
+
+                if (!refused)
+                {
+                    if (auto const target = slot(index))
+                    {
+                        auto const replaced = load<void*>(target);
+                        auto const abi = winrt::detach_abi(value);
+                        std::memcpy(target, &abi, sizeof(abi));
+                        winrt::attach_abi(value, replaced);
+                        stored = true;
+                    }
+                }
+            }
+
+            // What value holds now is the object replaced, or the one
+            // refused, or, when a lent array was taken back meanwhile, the one
+            // there was nowhere to put. Its reference may be the last one to a
+            // proxy, so it is released without the GIL, and only when there
+            // is one.
+            if (value)
+            {
+                auto _gil = release_gil();
+                value = nullptr;
+            }
+
             if (refused)
             {
                 SetExportedError();
