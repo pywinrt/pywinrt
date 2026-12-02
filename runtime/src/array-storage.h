@@ -25,6 +25,9 @@ namespace py::interp
     PyObject* array_take_python(
         projection& owner, arg_desc& element, array_out& received) noexcept;
 
+    PyObject* array_take_python(
+        projection& owner, table::type_code code, array_out& received) noexcept;
+
     PyObject* array_to_python(
         projection& owner,
         arg_desc& element,

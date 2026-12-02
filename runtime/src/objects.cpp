@@ -9,7 +9,8 @@
 #include <Python.h>
 
 #include "_winrt.h"
-#include "com_array.h"
+#include "array-arguments.h"
+#include "array-storage.h"
 #include "compose.h"
 #include "convert.h"
 #include "dispatch.h"
@@ -1211,6 +1212,12 @@ namespace py::interp
      */
     PyObject* iids_of(winrt::Windows::Foundation::IInspectable object) noexcept
     {
+        auto const state = cpp::_winrt::get_module_state();
+        if (!state)
+        {
+            return nullptr;
+        }
+
         try
         {
             winrt::com_array<winrt::guid> iids;
@@ -1220,7 +1227,12 @@ namespace py::interp
                 iids = winrt::get_interfaces(object);
             }
 
-            return convert(iids);
+            // The array takes the storage over, and frees it if it cannot.
+            auto const [count, data] = winrt::detach_abi(iids);
+            array_out received{count, data};
+
+            return array_take_python(
+                *state->fundamentals, table::type_code::guid, received);
         }
         catch (...)
         {

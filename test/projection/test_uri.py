@@ -1,3 +1,4 @@
+import gc
 import unittest
 from collections.abc import Sequence
 from uuid import UUID
@@ -104,3 +105,28 @@ class TestUri(unittest.TestCase):
 
         self.assertEqual(iids[0], iids[1])
         self.assertEqual(uri._iids_[0], first)
+
+    def test_iids_slice(self) -> None:
+        iids = wf.Uri("https://example.com")._iids_
+        b = iids[1:]
+
+        self.assertIs(type(b), Array)
+        self.assertEqual(b._winrt_element_type_name_, "Guid")
+        self.assertEqual(list(b), list(iids)[1:])
+
+        with memoryview(b) as m:
+            self.assertEqual(m.format, "T{I2H8B}")
+            self.assertEqual(m.itemsize, 16)
+
+    def test_iids_slice_after_its_array_is_freed(self) -> None:
+        iids = wf.Uri("https://example.com")._iids_
+        expected = list(iids)[1:]
+        b = iids[1:]
+        del iids
+        gc.collect()
+
+        self.assertEqual(b._winrt_element_type_name_, "Guid")
+        self.assertEqual(list(b), expected)
+
+        with memoryview(b) as m:
+            self.assertEqual(m.format, "T{I2H8B}")

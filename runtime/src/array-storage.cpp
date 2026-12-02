@@ -1142,6 +1142,19 @@ namespace py::interp
 
             return true;
         }
+
+        /**
+         * The element of an array of values of @p code, which is the type code
+         * of a type no table names, so that the element has no type reference.
+         */
+        arg_desc bare_element(table::type_code code) noexcept
+        {
+            arg_desc element{};
+            element.code = code;
+            element.type = table::no_ref;
+
+            return element;
+        }
     } // namespace
 
     /**
@@ -1167,6 +1180,24 @@ namespace py::interp
         received = {};
 
         return cpp::_winrt::Array_New(std::move(array));
+    }
+
+    /**
+     * Takes over elements of @p code, which is the type code of a type no
+     * table names, such as guid, and hands them to Python as a
+     * winrt.system.Array.
+     *
+     * @p owner is the module state's projection that has no table, as for
+     * make_array_of(). @p received is emptied whether or not this succeeds.
+     *
+     * @returns @c nullptr with a Python error set.
+     */
+    PyObject* array_take_python(
+        projection& owner, table::type_code code, array_out& received) noexcept
+    {
+        auto element = bare_element(code);
+
+        return array_take_python(owner, element, received);
     }
 
     /**
@@ -1359,9 +1390,7 @@ namespace py::interp
         table::type_code code,
         std::unique_ptr<py::Array>& array) noexcept
     {
-        arg_desc element{};
-        element.code = code;
-        element.type = table::no_ref;
+        auto element = bare_element(code);
 
         array = make_table_array(owner, element);
 
