@@ -266,6 +266,52 @@ namespace py::cpp::_winrt
     }
 
     /**
+     * Makes @p array an empty array of @p type, a type element_code() does not
+     * take. A type that a table names, such as a projected class, interface,
+     * struct or enum, makes one. int and float, which do not say which WinRT
+     * type they are, and a type that no table names are refused.
+     *
+     * @returns @c false with a Python error set.
+     */
+    static bool make_array_of_type(
+        PyTypeObject* type, std::unique_ptr<py::Array>& array) noexcept
+    {
+        if (type == &PyLong_Type)
+        {
+            PyErr_SetString(
+                PyExc_TypeError,
+                "int does not say which WinRT integer type: name one with a "
+                "winrt.system alias such as winrt.system.Int32");
+            return false;
+        }
+
+        if (type == &PyFloat_Type)
+        {
+            PyErr_SetString(
+                PyExc_TypeError,
+                "float does not say which WinRT floating point type: name one "
+                "with winrt.system.Single or winrt.system.Double");
+            return false;
+        }
+
+        if (!py::interp::make_array_of(type, array))
+        {
+            return false;
+        }
+
+        if (!array)
+        {
+            PyErr_Format(
+                PyExc_TypeError,
+                "cannot use %.100s as type for WinRT array",
+                type->tp_name);
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * @p count as the size of an array, which is a UInt32, or nothing, with
      * OverflowError set, when it does not fit.
      */
@@ -662,39 +708,9 @@ namespace py::cpp::_winrt
         }
         else if (PyType_Check(arg0))
         {
-            auto type = reinterpret_cast<PyTypeObject*>(arg0);
-
-            if (type == &PyLong_Type)
+            if (!make_array_of_type(reinterpret_cast<PyTypeObject*>(arg0), self->array))
             {
-                PyErr_SetString(
-                    PyExc_TypeError,
-                    "int does not say which WinRT integer type: name one with "
-                    "a winrt.system alias such as winrt.system.Int32");
                 return nullptr;
-            }
-            else if (type == &PyFloat_Type)
-            {
-                PyErr_SetString(
-                    PyExc_TypeError,
-                    "float does not say which WinRT floating point type: name "
-                    "one with winrt.system.Single or winrt.system.Double");
-                return nullptr;
-            }
-            else
-            {
-                if (!py::interp::make_array_of(type, self->array))
-                {
-                    return nullptr;
-                }
-
-                if (!self->array)
-                {
-                    PyErr_Format(
-                        PyExc_TypeError,
-                        "cannot use %.100s as type for WinRT array",
-                        type->tp_name);
-                    return nullptr;
-                }
             }
         }
         else
