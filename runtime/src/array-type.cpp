@@ -283,6 +283,49 @@ namespace py::cpp::_winrt
     }
 
     /**
+     * The number of elements @p initializer asks for when it is an integer.
+     * @p count stays empty when it is not one, which includes an object whose
+     * __index__ raises TypeError.
+     *
+     * @returns @c false with a Python error set.
+     */
+    static bool read_count(
+        PyObject* initializer, std::optional<uint32_t>& count) noexcept
+    {
+        if (!PyIndex_Check(initializer))
+        {
+            return true;
+        }
+
+        auto const value = PyNumber_AsSsize_t(initializer, PyExc_OverflowError);
+        if (value == -1 && PyErr_Occurred())
+        {
+            if (!PyErr_ExceptionMatches(PyExc_TypeError))
+            {
+                return false;
+            }
+
+            PyErr_Clear();
+            return true;
+        }
+
+        if (value < 0)
+        {
+            PyErr_SetString(PyExc_ValueError, "negative count");
+            return false;
+        }
+
+        auto const size = to_array_size(value);
+        if (!size)
+        {
+            return false;
+        }
+
+        count = *size;
+        return true;
+    }
+
+    /**
      * Whether the items of the buffer @p view are elements of @p array, a
      * whole element per item, in one dimension and with the array's format.
      * @p element_shape is the array's ElementShape().
@@ -483,6 +526,35 @@ namespace py::cpp::_winrt
         return true;
     }
 
+    /**
+     * Allocates the empty array @p array for @p initializer, the second
+     * argument of Array(): a count of default elements, a buffer whose
+     * elements are copied, or an iterable of elements.
+     *
+     * @returns @c false with a Python error set.
+     */
+    static bool set_initial_elements(py::Array& array, PyObject* initializer) noexcept
+    {
+        std::optional<uint32_t> count;
+
+        if (!read_count(initializer, count))
+        {
+            return false;
+        }
+
+        if (count)
+        {
+            return array.Alloc(*count);
+        }
+
+        if (PyObject_CheckBuffer(initializer))
+        {
+            return copy_from_buffer(array, initializer);
+        }
+
+        return set_from_iterable(array, initializer);
+    }
+
     static PyObject* Array_tp_new(
         PyTypeObject* subtype, PyObject* args, PyObject* kwds) noexcept
     {
@@ -502,9 +574,9 @@ namespace py::cpp::_winrt
         pyobj_handle self_handle{reinterpret_cast<PyObject*>(self)};
 
         PyObject* arg0;
-        PyObject* arg1 = nullptr;
+        PyObject* initializer = nullptr;
 
-        if (!PyArg_UnpackTuple(args, "Array", 1, 2, &arg0, &arg1))
+        if (!PyArg_UnpackTuple(args, "Array", 1, 2, &arg0, &initializer))
         {
             return nullptr;
         }
@@ -631,59 +703,13 @@ namespace py::cpp::_winrt
             return nullptr;
         }
 
-        if (!arg1)
+        // no initializer means an empty array
+        if (!initializer)
         {
-            // no args means empty array
             return self_handle.detach();
         }
 
-        if (PyIndex_Check(arg1))
-        {
-            Py_ssize_t count = PyNumber_AsSsize_t(arg1, PyExc_OverflowError);
-
-            if (count == -1 && PyErr_Occurred())
-            {
-                if (!PyErr_ExceptionMatches(PyExc_TypeError))
-                {
-                    return nullptr;
-                }
-
-                PyErr_Clear();
-            }
-            else
-            {
-                if (count < 0)
-                {
-                    PyErr_SetString(PyExc_ValueError, "negative count");
-                    return nullptr;
-                }
-
-                auto const size = to_array_size(count);
-                if (!size)
-                {
-                    return nullptr;
-                }
-
-                if (!self->array->Alloc(*size))
-                {
-                    return nullptr;
-                }
-
-                return self_handle.detach();
-            }
-        }
-
-        if (PyObject_CheckBuffer(arg1))
-        {
-            if (!copy_from_buffer(*self->array, arg1))
-            {
-                return nullptr;
-            }
-
-            return self_handle.detach();
-        }
-
-        if (!set_from_iterable(*self->array, arg1))
+        if (!set_initial_elements(*self->array, initializer))
         {
             return nullptr;
         }
