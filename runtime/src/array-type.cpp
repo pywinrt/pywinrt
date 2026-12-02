@@ -312,6 +312,72 @@ namespace py::cpp::_winrt
     }
 
     /**
+     * Imports the datetime C API, which element_code() reads when the
+     * spelling is a type, unless it has been imported already.
+     *
+     * @returns @c false with a Python error set.
+     */
+    static bool import_datetime() noexcept
+    {
+        if (PyDateTimeAPI)
+        {
+            return true;
+        }
+
+        PyDateTime_IMPORT;
+
+        if (!PyDateTimeAPI)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Makes @p array an empty array of the elements @p spelling names, once
+     * an alias is unwrapped: a format string or a type.
+     *
+     * @returns @c false with a Python error set.
+     */
+    static bool make_array_of_format_or_type(
+        PyObject* spelling, std::unique_ptr<py::Array>& array) noexcept
+    {
+        if (PyType_Check(spelling))
+        {
+            if (!import_datetime())
+            {
+                return false;
+            }
+        }
+
+        auto const state = get_module_state();
+        if (!state)
+        {
+            return false;
+        }
+
+        if (auto const code = element_code(*state, spelling))
+        {
+            return py::interp::make_array_of(*state->fundamentals, *code, array);
+        }
+
+        if (PyUnicode_Check(spelling))
+        {
+            PyErr_SetString(PyExc_ValueError, "unsupported format string");
+            return false;
+        }
+
+        if (PyType_Check(spelling))
+        {
+            return make_array_of_type(reinterpret_cast<PyTypeObject*>(spelling), array);
+        }
+
+        PyErr_SetString(PyExc_TypeError, "first argument must be str or type");
+        return false;
+    }
+
+    /**
      * @p count as the size of an array, which is a UInt32, or nothing, with
      * OverflowError set, when it does not fit.
      */
@@ -675,47 +741,8 @@ namespace py::cpp::_winrt
             }
         }
 
-        if (PyType_Check(arg0))
+        if (!make_array_of_format_or_type(arg0, self->array))
         {
-            if (!PyDateTimeAPI)
-            {
-                PyDateTime_IMPORT;
-
-                if (!PyDateTimeAPI)
-                {
-                    return nullptr;
-                }
-            }
-        }
-
-        auto const state = get_module_state();
-        if (!state)
-        {
-            return nullptr;
-        }
-
-        if (auto const code = element_code(*state, arg0))
-        {
-            if (!py::interp::make_array_of(*state->fundamentals, *code, self->array))
-            {
-                return nullptr;
-            }
-        }
-        else if (PyUnicode_Check(arg0))
-        {
-            PyErr_SetString(PyExc_ValueError, "unsupported format string");
-            return nullptr;
-        }
-        else if (PyType_Check(arg0))
-        {
-            if (!make_array_of_type(reinterpret_cast<PyTypeObject*>(arg0), self->array))
-            {
-                return nullptr;
-            }
-        }
-        else
-        {
-            PyErr_SetString(PyExc_TypeError, "first argument must be str or type");
             return nullptr;
         }
 
