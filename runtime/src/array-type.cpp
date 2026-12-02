@@ -264,6 +264,23 @@ namespace py::cpp::_winrt
         return std::nullopt;
     }
 
+    /**
+     * @p count as the size of an array, which is a UInt32, or nothing, with
+     * OverflowError set, when it does not fit.
+     */
+    static std::optional<uint32_t> to_array_size(Py_ssize_t count) noexcept
+    {
+        auto const size = static_cast<uint32_t>(count);
+
+        if (static_cast<Py_ssize_t>(size) != count)
+        {
+            PyErr_SetString(PyExc_OverflowError, "count exceeds max size");
+            return std::nullopt;
+        }
+
+        return size;
+    }
+
     static PyObject* Array_tp_new(
         PyTypeObject* subtype, PyObject* args, PyObject* kwds) noexcept
     {
@@ -439,15 +456,13 @@ namespace py::cpp::_winrt
                     return nullptr;
                 }
 
-                auto size = static_cast<uint32_t>(count);
-
-                if (static_cast<Py_ssize_t>(size) != count)
+                auto const size = to_array_size(count);
+                if (!size)
                 {
-                    PyErr_SetString(PyExc_OverflowError, "count exceeds max size");
                     return nullptr;
                 }
 
-                if (!self->array->Alloc(size))
+                if (!self->array->Alloc(*size))
                 {
                     return nullptr;
                 }
@@ -546,11 +561,9 @@ namespace py::cpp::_winrt
                 elements = view.len / view.itemsize;
             }
 
-            auto const size = static_cast<uint32_t>(elements);
-
-            if (static_cast<Py_ssize_t>(size) != elements)
+            auto const size = to_array_size(elements);
+            if (!size)
             {
-                PyErr_SetString(PyExc_OverflowError, "count exceeds max size");
                 return nullptr;
             }
 
@@ -569,7 +582,7 @@ namespace py::cpp::_winrt
 
             // Fast path for bilitable types.
 
-            if (!self->array->Alloc(size))
+            if (!self->array->Alloc(*size))
             {
                 return nullptr;
             }
@@ -599,17 +612,13 @@ namespace py::cpp::_winrt
             return nullptr;
         }
 
-        auto py_size = PySequence_Fast_GET_SIZE(items.get());
-
-        auto size = static_cast<uint32_t>(py_size);
-
-        if (static_cast<Py_ssize_t>(size) != py_size)
+        auto const size = to_array_size(PySequence_Fast_GET_SIZE(items.get()));
+        if (!size)
         {
-            PyErr_SetString(PyExc_OverflowError, "count exceeds max size");
             return nullptr;
         }
 
-        if (!self->array->Alloc(size))
+        if (!self->array->Alloc(*size))
         {
             return nullptr;
         }
