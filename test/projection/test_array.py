@@ -1,6 +1,7 @@
 import array as stdlib_array
 import collections.abc
 import datetime
+import gc
 import typing
 import unittest
 import uuid
@@ -427,6 +428,23 @@ class TestWinrtArray(unittest.TestCase):
             self.assertEqual(m.format, "T{f:x:f:y:f:width:f:height:}")
             self.assertTrue(m.c_contiguous)
 
+    def test_struct(self) -> None:
+        actual = [blittable(1), blittable(2)]
+        a = Array(tc.Blittable, actual)
+
+        self.assertEqual(a._winrt_element_type_name_, "TestComponent.Blittable")
+        self.assertEqual(list(a), actual)
+
+        with memoryview(a) as m:
+            self.assertEqual(m.ndim, 1)
+            self.assertEqual(m.shape, (2,))
+            self.assertEqual(m.strides, (64,))
+            self.assertEqual(m.itemsize, 64)
+            self.assertEqual(
+                m.format, "T{B:a:H:b:I:c:Q:d:h:e:i:f:q:g:f:h:d:i:T{I2H8B}:j:}"
+            )
+            self.assertTrue(m.c_contiguous)
+
     def test_runtime_type(self) -> None:
         a = Array(Uri, [Uri("https://example.com")])
 
@@ -751,6 +769,18 @@ class TestWinrtArray(unittest.TestCase):
         del uris
 
         self.assertEqual(str(c[0]), "https://example.com/")
+
+    def test_slice_describes_its_elements_after_its_array_is_freed(self) -> None:
+        a = Array(tc.NonBlittable, [non_blittable(i) for i in range(3)])
+        b = a[1:]
+        del a
+        gc.collect()
+
+        self.assertEqual(b._winrt_element_type_name_, "TestComponent.NonBlittable")
+        self.assertEqual(list(b), [non_blittable(1), non_blittable(2)])
+
+        with memoryview(b) as m:
+            self.assertEqual(m.format, "T{?:a:u:b:P:c:P:d:}")
 
     def test_slice_step(self) -> None:
         a = Array(Int32, [1, 2, 3])

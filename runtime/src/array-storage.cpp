@@ -114,6 +114,20 @@ namespace py::interp
         }
 
         static_assert(plain_values_fit());
+
+        /**
+         * What the type code of an array's elements does not say about them:
+         * the format of a struct and the name of a type a table names.
+         *
+         * Shared, because a slice describes its elements the same way, and
+         * absent for a type code that says both, so that an array of one
+         * carries no strings.
+         */
+        struct element_text
+        {
+            std::string format;
+            std::wstring name;
+        };
     } // namespace
 
     /**
@@ -137,10 +151,9 @@ namespace py::interp
             projection& owner,
             arg_desc const& element,
             uint32_t value_size,
-            std::string format,
-            std::wstring name)
+            std::shared_ptr<element_text const> text) noexcept
             : owner_{&owner}, element_{element}, value_size_{value_size},
-              format_{std::move(format)}, name_{std::move(name)}
+              text_{std::move(text)}
         {
         }
 
@@ -223,7 +236,7 @@ namespace py::interp
                 return fundamental;
             }
 
-            return name_;
+            return text_->name;
         }
 
         std::string_view Format() noexcept override
@@ -233,7 +246,7 @@ namespace py::interp
                 return scalar;
             }
 
-            return format_;
+            return text_->format;
         }
 
         bool HoldsReferences() noexcept override
@@ -396,7 +409,7 @@ namespace py::interp
             try
             {
                 copy = std::make_unique<table_array>(
-                    *owner_, element_, value_size_, format_, name_);
+                    *owner_, element_, value_size_, text_);
             }
             catch (...)
             {
@@ -977,12 +990,8 @@ namespace py::interp
         projection* owner_;
         arg_desc element_;
         uint32_t value_size_;
-        /// The format of a struct, which the type code does not say, and
-        /// otherwise empty.
-        std::string format_;
-        /// The name of a type a table names, which the type code does not
-        /// say, and otherwise empty.
-        std::wstring name_;
+        /// What the type code does not say, and otherwise null.
+        std::shared_ptr<element_text const> text_;
         uint32_t size_{};
         void* data_{};
         /// Whether the elements are this array's to free, which a lent one's
@@ -992,6 +1001,54 @@ namespace py::interp
 
     namespace
     {
+        /**
+         * What @p element's type code does not say about it, which leaves
+         * @p text null when the code says everything. What it does say is not
+         * copied: the array reads it from the code's traits.
+         *
+         * @returns @c false with a Python error set.
+         */
+        bool describe(
+            projection& owner,
+            arg_desc& element,
+            std::shared_ptr<element_text const>& text) noexcept
+        {
+            auto const& traits = table::traits_of(element.code);
+            if (traits.format && traits.winrt_name)
+            {
+                return true;
+            }
+
+            try
+            {
+                auto described = std::make_shared<element_text>();
+
+                if (!traits.format)
+                {
+                    if (!append_format(owner, element, described->format))
+                    {
+                        return false;
+                    }
+                }
+
+                if (!traits.winrt_name)
+                {
+                    if (!element_name(owner, element, described->name))
+                    {
+                        return false;
+                    }
+                }
+
+                text = std::move(described);
+                return true;
+            }
+            catch (...)
+            {
+                to_PyErr();
+                return false;
+            }
+        }
+
         /**
          * An empty array of @p element's type, with everything the buffer
          * protocol and the element conversions need worked out.
@@ -1007,30 +1064,16 @@ namespace py::interp
                 return nullptr;
             }
 
-            // What the type code says is not copied: the array reads it from
-            // the code's traits.
-            std::string format;
-            if (!table::traits_of(element.code).format)
+            std::shared_ptr<element_text const> text;
+            if (!describe(owner, element, text))
             {
-                if (!append_format(owner, element, format))
-                {
-                    return nullptr;
-                }
-            }
-
-            std::wstring name;
-            if (!table::traits_of(element.code).winrt_name)
-            {
-                if (!element_name(owner, element, name))
-                {
-                    return nullptr;
-                }
+                return nullptr;
             }
 
             try
             {
                 return std::make_unique<table_array>(
-                    owner, element, value_size, std::move(format), std::move(name));
+                    owner, element, value_size, std::move(text));
             }
             catch (...)
             {
