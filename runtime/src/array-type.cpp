@@ -27,7 +27,7 @@ namespace py::cpp::_winrt
         std::unique_ptr<py::Array> array;
     };
 
-    PyDoc_STRVAR(Array_doc, "class for wrapped COM array instances");
+    PyDoc_STRVAR(Array_doc, "A WinRT array: a fixed number of elements of one type.");
 
     /**
      * Allocates memory for a new System.Array object.
@@ -50,7 +50,7 @@ namespace py::cpp::_winrt
 
     /**
      * Creates a new System.Array object from @p array.
-     * @param [in]  array   A WinRT array such as a COM array.
+     * @param [in]  array   The elements the object holds.
      * @returns The new Python wrapper object or @c nullptr on error.
      */
     PyObject* Array_New(std::unique_ptr<py::Array> array) noexcept

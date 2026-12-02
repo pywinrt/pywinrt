@@ -1,5 +1,5 @@
-// What one element of a WinRT array is in the buffer that holds it, when its
-// type is a type code: the buffer format, the WinRT name, the width and, for a
+// What one element of a WinRT array is in the buffer that holds it, from its
+// type code: the buffer format, the WinRT name, the width and, for a
 // numerics struct, the shape as a block of floats, and the copying of a run of
 // elements. array-elements.cpp says more.
 

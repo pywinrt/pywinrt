@@ -1,10 +1,9 @@
-// The elements a winrt.system.Array holds when their type is a type code
-// rather than a C++ type, which is the one thing py::ComArray<T> in
-// com_array.h cannot be, and the ways the interpreter makes them: from the
-// elements a call hands back, from the elements a WinRT caller passes or
-// lends, empty for a call that asks for an array to fill, and for Array(type)
-// of a projected type or of a type that a type code alone names, such as
-// Int32 or str. array-storage.cpp says more.
+// The elements a winrt.system.Array holds, whose type is a type code, and the
+// ways the interpreter makes them: from the elements a call hands back, from
+// the elements a WinRT caller passes or lends, empty for a call that asks for
+// an array to fill, for Array(type) of a projected type or of a type that a
+// type code alone names, such as Int32 or str, and for the GUIDs _iids_
+// returns. array-storage.cpp says more.
 
 #pragma once
 

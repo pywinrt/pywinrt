@@ -1,5 +1,5 @@
-// What one element of a WinRT array is in the buffer that holds it, when its
-// type is a type code rather than a C++ type.
+// What one element of a WinRT array is in the buffer that holds it, from its
+// type code.
 //
 // The buffer format and the element width are what the table only says
 // implicitly. A struct's are worked out from its fields, each of which is

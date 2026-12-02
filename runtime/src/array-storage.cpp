@@ -1,5 +1,4 @@
-// The elements a winrt.system.Array holds when its element type is a type
-// code.
+// The elements a winrt.system.Array holds, whose type is a type code.
 //
 // Its elements are owned the way winrt::com_array owns them - allocated by
 // CoTaskMemAlloc, each string and interface pointer released one by one -
@@ -133,12 +132,10 @@ namespace py::interp
     /**
      * A WinRT array whose element type is a type code.
      *
-     * py::ComArray<T> is the same thing for the GUIDs _iids_ returns, where T
-     * is a C++ type and the compiler writes the conversions. Here the element
-     * type is whatever a table or Array() named, so every operation goes
-     * through the value conversions the rest of the interpreter uses, and the
-     * storage is managed by hand because there is no winrt::com_array<T> to
-     * hold it.
+     * The element type is whatever a table, Array() or _iids_ named, so every
+     * operation goes through the value conversions the rest of the interpreter
+     * uses, and the storage is managed by hand because there is no C++ type T
+     * for a winrt::com_array<T> to hold it.
      *
      * An array either owns its elements - it allocated them, or took over the
      * ones a call handed back - or is lent them by a WinRT caller for the

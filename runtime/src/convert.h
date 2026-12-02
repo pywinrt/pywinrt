@@ -3,10 +3,11 @@
 // py::convert<T>() and py::convert_to<T>() dispatch to py::converter<T>,
 // specialized here for the types the runtime API itself mentions: the
 // fundamental types, strings, GUIDs, DateTime, TimeSpan and IInspectable.
-// Arrays are specialized in com_array.h, which a translation unit that
-// converts an array includes. Instantiating the primary template fails a
-// static_assert, so one that converts an array without it fails to build
-// rather than converting the array some other way.
+// An array has no converter: a winrt.system.Array holds its elements by type
+// code, as array-storage.h says, and converts each one as any other value of
+// its type. Instantiating the primary template fails a static_assert, so a
+// type with no specialization fails to build rather than converting some
+// other way.
 //
 // A WinRT class, interface, struct, enum or delegate is not here. The runtime
 // knows one only from the table that describes it, and converts it with the
