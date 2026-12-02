@@ -281,6 +281,58 @@ namespace py::cpp::_winrt
         return size;
     }
 
+    /**
+     * Allocates @p array to the length of the iterable @p source and sets its
+     * elements to the items, in order.
+     *
+     * @returns @c false with a Python error set.
+     */
+    static bool set_from_iterable(py::Array& array, PyObject* source) noexcept
+    {
+        // Any iterable, as list() takes: a list or a tuple as it is, and
+        // anything else made into a list first, which is also what says how
+        // many elements there are.
+        pyobj_handle items{
+            PyList_CheckExact(source) || PyTuple_CheckExact(source)
+                ? Py_NewRef(source)
+                : PySequence_List(source)};
+        if (!items)
+        {
+            return false;
+        }
+
+        auto const size = to_array_size(PySequence_Fast_GET_SIZE(items.get()));
+        if (!size)
+        {
+            return false;
+        }
+
+        if (!array.Alloc(*size))
+        {
+            return false;
+        }
+
+        // Converting an element can run Python code that changes the list,
+        // so each item is taken as it is reached rather than borrowed from
+        // the list's storage. As array.array does, the length is the one the
+        // list had to begin with, and a list that shrank raises IndexError.
+        for (uint32_t i = 0; i < array.Size(); i++)
+        {
+            pyobj_handle item{PySequence_GetItem(items.get(), i)};
+            if (!item)
+            {
+                return false;
+            }
+
+            if (!array.Set(i, item.get()))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     static PyObject* Array_tp_new(
         PyTypeObject* subtype, PyObject* args, PyObject* kwds) noexcept
     {
@@ -600,45 +652,9 @@ namespace py::cpp::_winrt
             return self_handle.detach();
         }
 
-        // Any iterable, as list() takes: a list or a tuple as it is, and
-        // anything else made into a list first, which is also what says how
-        // many elements there are.
-        pyobj_handle items{
-            PyList_CheckExact(arg1) || PyTuple_CheckExact(arg1)
-                ? Py_NewRef(arg1)
-                : PySequence_List(arg1)};
-        if (!items)
+        if (!set_from_iterable(*self->array, arg1))
         {
             return nullptr;
-        }
-
-        auto const size = to_array_size(PySequence_Fast_GET_SIZE(items.get()));
-        if (!size)
-        {
-            return nullptr;
-        }
-
-        if (!self->array->Alloc(*size))
-        {
-            return nullptr;
-        }
-
-        // Converting an element can run Python code that changes the list,
-        // so each item is taken as it is reached rather than borrowed from
-        // the list's storage. As array.array does, the length is the one the
-        // list had to begin with, and a list that shrank raises IndexError.
-        for (uint32_t i = 0; i < self->array->Size(); i++)
-        {
-            pyobj_handle item{PySequence_GetItem(items.get(), i)};
-            if (!item)
-            {
-                return nullptr;
-            }
-
-            if (!self->array->Set(i, item.get()))
-            {
-                return nullptr;
-            }
         }
 
         return self_handle.detach();
