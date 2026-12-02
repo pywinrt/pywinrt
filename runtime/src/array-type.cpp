@@ -312,6 +312,56 @@ namespace py::cpp::_winrt
     }
 
     /**
+     * The buffer format of @p spelling when it is a winrt.system scalar alias,
+     * such as Annotated[int, BufferFormat("i"), ...], which names the same
+     * element type as that format, or a null handle when it is not one.
+     *
+     * @returns @c false with a Python error set.
+     */
+    static bool find_alias_format(PyObject* spelling, pyobj_handle& format) noexcept
+    {
+        pyobj_handle annotations;
+
+        if (PyObject_GetOptionalAttrString(spelling, "__metadata__", annotations.put())
+            < 0)
+        {
+            return false;
+        }
+
+        if (!annotations)
+        {
+            return true;
+        }
+
+        return find_buffer_format(annotations.get(), format);
+    }
+
+    /**
+     * Warns that passing a format string to Array() is deprecated.
+     *
+     * Every format string has a type that names the same thing, and two
+     * spellings of one thing is where a format being a buffer format and a
+     * struct format at once came from.
+     *
+     * @returns @c false with a Python error set, as when warnings are errors.
+     */
+    static bool warn_format_string() noexcept
+    {
+        if (PyErr_WarnEx(
+                PyExc_DeprecationWarning,
+                "passing a format string to Array is deprecated: pass the type "
+                "instead, such as winrt.system.Int32, bool, str or a projected "
+                "enum",
+                1)
+            < 0)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Imports the datetime C API, which element_code() reads when the
      * spelling is a type, unless it has been imported already.
      *
@@ -375,6 +425,41 @@ namespace py::cpp::_winrt
 
         PyErr_SetString(PyExc_TypeError, "first argument must be str or type");
         return false;
+    }
+
+    /**
+     * Makes @p array an empty array of the elements @p spelling, the first
+     * argument of Array(), names: the buffer format of a winrt.system scalar
+     * alias, a format string, which is deprecated, or a type.
+     *
+     * @returns @c false with a Python error set.
+     */
+    static bool make_array_of_spelling(
+        PyObject* spelling, std::unique_ptr<py::Array>& array) noexcept
+    {
+        pyobj_handle buffer_format;
+
+        if (!find_alias_format(spelling, buffer_format))
+        {
+            return false;
+        }
+
+        // A format unwrapped from an alias is not the spelling being
+        // deprecated.
+        if (buffer_format)
+        {
+            return make_array_of_format_or_type(buffer_format.get(), array);
+        }
+
+        if (PyUnicode_Check(spelling))
+        {
+            if (!warn_format_string())
+            {
+                return false;
+            }
+        }
+
+        return make_array_of_format_or_type(spelling, array);
     }
 
     /**
@@ -667,6 +752,32 @@ namespace py::cpp::_winrt
         return set_from_iterable(array, initializer);
     }
 
+    /**
+     * Makes @p array what Array(spelling, initializer) makes: an empty array
+     * of the elements @p spelling names, and then, unless @p initializer is
+     * null, the elements it gives.
+     *
+     * @returns @c false with a Python error set.
+     */
+    static bool make_array(
+        PyObject* spelling,
+        PyObject* initializer,
+        std::unique_ptr<py::Array>& array) noexcept
+    {
+        if (!make_array_of_spelling(spelling, array))
+        {
+            return false;
+        }
+
+        // no initializer means an empty array
+        if (!initializer)
+        {
+            return true;
+        }
+
+        return set_initial_elements(*array, initializer);
+    }
+
     static PyObject* Array_tp_new(
         PyTypeObject* subtype, PyObject* args, PyObject* kwds) noexcept
     {
@@ -677,7 +788,6 @@ namespace py::cpp::_winrt
         }
 
         auto self = Array_Alloc(subtype);
-
         if (!self)
         {
             return nullptr;
@@ -685,74 +795,15 @@ namespace py::cpp::_winrt
 
         pyobj_handle self_handle{reinterpret_cast<PyObject*>(self)};
 
-        PyObject* arg0;
+        PyObject* spelling;
         PyObject* initializer = nullptr;
 
-        if (!PyArg_UnpackTuple(args, "Array", 1, 2, &arg0, &initializer))
+        if (!PyArg_UnpackTuple(args, "Array", 1, 2, &spelling, &initializer))
         {
             return nullptr;
         }
 
-        std::unique_ptr<py::Array> array;
-
-        // A winrt.system scalar alias - Annotated[int, BufferFormat("i"), ...]
-        // - names the same element type as the buffer format it carries, so
-        // that format stands in for it here.
-        pyobj_handle annotations;
-
-        if (PyObject_GetOptionalAttrString(arg0, "__metadata__", annotations.put()) < 0)
-        {
-            return nullptr;
-        }
-
-        pyobj_handle buffer_format;
-
-        if (annotations)
-        {
-            if (!find_buffer_format(annotations.get(), buffer_format))
-            {
-                return nullptr;
-            }
-        }
-
-        if (buffer_format)
-        {
-            arg0 = buffer_format.get();
-        }
-
-        if (PyUnicode_Check(arg0))
-        {
-            // Every format string has a type that names the same thing, and
-            // two spellings of one thing is where a format being a buffer
-            // format and a struct format at once came from. A format unwrapped
-            // from an alias just above is not the spelling being deprecated.
-            if (!buffer_format)
-            {
-                if (PyErr_WarnEx(
-                        PyExc_DeprecationWarning,
-                        "passing a format string to Array is deprecated: pass "
-                        "the type instead, such as winrt.system.Int32, bool, "
-                        "str or a projected enum",
-                        1)
-                    < 0)
-                {
-                    return nullptr;
-                }
-            }
-        }
-
-        if (!make_array_of_format_or_type(arg0, self->array))
-        {
-            return nullptr;
-        }
-
-        // no initializer means an empty array
-        if (!initializer)
-        {
-            return self_handle.detach();
-        }
-
-        if (!set_initial_elements(*self->array, initializer))
+        if (!make_array(spelling, initializer, self->array))
         {
             return nullptr;
         }
