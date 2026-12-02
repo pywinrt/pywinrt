@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -282,6 +283,155 @@ namespace py::cpp::_winrt
     }
 
     /**
+     * Whether the items of the buffer @p view are elements of @p array, a
+     * whole element per item, in one dimension and with the array's format.
+     * @p element_shape is the array's ElementShape().
+     *
+     * @returns @c false with a Python error set when they are not.
+     */
+    static bool check_buffer_items(
+        py::Array& array,
+        Py_buffer const& view,
+        std::span<Py_ssize_t const> element_shape) noexcept
+    {
+        auto format = view.format ? std::basic_string_view(view.format)
+                                  : std::basic_string_view("B");
+
+        // What an array of numerics structs is made from, besides the block of
+        // floats it exports, is its named fields, a whole struct per item, so
+        // any other buffer is a float block gone wrong, such as one of doubles
+        // or a flat one.
+        if (!element_shape.empty())
+        {
+            if (view.itemsize != static_cast<Py_ssize_t>(array.ValueSize()))
+            {
+                py::interp::numerics::set_block_error(
+                    view, array.WinrtElementTypeName(), element_shape);
+                return false;
+            }
+
+            if (format != array.Format())
+            {
+                py::interp::numerics::set_block_error(
+                    view, array.WinrtElementTypeName(), element_shape);
+                return false;
+            }
+        }
+
+        // raised as py::is_buffer_compatible() raises them for an array a
+        // call borrows
+        if (view.ndim != 1)
+        {
+            PyErr_Format(
+                PyExc_BufferError,
+                "requires buffer with ndim == 1, have %d",
+                view.ndim);
+            return false;
+        }
+
+        auto const itemsize = static_cast<Py_ssize_t>(array.ValueSize());
+
+        if (view.itemsize != itemsize)
+        {
+            PyErr_Format(
+                PyExc_BufferError,
+                "requires buffer with itemsize == %zd, have %zd",
+                itemsize,
+                view.itemsize);
+            return false;
+        }
+
+        if (format != array.Format())
+        {
+            std::string const expected{array.Format()};
+            std::string const actual{format};
+
+            PyErr_Format(
+                PyExc_BufferError,
+                "requires buffer with format == \"%s\", have \"%s\"",
+                expected.c_str(),
+                actual.c_str());
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Allocates @p array to the number of elements in the buffer @p source
+     * exports and copies them in.
+     *
+     * @returns @c false with a Python error set.
+     */
+    static bool copy_from_buffer(py::Array& array, PyObject* source) noexcept
+    {
+        auto const element_shape = array.ElementShape();
+
+        if (!element_shape.empty())
+        {
+            if (!py::interp::numerics::check_array_source(
+                    array.WinrtElementTypeName(), source))
+            {
+                return false;
+            }
+        }
+
+        py::buffer_view buffer{source, PyBUF_FULL_RO};
+        if (!buffer)
+        {
+            return false;
+        }
+
+        auto const& view = buffer.view();
+
+        // An array of numerics structs is also made from the block of floats
+        // it exports.
+        auto elements = py::interp::numerics::block_count(view, element_shape);
+        if (elements < 0)
+        {
+            if (!check_buffer_items(array, view, element_shape))
+            {
+                return false;
+            }
+
+            elements = view.len / view.itemsize;
+        }
+
+        auto const size = to_array_size(elements);
+        if (!size)
+        {
+            return false;
+        }
+
+        // Copying the bytes of an element that holds references would give
+        // this array references it does not own, and nothing can tell whether
+        // the pointers in someone else's buffer point at objects of the
+        // element type at all.
+        if (array.HoldsReferences())
+        {
+            PyErr_SetString(
+                PyExc_TypeError,
+                "cannot copy elements that hold references from a buffer: "
+                "pass a list or a tuple of them instead");
+            return false;
+        }
+
+        if (!array.Alloc(*size))
+        {
+            return false;
+        }
+
+        if (PyBuffer_ToContiguous(
+                array.Data(), &view, array.Size() * array.ValueSize(), 'C')
+            < 0)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Allocates @p array to the length of the iterable @p source and sets its
      * elements to the items, in order.
      *
@@ -525,126 +675,7 @@ namespace py::cpp::_winrt
 
         if (PyObject_CheckBuffer(arg1))
         {
-            auto const element_shape = self->array->ElementShape();
-
-            if (!element_shape.empty())
-            {
-                if (!py::interp::numerics::check_array_source(
-                        self->array->WinrtElementTypeName(), arg1))
-                {
-                    return nullptr;
-                }
-            }
-
-            py::buffer_view buffer{arg1, PyBUF_FULL_RO};
-            if (!buffer)
-            {
-                return nullptr;
-            }
-
-            auto const& view = buffer.view();
-
-            // An array of numerics structs is also made from the block of
-            // floats it exports.
-            auto elements = py::interp::numerics::block_count(view, element_shape);
-
-            if (elements < 0)
-            {
-                auto format = view.format ? std::basic_string_view(view.format)
-                                          : std::basic_string_view("B");
-
-                // What else it is made from is its named fields, a whole
-                // struct per item, so any other buffer is a float block gone
-                // wrong, such as one of doubles or a flat one.
-                if (!element_shape.empty())
-                {
-                    if (view.itemsize
-                        != static_cast<Py_ssize_t>(self->array->ValueSize()))
-                    {
-                        py::interp::numerics::set_block_error(
-                            view, self->array->WinrtElementTypeName(), element_shape);
-                        return nullptr;
-                    }
-
-                    if (format != self->array->Format())
-                    {
-                        py::interp::numerics::set_block_error(
-                            view, self->array->WinrtElementTypeName(), element_shape);
-                        return nullptr;
-                    }
-                }
-
-                // raised as py::is_buffer_compatible() raises them for an
-                // array a call borrows
-                if (view.ndim != 1)
-                {
-                    PyErr_Format(
-                        PyExc_BufferError,
-                        "requires buffer with ndim == 1, have %d",
-                        view.ndim);
-                    return nullptr;
-                }
-
-                auto const itemsize = static_cast<Py_ssize_t>(self->array->ValueSize());
-
-                if (view.itemsize != itemsize)
-                {
-                    PyErr_Format(
-                        PyExc_BufferError,
-                        "requires buffer with itemsize == %zd, have %zd",
-                        itemsize,
-                        view.itemsize);
-                    return nullptr;
-                }
-
-                if (format != self->array->Format())
-                {
-                    std::string const expected{self->array->Format()};
-                    std::string const actual{format};
-
-                    PyErr_Format(
-                        PyExc_BufferError,
-                        "requires buffer with format == \"%s\", have \"%s\"",
-                        expected.c_str(),
-                        actual.c_str());
-                    return nullptr;
-                }
-
-                elements = view.len / view.itemsize;
-            }
-
-            auto const size = to_array_size(elements);
-            if (!size)
-            {
-                return nullptr;
-            }
-
-            // Copying the bytes of an element that holds references would
-            // give this array references it does not own, and nothing can
-            // tell whether the pointers in someone else's buffer point at
-            // objects of the element type at all.
-            if (self->array->HoldsReferences())
-            {
-                PyErr_SetString(
-                    PyExc_TypeError,
-                    "cannot copy elements that hold references from a buffer: "
-                    "pass a list or a tuple of them instead");
-                return nullptr;
-            }
-
-            // Fast path for bilitable types.
-
-            if (!self->array->Alloc(*size))
-            {
-                return nullptr;
-            }
-
-            if (PyBuffer_ToContiguous(
-                    self->array->Data(),
-                    &view,
-                    self->array->Size() * self->array->ValueSize(),
-                    'C')
-                < 0)
+            if (!copy_from_buffer(*self->array, arg1))
             {
                 return nullptr;
             }
