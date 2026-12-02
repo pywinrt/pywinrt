@@ -1002,9 +1002,18 @@ namespace py::interp
     namespace
     {
         /**
-         * What @p element's type code does not say about it, which leaves
-         * @p text null when the code says everything. What it does say is not
-         * copied: the array reads it from the code's traits.
+         * Whether a type code's traits are all an array of its values needs:
+         * the size, the format and the name of a value.
+         */
+        constexpr bool says_everything(table::code_traits const& traits) noexcept
+        {
+            return traits.size != 0 && traits.format && traits.winrt_name;
+        }
+
+        /**
+         * What @p element's type code does not say about it, for a code that
+         * does not say everything. What it does say is not copied: the array
+         * reads it from the code's traits.
          *
          * @returns @c false with a Python error set.
          */
@@ -1014,10 +1023,6 @@ namespace py::interp
             std::shared_ptr<element_text const>& text) noexcept
         {
             auto const& traits = table::traits_of(element.code);
-            if (traits.format && traits.winrt_name)
-            {
-                return true;
-            }
 
             try
             {
@@ -1058,16 +1063,23 @@ namespace py::interp
         std::unique_ptr<table_array> make_table_array(
             projection& owner, arg_desc& element) noexcept
         {
-            uint32_t value_size{};
-            if (!element_size(owner, element, value_size))
-            {
-                return nullptr;
-            }
-
+            // A code whose traits say everything, such as int32 or guid, has
+            // nothing to work out.
+            auto const& traits = table::traits_of(element.code);
+            auto value_size = traits.size;
             std::shared_ptr<element_text const> text;
-            if (!describe(owner, element, text))
+
+            if (!says_everything(traits))
             {
-                return nullptr;
+                if (!element_size(owner, element, value_size))
+                {
+                    return nullptr;
+                }
+
+                if (!describe(owner, element, text))
+                {
+                    return nullptr;
+                }
             }
 
             try
