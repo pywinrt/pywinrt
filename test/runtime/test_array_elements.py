@@ -309,12 +309,29 @@ CONVERSION_ERRORS: list[tuple[TypeForm[typing.Any], object, type[Exception], str
         r"^datetime\.timedelta\(days=-999999999\) is out of range for a "
         r"TimeSpan, which holds about 29,000 years either way$",
     ),
-    # What an Array(Object) says today. A parameter typed Object adds the
-    # hint to box the value with a box function, and these rows change when
-    # an array converts its elements as a parameter does.
-    (Object, 1, TypeError, r"^expected a WinRT object, not 'int'$"),
-    (Object, 1.5, TypeError, r"^expected a WinRT object, not 'float'$"),
-    (Object, "x", TypeError, r"^expected a WinRT object, not 'str'$"),
+    # A value WinRT boxes is named with the function that boxes it, as for
+    # any parameter typed Object.
+    (
+        Object,
+        1,
+        TypeError,
+        r"^expected a WinRT object, not 'int': box it with "
+        r"winrt\.system\.box_int32\(\) or another box function$",
+    ),
+    (
+        Object,
+        1.5,
+        TypeError,
+        r"^expected a WinRT object, not 'float': box it with "
+        r"winrt\.system\.box_double\(\) or another box function$",
+    ),
+    (
+        Object,
+        "x",
+        TypeError,
+        r"^expected a WinRT object, not 'str': box it with "
+        r"winrt\.system\.box_string\(\) or another box function$",
+    ),
     (Object, object(), TypeError, r"^expected a WinRT object, not 'object'$"),
     (Object, uuid.UUID(int=0), TypeError, r"^expected a WinRT object, not 'UUID'$"),
 ]

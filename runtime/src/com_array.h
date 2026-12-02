@@ -1,8 +1,7 @@
-// WinRT arrays of a C++ type. py::ComArray<T> is the py::Array behind a
-// winrt.system.Array of Object, and the converter here hands a
-// winrt::com_array<T> to Python as one, which is how _iids_ returns its GUIDs.
-// Array() of any other element type makes a table_array, in
-// array-storage.cpp.
+// WinRT arrays of a C++ type. The converter here hands a winrt::com_array<T>
+// to Python as a winrt.system.Array whose py::Array is a py::ComArray<T>,
+// which is how _iids_ returns its GUIDs. Array() makes a table_array, in
+// array-storage.cpp, whatever its element type.
 
 #pragma once
 

@@ -10,6 +10,9 @@ repository](../CHANGELOG.md).
 
 ## [Unreleased]
 
+### Changed
+- `Array(Object)` given an `int`, `float` or `str` names a box function for it.
+
 ### Fixed
 - `get_activation_factory()` refuses the metaclass of a runtime class.
 - A composable subclass refuses an `_I` wrapper or `Object` subclass as a base.

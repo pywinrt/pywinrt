@@ -1,7 +1,6 @@
 #include "_winrt.h"
 #include "array-storage.h"
 #include "array-type.h"
-#include "com_array.h"
 #include "handles.h"
 #include "numerics-buffer.h"
 #include "prelude.h"
@@ -201,8 +200,9 @@ namespace py::cpp::_winrt
 
     /**
      * The type code of the elements @p spelling names, when it is one of the
-     * format strings or one of the builtin types that Array() takes for a type
-     * no table names, or nothing when it is neither.
+     * format strings, one of the builtin types or winrt.system.Object, which
+     * Array() takes for a type no table names, or nothing when it is none of
+     * them.
      *
      * The datetime C API has to have been imported when @p spelling is a type.
      */
@@ -254,6 +254,11 @@ namespace py::cpp::_winrt
         if (type == PyDateTimeAPI->DeltaType)
         {
             return py::table::type_code::timespan;
+        }
+
+        if (type == state.object_type.get())
+        {
+            return py::table::type_code::object;
         }
 
         return std::nullopt;
@@ -368,12 +373,7 @@ namespace py::cpp::_winrt
         {
             auto type = reinterpret_cast<PyTypeObject*>(arg0);
 
-            if (type == state->object_type.get())
-            {
-                self->array = std::make_unique<
-                    py::ComArray<winrt::Windows::Foundation::IInspectable>>();
-            }
-            else if (type == &PyLong_Type)
+            if (type == &PyLong_Type)
             {
                 PyErr_SetString(
                     PyExc_TypeError,
