@@ -251,6 +251,8 @@ namespace py
 #endif
         };
 
+        bool allocate(uint32_t size) noexcept;
+
         template<typename T>
         PyObject* value_at(uint32_t index) noexcept;
 

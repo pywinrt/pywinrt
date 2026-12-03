@@ -201,6 +201,28 @@ namespace py
      */
     bool Array::Alloc(uint32_t size) noexcept
     {
+        if (!allocate(size))
+        {
+            return false;
+        }
+
+        if (size == 0)
+        {
+            return true;
+        }
+
+        std::memset(data_, 0, static_cast<size_t>(size) * value_size_);
+
+        return true;
+    }
+
+    /**
+     * Allocates @p size elements and leaves their bytes as the allocator
+     * left them, for a caller that writes every one of them.
+     * @returns @c false with a Python error set.
+     */
+    bool Array::allocate(uint32_t size) noexcept
+    {
         clear();
 
         if (size == 0)
@@ -220,8 +242,6 @@ namespace py
             PyErr_NoMemory();
             return false;
         }
-
-        std::memset(data, 0, bytes);
 
         size_ = size;
         data_ = data;
@@ -400,7 +420,13 @@ namespace py
             return nullptr;
         }
 
-        if (!copy->Alloc(count))
+        // The copy writes every byte of elements that hold no references and
+        // cannot fail part way, so their block is not zeroed first. A block
+        // whose elements hold references is, so that clear() after a copy
+        // that throws finds nothing in the elements the copy did not reach.
+        auto const allocated
+            = HoldsReferences() ? copy->Alloc(count) : copy->allocate(count);
+        if (!allocated)
         {
             return nullptr;
         }
