@@ -20,7 +20,6 @@
 #include "handles.h"
 #include "objects.h"
 #include "prelude.h"
-#include "structs.h"
 #include "table.h"
 #include "type-codes.h"
 #include "types.h"
@@ -112,6 +111,31 @@ namespace py::interp
         }
 
         static_assert(plain_values_fit());
+
+        /**
+         * Releases a string that an array element held, with the GIL as the
+         * caller has it, for the reason Array::release_values() gives.
+         */
+        void release_reference(winrt::hstring& text) noexcept
+        {
+            text.clear();
+        }
+
+        /**
+         * Releases an object that an array element held, if there is one. Its
+         * reference may be the last one to a proxy, so it is released without
+         * the GIL.
+         */
+        void release_reference(winrt::Windows::Foundation::IInspectable& value) noexcept
+        {
+            if (!value)
+            {
+                return;
+            }
+
+            auto _gil = release_gil();
+            value = nullptr;
+        }
     } // namespace
 } // namespace py::interp
 
@@ -259,7 +283,7 @@ namespace py
         case table::type_code::timespan:
             return value_at<winrt::Windows::Foundation::TimeSpan>(index);
         case table::type_code::string:
-            return string_at(index);
+            return reference_at<winrt::hstring>(index);
         case table::type_code::void_:
         case table::type_code::hresult:
         case table::type_code::event_token:
@@ -267,7 +291,7 @@ namespace py
         case table::type_code::enum_u32:
             return plain_at(index);
         case table::type_code::object:
-            return object_at(index);
+            return reference_at<winrt::Windows::Foundation::IInspectable>(index);
         case table::type_code::struct_:
         case table::type_code::interface_:
         case table::type_code::class_:
@@ -492,108 +516,18 @@ namespace py
     }
 
     /**
-     * At() of a string element. A duplicate of the string is taken under
-     * the lock, so that another thread assigning the element cannot
-     * release it under the conversion.
+     * At() of an element that is one reference, a string or an Object, which
+     * @p T holds. A copy of the reference is taken under the lock, so that
+     * another thread assigning the element cannot release it under the
+     * conversion.
      */
-    PyObject* Array::string_at(uint32_t index) noexcept
+    template<typename T>
+    PyObject* Array::reference_at(uint32_t index) noexcept
     {
-        winrt::hstring text;
+        T value;
         auto copied = false;
 
         try
-        {
-            guard lock{*this};
-
-            if (auto const source = slot(index))
-            {
-                winrt::attach_abi(
-                    text, interp::duplicate_string(interp::load<void*>(source)));
-                copied = true;
-            }
-        }
-        catch (...)
-        {
-            to_PyErr();
-            return nullptr;
-        }
-
-        if (!copied)
-        {
-            PyErr_SetString(PyExc_IndexError, "index out of range");
-            return nullptr;
-        }
-
-        return convert(text);
-    }
-
-    /**
-     * Set() of a string element, once the index has been checked.
-     */
-    bool Array::string_set(uint32_t index, PyObject* item) noexcept
-    {
-        winrt::hstring text;
-
-        try
-        {
-            text = convert_to<winrt::hstring>(item);
-        }
-        catch (...)
-        {
-            to_PyErr();
-            return false;
-        }
-
-        auto refused = false;
-        auto stored = false;
-
-        {
-            guard lock{*this};
-
-            refused = Exported();
-
-            if (!refused)
-            {
-                if (auto const target = slot(index))
-                {
-                    auto const replaced = interp::load<void*>(target);
-                    auto const abi = winrt::detach_abi(text);
-                    std::memcpy(target, &abi, sizeof(abi));
-                    winrt::attach_abi(text, replaced);
-                    stored = true;
-                }
-            }
-        }
-
-        // What text holds now is the string replaced, or the one refused,
-        // or, when a lent array was taken back meanwhile, the one there
-        // was nowhere to put. It is released with the GIL held as it goes
-        // out of scope.
-        if (refused)
-        {
-            SetExportedError();
-            return false;
-        }
-
-        if (!stored)
-        {
-            PyErr_SetString(PyExc_IndexError, "index out of range");
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * At() of an Object element. A reference to the object is taken under
-     * the lock, so that another thread assigning the element cannot
-     * release it under the conversion.
-     */
-    PyObject* Array::object_at(uint32_t index) noexcept
-    {
-        winrt::Windows::Foundation::IInspectable value;
-        auto copied = false;
-
         {
             guard lock{*this};
 
@@ -602,6 +536,11 @@ namespace py
                 winrt::copy_from_abi(value, interp::load<void*>(source));
                 copied = true;
             }
+        }
+        catch (...)
+        {
+            to_PyErr();
+            return nullptr;
         }
 
         if (!copied)
@@ -614,24 +553,13 @@ namespace py
     }
 
     /**
-     * Set() of an Object element, once the index has been checked. The
-     * value is converted as any value typed Object is, which no interface
-     * ID narrows.
+     * Set() of an element that is one reference, a string or an Object, once
+     * the index has been checked and @p value holds the converted item. The
+     * reference is swapped in under the lock.
      */
-    bool Array::object_set(uint32_t index, PyObject* item) noexcept
+    template<typename T>
+    bool Array::reference_set(uint32_t index, T& value) noexcept
     {
-        winrt::Windows::Foundation::IInspectable value;
-
-        try
-        {
-            winrt::attach_abi(value, interp::unwrap_abi(item, nullptr));
-        }
-        catch (...)
-        {
-            to_PyErr();
-            return false;
-        }
-
         auto refused = false;
         auto stored = false;
 
@@ -653,16 +581,10 @@ namespace py
             }
         }
 
-        // What value holds now is the object replaced, or the one
-        // refused, or, when a lent array was taken back meanwhile, the one
-        // there was nowhere to put. Its reference may be the last one to a
-        // proxy, so it is released without the GIL, and only when there
-        // is one.
-        if (value)
-        {
-            auto _gil = release_gil();
-            value = nullptr;
-        }
+        // What value holds now is the reference replaced, or the one refused,
+        // or, when a lent array was taken back meanwhile, the one there was
+        // nowhere to put.
+        interp::release_reference(value);
 
         if (refused)
         {
@@ -677,6 +599,48 @@ namespace py
         }
 
         return true;
+    }
+
+    /**
+     * Set() of a string element, once the index has been checked.
+     */
+    bool Array::string_set(uint32_t index, PyObject* item) noexcept
+    {
+        winrt::hstring text;
+
+        try
+        {
+            text = convert_to<winrt::hstring>(item);
+        }
+        catch (...)
+        {
+            to_PyErr();
+            return false;
+        }
+
+        return reference_set(index, text);
+    }
+
+    /**
+     * Set() of an Object element, once the index has been checked. The value
+     * is converted as any value typed Object is, which no interface ID
+     * narrows.
+     */
+    bool Array::object_set(uint32_t index, PyObject* item) noexcept
+    {
+        winrt::Windows::Foundation::IInspectable value;
+
+        try
+        {
+            winrt::attach_abi(value, interp::unwrap_abi(item, nullptr));
+        }
+        catch (...)
+        {
+            to_PyErr();
+            return false;
+        }
+
+        return reference_set(index, value);
     }
 
     /**

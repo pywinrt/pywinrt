@@ -257,11 +257,13 @@ namespace py
         template<typename T>
         bool value_set(uint32_t index, PyObject* item) noexcept;
 
-        PyObject* string_at(uint32_t index) noexcept;
+        template<typename T>
+        PyObject* reference_at(uint32_t index) noexcept;
+
+        template<typename T>
+        bool reference_set(uint32_t index, T& value) noexcept;
 
         bool string_set(uint32_t index, PyObject* item) noexcept;
-
-        PyObject* object_at(uint32_t index) noexcept;
 
         bool object_set(uint32_t index, PyObject* item) noexcept;
 
