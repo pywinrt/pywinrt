@@ -26,7 +26,6 @@
 #include "runtime.h"
 #include "table.h"
 #include "type-codes.h"
-#include "wrappers.h"
 
 #include <cstddef>
 #include <cstdint>

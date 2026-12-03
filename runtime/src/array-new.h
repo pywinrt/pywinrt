@@ -5,7 +5,7 @@
 
 #include <Python.h>
 
-#include "wrappers.h"
+#include "array-storage.h"
 
 #include <memory>
 

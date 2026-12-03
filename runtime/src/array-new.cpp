@@ -17,7 +17,6 @@
 #include "prelude.h"
 #include "table.h"
 #include "type-codes.h"
-#include "wrappers.h"
 
 #include <cstdint>
 #include <memory>

@@ -9,6 +9,7 @@
 
 #include "numerics-buffer.h"
 
+#include "array-storage.h"
 #include "array-type.h"
 #include "convert.h"
 #include "errors.h"
@@ -17,7 +18,6 @@
 #include "numerics.h"
 #include "prelude.h"
 #include "types.h"
-#include "wrappers.h"
 
 #include <algorithm>
 #include <array>

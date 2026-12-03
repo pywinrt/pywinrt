@@ -24,7 +24,6 @@
 #include "table.h"
 #include "type-codes.h"
 #include "types.h"
-#include "wrappers.h"
 
 #include <algorithm>
 #include <cstddef>
