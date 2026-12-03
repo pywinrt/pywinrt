@@ -47,6 +47,7 @@ setup(
                 "src/_winrt.cpp",
                 "src/array-arguments.cpp",
                 "src/array-elements.cpp",
+                "src/array-new.cpp",
                 "src/array-storage.cpp",
                 "src/array-type.cpp",
                 "src/async.cpp",

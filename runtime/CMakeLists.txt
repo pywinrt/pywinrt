@@ -15,6 +15,7 @@ set(WINRT_RUNTIME_SOURCES
     "${WINRT_RUNTIME_SRC_PATH}/_winrt.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/array-arguments.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/array-elements.cpp"
+    "${WINRT_RUNTIME_SRC_PATH}/array-new.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/array-storage.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/array-type.cpp"
     "${WINRT_RUNTIME_SRC_PATH}/async.cpp"
