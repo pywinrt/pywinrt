@@ -669,6 +669,12 @@ namespace py::interp
      * Duplicates the string and adds a reference to the interface pointer a
      * value holds, or does so for the fields of a struct of @p info's type,
      * once the value has been copied byte for byte.
+     *
+     * A failure leaves the value holding nothing to release: what was
+     * duplicated is released and the value is zeroed, since what it held
+     * until then still belongs to the value it was copied from.
+     *
+     * @throws what duplicating a string throws.
      */
     void copy_value_resources(
         table::resources held, type_entry* const& info, void* storage)
@@ -678,8 +684,14 @@ namespace py::interp
         case table::resources::none:
             return;
         case table::resources::string:
-            put<void*>(storage, duplicate_string(load<void*>(storage)));
+        {
+            // Emptied first, so that a failure to duplicate leaves nothing
+            // of the source behind.
+            auto const source = load<void*>(storage);
+            put<void*>(storage, nullptr);
+            put<void*>(storage, duplicate_string(source));
             return;
+        }
         case table::resources::interface_:
         {
             auto const abi = load<void*>(storage);

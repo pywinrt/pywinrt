@@ -131,6 +131,13 @@ namespace py::interp
     /**
      * Duplicates the strings and adds a reference to the interface pointers of
      * the struct value at @p blob, which has already been copied byte for byte.
+     *
+     * A failure leaves the value holding nothing to release: the fields
+     * already duplicated are released and the value is zeroed, since the
+     * fields not reached still hold what belongs to the value it was copied
+     * from.
+     *
+     * @throws what duplicating a string throws.
      */
     void copy_struct_resources(type_entry const& info, void* blob)
     {
@@ -140,10 +147,26 @@ namespace py::interp
         }
 
         auto* const bytes = static_cast<uint8_t*>(blob);
+        size_t copied = 0;
 
-        for (auto const& field : info.fields)
+        try
         {
-            copy_value_resources(field.resources, field.info, bytes + field.offset);
+            for (; copied < info.fields.size(); copied++)
+            {
+                auto const& field = info.fields[copied];
+                copy_value_resources(field.resources, field.info, bytes + field.offset);
+            }
+        }
+        catch (...)
+        {
+            for (size_t i = 0; i < copied; i++)
+            {
+                auto const& field = info.fields[i];
+                release_value(field.resources, field.info, bytes + field.offset);
+            }
+
+            std::memset(blob, 0, info.size);
+            throw;
         }
     }
 
@@ -263,7 +286,6 @@ namespace py::interp
         }
         catch (...)
         {
-            std::memset(bytes, 0, info.size);
             Py_DECREF(self);
             to_PyErr();
             return nullptr;

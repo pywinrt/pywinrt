@@ -174,9 +174,10 @@ namespace py::interp
      * @p source into @p destination, which is zeroed storage the caller
      * owns.
      *
-     * A failure part way through leaves the rest of @p destination zeroed,
-     * so that it holds exactly what has been duplicated. It sets no Python
-     * error, so that an array can copy under its lock.
+     * A failure part way through leaves the value it failed on and the rest
+     * of @p destination zeroed, so that it holds exactly what has been
+     * duplicated. It sets no Python error, so that an array can copy under
+     * its lock.
      *
      * @throws what duplicating a string throws.
      */
