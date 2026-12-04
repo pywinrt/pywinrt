@@ -127,8 +127,55 @@ namespace py::interp
         }
     }
 
+    namespace
+    {
+        /**
+         * Releases what write_outputs() stored where @p arg points and
+         * leaves it holding nothing.
+         *
+         * The GIL is not held. Converting a later output can run Python code
+         * that lets go of what held an object, so a reference released here
+         * may be the last one to a proxy, whose release may wait for the GIL.
+         */
+        void release_written_output(arg_desc const& arg, uint8_t* buffer) noexcept
+        {
+            if (arg.category == table::param_category::receive_array)
+            {
+                auto* const count = load<uint32_t*>(buffer + arg.offset);
+
+                if (!count)
+                {
+                    return;
+                }
+
+                auto* const data = load<void**>(buffer + arg.data_offset);
+
+                if (!data)
+                {
+                    return;
+                }
+
+                array_out written{*count, *data};
+                release_array(arg, written);
+
+                *count = 0;
+                *data = nullptr;
+                return;
+            }
+
+            if (auto* const storage = load<void*>(buffer + arg.offset))
+            {
+                release_value(table::traits_of(arg.code).resources, arg.info, storage);
+            }
+        }
+    } // namespace
+
     /**
      * Stores what Python handed back where @p overload's outputs point.
+     *
+     * A failure takes back the outputs already stored, since a WinRT call
+     * that fails hands its caller nothing to release. The output that failed
+     * holds nothing of its own and the rest are not reached.
      *
      * @throws python_exception if @p result is not what the member's
      * outputs need.
@@ -174,31 +221,57 @@ namespace py::interp
             }
         }
 
-        for (uint16_t i = 0; i < overload.arg_count; i++)
+        uint16_t i = 0;
+
+        try
         {
-            auto& arg = overload.args[i];
-
-            if (!is_output(arg) || arg.is_implicit)
+            for (; i < overload.arg_count; i++)
             {
-                continue;
+                auto& arg = overload.args[i];
+
+                if (!is_output(arg) || arg.is_implicit)
+                {
+                    continue;
+                }
+
+                auto* const value
+                    = overload.out_count == 1
+                          ? result
+                          : PyTuple_GET_ITEM(result, arg.is_return ? 0 : next++);
+
+                if (arg.category == table::param_category::receive_array)
+                {
+                    array_result_to_abi(*member.owner, arg, value, buffer);
+                    continue;
+                }
+
+                if (auto* const storage = load<void*>(buffer + arg.offset))
+                {
+                    convert_to_abi(
+                        *member.owner, arg.code, arg.type, arg.info, value, storage);
+                }
+            }
+        }
+        catch (...)
+        {
+            // Take back the outputs stored before the one that failed.
+            {
+                auto _gil = release_gil();
+
+                for (uint16_t j = 0; j < i; j++)
+                {
+                    auto const& arg = overload.args[j];
+
+                    if (!is_output(arg) || arg.is_implicit)
+                    {
+                        continue;
+                    }
+
+                    release_written_output(arg, buffer);
+                }
             }
 
-            auto* const value
-                = overload.out_count == 1
-                      ? result
-                      : PyTuple_GET_ITEM(result, arg.is_return ? 0 : next++);
-
-            if (arg.category == table::param_category::receive_array)
-            {
-                array_result_to_abi(*member.owner, arg, value, buffer);
-                continue;
-            }
-
-            if (auto* const storage = load<void*>(buffer + arg.offset))
-            {
-                convert_to_abi(
-                    *member.owner, arg.code, arg.type, arg.info, value, storage);
-            }
+            throw;
         }
     }
 

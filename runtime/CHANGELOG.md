@@ -22,6 +22,7 @@ repository](../CHANGELOG.md).
 - A 32-bit `Array` too big for memory raises `MemoryError` instead of crashing.
 - `Array(Object)` and `unbox_*()` raise `RuntimeError` on uncomposed subclasses.
 - Running out of memory copying an `Array` or struct no longer leads to a crash.
+- No output leaks when a Python implementation's later output fails to convert.
 
 ## [4.2.1] - 2026-11-23
 
