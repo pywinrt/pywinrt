@@ -11,7 +11,7 @@
 #include <Python.h>
 
 #include "_winrt.h"
-#include "array-storage.h"
+#include "array-make.h"
 #include "async.h"
 #include "dispatch-convert.h"
 #include "dispatch.h"

@@ -10,6 +10,7 @@
 #include <Python.h>
 
 #include "_winrt.h"
+#include "array-make.h"
 #include "array-new.h"
 #include "array-storage.h"
 #include "handles.h"

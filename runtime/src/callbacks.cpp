@@ -14,6 +14,7 @@
 #include <Python.h>
 
 #include "array-arguments.h"
+#include "array-make.h"
 #include "array-storage.h"
 #include "callbacks.h"
 #include "dispatch-convert.h"

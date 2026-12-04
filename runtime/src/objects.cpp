@@ -10,7 +10,7 @@
 
 #include "_winrt.h"
 #include "array-arguments.h"
-#include "array-storage.h"
+#include "array-make.h"
 #include "compose.h"
 #include "convert.h"
 #include "dispatch.h"

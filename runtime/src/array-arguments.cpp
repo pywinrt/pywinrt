@@ -15,6 +15,7 @@
 
 #include "array-arguments.h"
 #include "array-elements.h"
+#include "array-make.h"
 #include "array-storage.h"
 #include "array-type.h"
 #include "dispatch-convert.h"
