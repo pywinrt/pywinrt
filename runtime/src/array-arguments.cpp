@@ -4,7 +4,7 @@
 // The elements a caller passes or lends are never copied: they are borrowed
 // from a Python object that exports a buffer whose format and item size match
 // the element type exactly. The elements a call hands back are taken over by a
-// table_array, in array-storage.cpp, and the ones a Python implementation hands
+// py::Array, in array-storage.cpp, and the ones a Python implementation hands
 // back are duplicated into storage the WinRT caller frees.
 //
 // The allocator is the one winrt::com_array uses, spelled the way C++/WinRT
@@ -310,7 +310,7 @@ namespace py::interp
         projection& owner,
         arg_desc& arg,
         uint8_t const* args,
-        table_array*& lent) noexcept
+        py::Array*& lent) noexcept
     {
         auto const count = load<uint32_t>(args + arg.offset);
         auto* const data = load<void*>(args + arg.data_offset);

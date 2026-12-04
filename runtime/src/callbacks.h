@@ -24,6 +24,11 @@
 
 #include <cstdint>
 
+namespace py
+{
+    struct Array;
+} // namespace py
+
 namespace py::interp
 {
     /**
@@ -39,8 +44,6 @@ namespace py::interp
      */
     inline constexpr uint16_t max_arrays = 4;
 
-    struct table_array;
-
     /**
      * The Python arguments of one call, given back however it ends.
      */
@@ -52,14 +55,14 @@ namespace py::interp
 
         ~python_args();
 
-        void add_lent(table_array* array);
+        void add_lent(py::Array* array);
 
         PyObject* values[max_args]{};
         uint16_t count{};
         /// The arrays a WinRT caller lent, which stop being anything the
         /// moment this call returns. Filled in as they are lent, so only the
         /// count needs initialising.
-        table_array* lent[max_arrays];
+        py::Array* lent[max_arrays];
         uint16_t lent_count{};
     };
 

@@ -26,6 +26,11 @@
 
 #include <cstdint>
 
+namespace py
+{
+    struct Array;
+} // namespace py
+
 namespace py::interp
 {
     /**
@@ -40,8 +45,6 @@ namespace py::interp
         uint32_t count;
         void* data;
     };
-
-    struct table_array;
 
     bool borrow_array(
         projection& owner,
@@ -65,7 +68,7 @@ namespace py::interp
         projection& owner,
         arg_desc& arg,
         uint8_t const* args,
-        table_array*& lent) noexcept;
+        py::Array*& lent) noexcept;
 
     void array_result_to_abi(
         projection& owner, arg_desc& arg, PyObject* value, uint8_t* args);

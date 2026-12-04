@@ -46,7 +46,7 @@ namespace py::interp
      * Remembers an array the caller lent, so that the call gives it back
      * however it ends.
      */
-    void python_args::add_lent(table_array* array)
+    void python_args::add_lent(py::Array* array)
     {
         if (lent_count == max_arrays)
         {
@@ -85,7 +85,7 @@ namespace py::interp
             if (arg.category == table::param_category::pass_array
                 || arg.category == table::param_category::fill_array)
             {
-                table_array* lent{};
+                py::Array* lent{};
 
                 in.values[in.count]
                     = array_argument_to_python(*member.owner, arg, buffer, lent);

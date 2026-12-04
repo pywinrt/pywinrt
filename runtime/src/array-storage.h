@@ -9,94 +9,129 @@
 
 #include <Python.h>
 
+#include "array-elements.h"
+#include "dispatch-convert.h"
 #include "dispatch.h"
 #include "table.h"
+#include "type-codes.h"
 
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <span>
+#include <string>
 #include <string_view>
+
+namespace py::interp
+{
+    /**
+     * What the type code of an array's elements does not say about them: the
+     * format of a struct and the name of a type a table names.
+     *
+     * Shared, because a slice describes its elements the same way, and absent
+     * for a type code that says both, so that an array of one carries no
+     * strings.
+     */
+    struct element_text
+    {
+        std::string format;
+        std::wstring name;
+    };
+} // namespace py::interp
 
 namespace py
 {
     /**
-     * Generic WinRT array type (System.Array) implementation.
+     * A WinRT array whose element type is a type code.
+     *
+     * The element type is whatever a table, Array() or _iids_ named, so every
+     * operation goes through the value conversions the rest of the interpreter
+     * uses, and the storage is managed by hand because there is no C++ type T
+     * for a winrt::com_array<T> to hold it.
+     *
+     * An array either owns its elements - it allocated them, or took over the
+     * ones a call handed back - or is lent them by a WinRT caller for the
+     * length of one call, which is the only way a Python implementation can
+     * write into the array it was given to fill.
      */
     struct Array
     {
-        /**
-         * Allocates a new array.
-         * @param [in]  size    The number of elements in the array.
-         * @returns @c true on success, otherwise sets Python error and returns
-         * @c false.
-         */
-        virtual bool Alloc(uint32_t size) noexcept = 0;
+        Array(
+            interp::projection& owner,
+            interp::arg_desc const& element,
+            uint32_t value_size,
+            std::shared_ptr<interp::element_text const> text) noexcept;
 
-        /**
-         * Gets the WinRT name of the element type of the array.
-         */
-        virtual std::wstring_view WinrtElementTypeName() noexcept = 0;
+        Array(Array const&) = delete;
+        Array& operator=(Array const&) = delete;
+
+        ~Array();
+
+        void attach(uint32_t count, void* data) noexcept;
+
+        void lend(uint32_t count, void* data) noexcept;
+
+        void take_back() noexcept;
+
+        bool Alloc(uint32_t size) noexcept;
+
+        std::wstring_view WinrtElementTypeName() noexcept;
 
         /**
          * Gets the Py_buffer format string for this array type.
          *
          * The format string must be compatible with the struct module.
          */
-        virtual std::string_view Format() noexcept = 0;
+        std::string_view Format() noexcept
+        {
+            if (auto const scalar = table::traits_of(element_.code).format)
+            {
+                return scalar;
+            }
+
+            return text_->format;
+        }
 
         /**
          * Whether an element holds references - a string, an object, or a
          * struct with a field that does - which copying its bytes does not
          * duplicate.
          */
-        virtual bool HoldsReferences() noexcept = 0;
+        bool HoldsReferences() noexcept
+        {
+            return interp::owns_resources(element_.code, element_.info);
+        }
 
         /**
          * Gets the number of elements in the array.
          */
-        virtual uint32_t Size() noexcept = 0;
+        uint32_t Size() noexcept
+        {
+            guard lock{*this};
+            return size_;
+        }
 
         /**
          * Gets the size of a single element in bytes for this array type.
          */
-        virtual size_t ValueSize() noexcept = 0;
+        size_t ValueSize() noexcept
+        {
+            return value_size_;
+        }
 
         /**
          * Gets a pointer to the array buffer.
          */
-        virtual void* Data() noexcept = 0;
+        void* Data() noexcept
+        {
+            return data_;
+        }
 
-        /**
-         * Gets the item a @p index and converts it to a Python object.
-         * @param [in]  index   The index of the item in the array.
-         * @returns A new reference to a Python object or sets Python error and returns
-         * @c nullptr on failure.
-         */
-        virtual PyObject* At(uint32_t index) noexcept = 0;
+        PyObject* At(uint32_t index) noexcept;
 
-        /**
-         * Converts @p item to a WinRT object and stores it in the array.
-         * @param [in]  index   The index of the item in the array.
-         * @param [in]  item    The Python object to convert and store.
-         * @returns @c true on success, otherwise sets Python error and returns
-         * @c false.
-         */
-        virtual bool Set(uint32_t index, PyObject* item) noexcept = 0;
+        bool Set(uint32_t index, PyObject* item) noexcept;
 
-        /**
-         * Copies @p count elements starting at @p start into a new array of
-         * the same element type.
-         * @param [in]  start   The index of the first element to copy.
-         * @param [in]  count   The number of elements to copy, which the
-         * caller has checked fit in the array. If they no longer do when they
-         * are copied - a lent array taken back meanwhile - the new array is
-         * empty.
-         * @returns The new array or sets Python error and returns @c nullptr
-         * on failure.
-         */
-        virtual std::unique_ptr<Array> Slice(uint32_t start, uint32_t count) noexcept
-            = 0;
+        std::unique_ptr<Array> Slice(uint32_t start, uint32_t count) noexcept;
 
         /**
          * The shape of one element as a block of floats when the element is
@@ -104,9 +139,9 @@ namespace py
          * a block of floats with one more dimension rather than named fields;
          * empty for every other element.
          */
-        virtual std::span<Py_ssize_t const> ElementShape() noexcept
+        std::span<Py_ssize_t const> ElementShape() noexcept
         {
-            return {};
+            return interp::element_shape(element_);
         }
 
         /**
@@ -114,9 +149,10 @@ namespace py
          * elements are the WinRT caller's own, written by the callee, and go
          * back to the caller when the call returns.
          */
-        virtual bool IsFillArray() noexcept
+        bool IsFillArray() noexcept
         {
-            return false;
+            guard lock{*this};
+            return !owns_;
         }
 
         /**
@@ -144,10 +180,7 @@ namespace py
             export_count_--;
         }
 
-        // needed to avoid leaks with derived types when used with std::unique_ptr
-        virtual ~Array() = default;
-
-      protected:
+      private:
         /**
          * Whether the elements are exported through the buffer protocol. The
          * caller holds the lock.
@@ -218,11 +251,53 @@ namespace py
 #endif
         };
 
-      private:
+        template<typename T>
+        PyObject* value_at(uint32_t index) noexcept;
+
+        template<typename T>
+        bool value_set(uint32_t index, PyObject* item) noexcept;
+
+        PyObject* string_at(uint32_t index) noexcept;
+
+        bool string_set(uint32_t index, PyObject* item) noexcept;
+
+        PyObject* object_at(uint32_t index) noexcept;
+
+        bool object_set(uint32_t index, PyObject* item) noexcept;
+
+        PyObject* plain_at(uint32_t index) noexcept;
+
+        bool plain_set(uint32_t index, PyObject* item) noexcept;
+
+        PyObject* owned_at(uint32_t index) noexcept;
+
+        bool owned_set(uint32_t index, PyObject* item) noexcept;
+
+        uint8_t* at(uint32_t index) const noexcept;
+
+        uint8_t* slot(uint32_t index) const noexcept;
+
+        void release_values(uint8_t* first, uint32_t count) noexcept;
+
+        void release_each(
+            table::resources held, uint8_t* first, uint32_t count) noexcept;
+
+        void clear() noexcept;
+
 #ifdef Py_GIL_DISABLED
         PyMutex mutex_{};
 #endif
         uint32_t export_count_{};
+        interp::projection* owner_;
+        interp::arg_desc element_;
+        uint32_t value_size_;
+        /// What the type code does not say, and otherwise null.
+        std::shared_ptr<interp::element_text const> text_;
+        uint32_t size_{};
+        void* data_{};
+        /// Whether the elements are this array's to free, which a lent one's
+        /// are not.
+        bool owns_{true};
     };
 } // namespace py
 
@@ -242,23 +317,14 @@ namespace py::interp
         uint32_t count,
         void const* data) noexcept;
 
-    /**
-     * The array behind a winrt.system.Array that the interpreter made.
-     *
-     * Opaque here because only a lent array has to be named again: it points
-     * at memory a WinRT caller owns, so it has to be taken back before the
-     * call it was lent for returns.
-     */
-    struct table_array;
-
     PyObject* array_lend_python(
         projection& owner,
         arg_desc& element,
         uint32_t count,
         void* data,
-        table_array*& lent) noexcept;
+        py::Array*& lent) noexcept;
 
-    void take_back_array(table_array& lent) noexcept;
+    void take_back_array(py::Array& lent) noexcept;
 
     PyObject* new_array(projection& owner, arg_desc& element, uint32_t count) noexcept;
 
