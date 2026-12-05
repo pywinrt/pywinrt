@@ -58,6 +58,12 @@ class OverlayApp_Static(winrt.system.Object_Static):
     # Windows.ApplicationModel.Overlay.OverlayApp Windows.ApplicationModel.Overlay.OverlayApp::Create(System.Int64,Windows.ApplicationModel.Overlay.OverlayAppOptions)
     @deprecated("Use create() instead.")
     def create2(cls, hwnd: winrt.system.Int64 | typing.SupportsIndex, options: OverlayAppOptions, /) -> OverlayApp: ...
+    # System.Boolean Windows.ApplicationModel.Overlay.OverlayApp::get_OverlayAppEnabled()
+    @_property
+    def overlay_app_enabled(cls) -> bool: ...
+    # System.Void Windows.ApplicationModel.Overlay.OverlayApp::put_OverlayAppEnabled(System.Boolean)
+    @overlay_app_enabled.setter
+    def overlay_app_enabled(cls, value: bool) -> None: ...
 
 @typing.final
 class OverlayApp(winrt.system.Object, metaclass=OverlayApp_Static):

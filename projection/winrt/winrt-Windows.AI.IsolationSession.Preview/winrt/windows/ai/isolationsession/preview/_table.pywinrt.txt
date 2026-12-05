@@ -1,0 +1,581 @@
+format 4.0
+census 2e30db26-66c8-4551-85b9-a537376d8f99 1
+namespace Windows.AI.IsolationSession.Preview
+
+delegate Windows.Foundation.AsyncOperationCompletedHandler<Windows.AI.IsolationSession.Preview.IsoSessionProcessResult> concrete
+    py winrt.windows.foundation.AsyncOperationCompletedHandler[IsoSessionProcessResult]
+    guid 14f12275-1917-5c09-93eb-842f3d5b63ef
+    signature pinterface({fcdcf02c-e5d8-4478-915a-4d90b74b83a5};rc(Windows.AI.IsolationSession.Preview.IsoSessionProcessResult;{30c5f8a5-efb8-5872-b8f9-be625090b9ba}))
+    base Windows.Foundation.AsyncOperationCompletedHandler
+    argument Windows.AI.IsolationSession.Preview.IsoSessionProcessResult
+    method -
+        method Invoke slot=3 inputs=2 outputs=0 shape=51 reverse=4
+            in parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionProcessResult> name=asyncInfo
+            in enum32 type=Windows.Foundation.AsyncStatus name=asyncStatus
+
+delegate Windows.Foundation.AsyncOperationCompletedHandler<Windows.AI.IsolationSession.Preview.IsoSessionResult> concrete
+    py winrt.windows.foundation.AsyncOperationCompletedHandler[IsoSessionResult]
+    guid 25012ab4-d901-5c67-8616-12137d6876c8
+    signature pinterface({fcdcf02c-e5d8-4478-915a-4d90b74b83a5};rc(Windows.AI.IsolationSession.Preview.IsoSessionResult;{c0f5de66-c487-571c-87a0-13a0854a7db0}))
+    base Windows.Foundation.AsyncOperationCompletedHandler
+    argument Windows.AI.IsolationSession.Preview.IsoSessionResult
+    method -
+        method Invoke slot=3 inputs=2 outputs=0 shape=51 reverse=4
+            in parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionResult> name=asyncInfo
+            in enum32 type=Windows.Foundation.AsyncStatus name=asyncStatus
+
+delegate Windows.Foundation.AsyncOperationCompletedHandler<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> concrete
+    py winrt.windows.foundation.AsyncOperationCompletedHandler[IsoSessionUserResult]
+    guid 44c7daa5-c1ea-566c-9ab0-10ea619aa696
+    signature pinterface({fcdcf02c-e5d8-4478-915a-4d90b74b83a5};rc(Windows.AI.IsolationSession.Preview.IsoSessionUserResult;{8733fb07-cce2-5483-95a7-0a68cbd7641a}))
+    base Windows.Foundation.AsyncOperationCompletedHandler
+    argument Windows.AI.IsolationSession.Preview.IsoSessionUserResult
+    method -
+        method Invoke slot=3 inputs=2 outputs=0 shape=51 reverse=4
+            in parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> name=asyncInfo
+            in enum32 type=Windows.Foundation.AsyncStatus name=asyncStatus
+
+interface Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionProcessResult> concrete awaitable
+    py winrt.windows.foundation._IAsyncOperation[IsoSessionProcessResult]
+    guid f59868e6-703a-5d85-a4d6-9f6937174f45
+    signature pinterface({9fc2b0bb-e446-44e2-aa61-9cab8f636af2};rc(Windows.AI.IsolationSession.Preview.IsoSessionProcessResult;{30c5f8a5-efb8-5872-b8f9-be625090b9ba}))
+    base Windows.Foundation.IAsyncOperation
+    requires Windows.Foundation.IAsyncInfo
+    argument Windows.AI.IsolationSession.Preview.IsoSessionProcessResult
+    property completed
+        get get_Completed slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionProcessResult> shape=4 reverse=43 role=completed
+            out delegate type=Windows.Foundation.AsyncOperationCompletedHandler<Windows.AI.IsolationSession.Preview.IsoSessionProcessResult> return
+        put put_Completed slot=6 inputs=1 outputs=0 declaring=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionProcessResult> shape=4 reverse=22
+            in delegate type=Windows.Foundation.AsyncOperationCompletedHandler<Windows.AI.IsolationSession.Preview.IsoSessionProcessResult> name=handler
+    property error_code
+        get get_ErrorCode slot=8 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncInfo shape=4 reverse=62
+            out hresult type=Windows.Foundation.HResult return
+    property id
+        get get_Id slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncInfo shape=4 reverse=22
+            out uint32 return
+    property status
+        get get_Status slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncInfo shape=4 reverse=43 role=status
+            out enum32 type=Windows.Foundation.AsyncStatus return
+    method cancel
+        method Cancel slot=9 inputs=0 outputs=0 declaring=Windows.Foundation.IAsyncInfo shape=0 reverse=93
+    method close
+        method Close slot=10 inputs=0 outputs=0 declaring=Windows.Foundation.IAsyncInfo shape=0 reverse=117
+    method get_results
+        method GetResults slot=8 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionProcessResult> shape=4 reverse=62 role=get_results
+            out class type=Windows.AI.IsolationSession.Preview.IsoSessionProcessResult return
+
+interface Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionResult> concrete awaitable
+    py winrt.windows.foundation._IAsyncOperation[IsoSessionResult]
+    guid a25eed24-0987-56ff-b76a-3a47af27d512
+    signature pinterface({9fc2b0bb-e446-44e2-aa61-9cab8f636af2};rc(Windows.AI.IsolationSession.Preview.IsoSessionResult;{c0f5de66-c487-571c-87a0-13a0854a7db0}))
+    base Windows.Foundation.IAsyncOperation
+    requires Windows.Foundation.IAsyncInfo
+    argument Windows.AI.IsolationSession.Preview.IsoSessionResult
+    property completed
+        get get_Completed slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionResult> shape=4 reverse=43 role=completed
+            out delegate type=Windows.Foundation.AsyncOperationCompletedHandler<Windows.AI.IsolationSession.Preview.IsoSessionResult> return
+        put put_Completed slot=6 inputs=1 outputs=0 declaring=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionResult> shape=4 reverse=22
+            in delegate type=Windows.Foundation.AsyncOperationCompletedHandler<Windows.AI.IsolationSession.Preview.IsoSessionResult> name=handler
+    property error_code
+        get get_ErrorCode slot=8 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncInfo shape=4 reverse=62
+            out hresult type=Windows.Foundation.HResult return
+    property id
+        get get_Id slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncInfo shape=4 reverse=22
+            out uint32 return
+    property status
+        get get_Status slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncInfo shape=4 reverse=43 role=status
+            out enum32 type=Windows.Foundation.AsyncStatus return
+    method cancel
+        method Cancel slot=9 inputs=0 outputs=0 declaring=Windows.Foundation.IAsyncInfo shape=0 reverse=93
+    method close
+        method Close slot=10 inputs=0 outputs=0 declaring=Windows.Foundation.IAsyncInfo shape=0 reverse=117
+    method get_results
+        method GetResults slot=8 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionResult> shape=4 reverse=62 role=get_results
+            out class type=Windows.AI.IsolationSession.Preview.IsoSessionResult return
+
+interface Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> concrete awaitable
+    py winrt.windows.foundation._IAsyncOperation[IsoSessionUserResult]
+    guid 95f7defc-d090-5d0e-a821-7b114b6b5e91
+    signature pinterface({9fc2b0bb-e446-44e2-aa61-9cab8f636af2};rc(Windows.AI.IsolationSession.Preview.IsoSessionUserResult;{8733fb07-cce2-5483-95a7-0a68cbd7641a}))
+    base Windows.Foundation.IAsyncOperation
+    requires Windows.Foundation.IAsyncInfo
+    argument Windows.AI.IsolationSession.Preview.IsoSessionUserResult
+    property completed
+        get get_Completed slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> shape=4 reverse=43 role=completed
+            out delegate type=Windows.Foundation.AsyncOperationCompletedHandler<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> return
+        put put_Completed slot=6 inputs=1 outputs=0 declaring=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> shape=4 reverse=22
+            in delegate type=Windows.Foundation.AsyncOperationCompletedHandler<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> name=handler
+    property error_code
+        get get_ErrorCode slot=8 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncInfo shape=4 reverse=62
+            out hresult type=Windows.Foundation.HResult return
+    property id
+        get get_Id slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncInfo shape=4 reverse=22
+            out uint32 return
+    property status
+        get get_Status slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncInfo shape=4 reverse=43 role=status
+            out enum32 type=Windows.Foundation.AsyncStatus return
+    method cancel
+        method Cancel slot=9 inputs=0 outputs=0 declaring=Windows.Foundation.IAsyncInfo shape=0 reverse=93
+    method close
+        method Close slot=10 inputs=0 outputs=0 declaring=Windows.Foundation.IAsyncInfo shape=0 reverse=117
+    method get_results
+        method GetResults slot=8 inputs=0 outputs=1 declaring=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> shape=4 reverse=62 role=get_results
+            out class type=Windows.AI.IsolationSession.Preview.IsoSessionUserResult return
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionError
+    guid 39e104da-6f4b-5fe8-a63f-f28fd8c3d606
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionErrorPreview2
+    guid d01fc5cc-fdfc-513a-9045-235932a03212
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionErrorPreview3
+    guid a81bc040-b534-5786-986e-9530bd12e588
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionOps
+    guid abe3e450-1dd6-5c8f-88d1-f5522b785b96
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview2
+    guid 2e26214d-02c1-5dc5-9ce7-f9a41cddd5b1
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview3
+    guid 142b6655-e129-570d-902f-c20483662239
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview4
+    guid 4d27018c-d1b8-5cdb-9e41-97635fbb59fd
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionProcess
+    guid 1cccc074-ce04-527c-8b2f-d367930af570
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions
+    guid 20e0f2f6-3b48-5f60-b97c-e856754ded74
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionProcessPreview2
+    guid eb6a3efa-736d-5301-a241-6d36eda0905a
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionProcessResult
+    guid 30c5f8a5-efb8-5872-b8f9-be625090b9ba
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionResult
+    guid c0f5de66-c487-571c-87a0-13a0854a7db0
+
+interface Windows.AI.IsolationSession.Preview.IIsoSessionUserResult
+    guid 8733fb07-cce2-5483-95a7-0a68cbd7641a
+
+interface Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> concrete iterable
+    py winrt.windows.foundation.collections._IIterable[IKeyValuePair[String, String]]
+    guid e9bdaaf0-cbf6-5c72-be90-29cbf3a1319b
+    signature pinterface({faa585ea-6214-4217-afda-7f46de5869b3};pinterface({02b51929-c1c4-4a7e-8940-0312b5c18500};string;string))
+    base Windows.Foundation.Collections.IIterable
+    argument Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>
+    method first
+        method First slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> shape=4 reverse=22 role=first
+            out parameterized type=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> return
+
+interface Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> concrete iterable iterator
+    py winrt.windows.foundation.collections._IIterator[IKeyValuePair[String, String]]
+    guid 05eb86f1-7140-5517-b88d-cbaebe57e6b1
+    signature pinterface({6a79e863-4300-459a-9966-cbb660963ee1};pinterface({02b51929-c1c4-4a7e-8940-0312b5c18500};string;string))
+    base Windows.Foundation.Collections.IIterator
+    argument Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>
+    property current
+        get get_Current slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> shape=4 reverse=22 role=current
+            out parameterized type=Windows.Foundation.Collections.IKeyValuePair<System.String,System.String> return
+    property has_current
+        get get_HasCurrent slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> shape=4 reverse=43 role=has_current
+            out boolean return
+    method get_many
+        method GetMany slot=9 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> shape=117 reverse=101 role=get_many
+            fill_array parameterized type=Windows.Foundation.Collections.IKeyValuePair<System.String,System.String> name=items
+            out uint32 return
+    method move_next
+        method MoveNext slot=8 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> shape=4 reverse=62 role=move_next
+            out boolean return
+
+interface Windows.Foundation.Collections.IKeyValuePair<System.String,System.String> concrete
+    py winrt.windows.foundation.collections._IKeyValuePair[String, String]
+    guid 60310303-49c5-52e6-abc6-a9b36eccc716
+    signature pinterface({02b51929-c1c4-4a7e-8940-0312b5c18500};string;string)
+    base Windows.Foundation.Collections.IKeyValuePair
+    argument System.String
+    argument System.String
+    property key
+        get get_Key slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IKeyValuePair<System.String,System.String> shape=4 reverse=22 role=pair_key
+            out string return
+    property value
+        get get_Value slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IKeyValuePair<System.String,System.String> shape=4 reverse=43 role=pair_value
+            out string return
+
+interface Windows.Foundation.Collections.IMap<System.String,System.String> concrete iterable mapping mutable_mapping
+    py winrt.windows.foundation.collections._IMap[String, String]
+    guid f6d1f700-49c2-52ae-8154-826f9908773c
+    signature pinterface({3c2925fe-8519-45c1-aa79-197b6718c1c1};string;string)
+    base Windows.Foundation.Collections.IMap
+    requires Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>>
+    argument System.String
+    argument System.String
+    property size
+        get get_Size slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.String> shape=4 reverse=43 role=size
+            out uint32 return
+    method clear
+        method Clear slot=12 inputs=0 outputs=0 declaring=Windows.Foundation.Collections.IMap<System.String,System.String> shape=0 reverse=159 role=clear
+    method first
+        method First slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> shape=4 reverse=22 role=first
+            out parameterized type=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> return
+    method get_view
+        method GetView slot=9 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.String> shape=4 reverse=99 role=get_view
+            out parameterized type=Windows.Foundation.Collections.IMapView<System.String,System.String> return
+    method has_key
+        method HasKey slot=8 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.String> shape=51 reverse=65 role=has_key
+            in string name=key
+            out boolean return
+    method insert
+        method Insert slot=10 inputs=2 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.String> shape=117 reverse=125 role=insert
+            in string name=key
+            in string name=value
+            out boolean return
+    method lookup
+        method Lookup slot=6 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IMap<System.String,System.String> shape=51 reverse=24 role=lookup
+            in string name=key
+            out string return
+    method remove
+        method Remove slot=11 inputs=1 outputs=0 declaring=Windows.Foundation.Collections.IMap<System.String,System.String> shape=4 reverse=141 role=remove
+            in string name=key
+
+interface Windows.Foundation.Collections.IMapView<System.String,System.String> concrete iterable mapping
+    py winrt.windows.foundation.collections._IMapView[String, String]
+    guid ac7f26f2-feb7-5b2a-8ac4-345bc62caede
+    signature pinterface({e480ce40-a338-4ada-adcf-272272e48cb9};string;string)
+    base Windows.Foundation.Collections.IMapView
+    requires Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>>
+    argument System.String
+    argument System.String
+    property size
+        get get_Size slot=7 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IMapView<System.String,System.String> shape=4 reverse=43 role=size
+            out uint32 return
+    method first
+        method First slot=6 inputs=0 outputs=1 declaring=Windows.Foundation.Collections.IIterable<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> shape=4 reverse=22 role=first
+            out parameterized type=Windows.Foundation.Collections.IIterator<Windows.Foundation.Collections.IKeyValuePair<System.String,System.String>> return
+    method has_key
+        method HasKey slot=8 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IMapView<System.String,System.String> shape=51 reverse=65 role=has_key
+            in string name=key
+            out boolean return
+    method lookup
+        method Lookup slot=6 inputs=1 outputs=1 declaring=Windows.Foundation.Collections.IMapView<System.String,System.String> shape=51 reverse=24 role=lookup
+            in string name=key
+            out string return
+    method split
+        method Split slot=9 inputs=0 outputs=2 declaring=Windows.Foundation.Collections.IMapView<System.String,System.String> shape=51 reverse=100 role=split
+            out parameterized type=Windows.Foundation.Collections.IMapView<System.String,System.String> name=first
+            out parameterized type=Windows.Foundation.Collections.IMapView<System.String,System.String> name=second
+
+class Windows.AI.IsolationSession.Preview.IsoSessionError activatable python_type
+    py IsoSessionError
+    signature rc(Windows.AI.IsolationSession.Preview.IsoSessionError;{39e104da-6f4b-5fe8-a63f-f28fd8c3d606})
+    default Windows.AI.IsolationSession.Preview.IIsoSessionError
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionError
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionErrorPreview2
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionErrorPreview3
+    constructor -
+        ctor .ctor slot=6 inputs=0 outputs=1 shape=4
+            out object return
+    property code
+        get get_Code slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionError shape=4
+            out hresult type=Windows.Foundation.HResult return
+    property is_error
+        get get_IsError slot=7 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionError shape=4
+            out boolean return
+    property message
+        get get_Message slot=8 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionError shape=4
+            out string return
+    property remediation
+        get get_Remediation slot=9 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionError shape=4
+            out string return
+    property diagnostics
+        get get_Diagnostics slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionErrorPreview2 shape=4
+            out string return
+    property failing_stage
+        get get_FailingStage slot=7 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionErrorPreview2 shape=4
+            out string return
+    property underlying_error
+        get get_UnderlyingError slot=8 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionErrorPreview2 shape=4
+            out hresult type=Windows.Foundation.HResult return
+    method format
+        method Format slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionErrorPreview3 shape=4
+            out string return
+
+enum Windows.AI.IsolationSession.Preview.IsoSessionFeature python_type
+    py IsoSessionFeature
+    signature enum(Windows.AI.IsolationSession.Preview.IsoSessionFeature;i4)
+    constant UNKNOWN 0
+    constant LOCAL_AGENT_USER 1
+    constant ENTERPRISE_AGENT_USER 2
+    constant APP_SCOPED_REGISTRATION 3
+    constant DEDUCED_ENTERPRISE_AGENT_USER 4
+
+class Windows.AI.IsolationSession.Preview.IsoSessionOps activatable python_type
+    py IsoSessionOps
+    signature rc(Windows.AI.IsolationSession.Preview.IsoSessionOps;{abe3e450-1dd6-5c8f-88d1-f5522b785b96})
+    default Windows.AI.IsolationSession.Preview.IIsoSessionOps
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionOps
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview2
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview3
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview4
+    constructor -
+        ctor .ctor slot=6 inputs=0 outputs=1 shape=4
+            out object return
+    property behavior_version
+        get get_BehaviorVersion slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOps shape=4
+            out int32 return
+    property is_app_scoped_registration_supported
+        get get_IsAppScopedRegistrationSupported slot=8 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview3 shape=4
+            out boolean return
+    property is_enterprise_agent_user_supported
+        get get_IsEnterpriseAgentUserSupported slot=7 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview3 shape=4
+            out boolean return
+    property is_local_agent_user_supported
+        get get_IsLocalAgentUserSupported slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview3 shape=4
+            out boolean return
+    property is_deduced_enterprise_agent_user_supported
+        get get_IsDeducedEnterpriseAgentUserSupported slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview4 shape=4
+            out boolean return
+    method add_user_async
+        method AddUserAsync slot=7 inputs=2 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOps shape=117
+            in string name=optEnterpriseAccountName
+            in string name=optWamToken
+            out parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> return
+    method add_user_async2
+        method AddUserAsync2 slot=6 inputs=3 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview2 shape=195
+            in string name=optAppId
+            in string name=optEnterpriseAccountName
+            in string name=optWamToken
+            out parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> return
+    method add_user_async3
+        method AddUserAsync3 slot=7 inputs=2 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview4 shape=142
+            in string name=optAppId
+            in struct type=Windows.UI.WindowId name=parentWindowId
+            out parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> return
+    method get_feature_level
+        method GetFeatureLevel slot=8 inputs=1 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOps shape=51
+            in enum32 type=Windows.AI.IsolationSession.Preview.IsoSessionFeature name=feature
+            out int32 return
+    method remove_user_async
+        method RemoveUserAsync slot=9 inputs=1 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOps shape=51
+            in string name=agentUserName
+            out parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionResult> return
+    method run_process_with_options_async
+        method RunProcessWithOptionsAsync slot=10 inputs=4 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOps shape=239
+            in string name=agentUserName
+            in string name=processPath
+            in string name=arguments
+            in class type=Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions name=options
+            out parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionProcessResult> return
+    method start_session_async
+        method StartSessionAsync slot=11 inputs=2 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOps shape=117
+            in string name=agentUserName
+            in string name=optWamToken
+            out parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionResult> return
+    method start_session_async2
+        method StartSessionAsync2 slot=8 inputs=2 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOpsPreview4 shape=142
+            in string name=agentUserName
+            in struct type=Windows.UI.WindowId name=parentWindowId
+            out parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionResult> return
+    method stop_session_async
+        method StopSessionAsync slot=12 inputs=1 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionOps shape=51
+            in string name=agentUserName
+            out parameterized type=Windows.Foundation.IAsyncOperation<Windows.AI.IsolationSession.Preview.IsoSessionResult> return
+
+class Windows.AI.IsolationSession.Preview.IsoSessionProcess python_type closeable
+    py IsoSessionProcess
+    signature rc(Windows.AI.IsolationSession.Preview.IsoSessionProcess;{1cccc074-ce04-527c-8b2f-d367930af570})
+    default Windows.AI.IsolationSession.Preview.IIsoSessionProcess
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionProcess
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionProcessPreview2
+    requires Windows.Foundation.IClosable
+    property error_handle
+        get get_ErrorHandle slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcess shape=4
+            out uint64 return
+    property exit_code
+        get get_ExitCode slot=7 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcess shape=4
+            out int32 return
+    property input_handle
+        get get_InputHandle slot=8 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcess shape=4
+            out uint64 return
+    property output_handle
+        get get_OutputHandle slot=9 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcess shape=4
+            out uint64 return
+    property is_running
+        get get_IsRunning slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessPreview2 shape=4
+            out boolean return
+    event exited
+        add add_Exited slot=7 inputs=1 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessPreview2 shape=51
+            in delegate type=Windows.Foundation.TypedEventHandler<Windows.AI.IsolationSession.Preview.IsoSessionProcess,System.Object> name=handler
+            out event_token type=Windows.Foundation.EventRegistrationToken return
+        remove remove_Exited slot=8 inputs=1 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessPreview2 shape=26
+            in event_token type=Windows.Foundation.EventRegistrationToken name=token
+    method close
+        method Close slot=6 inputs=0 outputs=0 declaring=Windows.Foundation.IClosable shape=0 reverse=16 role=close
+    method close_standard_input
+        method CloseStandardInput slot=10 inputs=0 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcess shape=0
+    method resize_console
+        method ResizeConsole slot=11 inputs=2 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcess shape=51
+            in uint16 name=columns
+            in uint16 name=rows
+    method send_ctrl_close
+        method SendCtrlClose slot=12 inputs=0 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcess shape=0
+    method terminate
+        method Terminate slot=13 inputs=0 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcess shape=0
+    method wait_for_exit
+        method WaitForExit slot=14 inputs=1 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcess shape=51
+            in uint32 name=timeoutMs
+            out int32 return
+
+class Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions activatable python_type
+    py IsoSessionProcessOptions
+    signature rc(Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions;{20e0f2f6-3b48-5f60-b97c-e856754ded74})
+    default Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions
+    constructor -
+        ctor .ctor slot=6 inputs=0 outputs=1 shape=4
+            out object return
+    property working_directory
+        get get_WorkingDirectory slot=17 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            out string return
+        put put_WorkingDirectory slot=18 inputs=1 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            in string name=value
+    property timeout_milliseconds
+        get get_TimeoutMilliseconds slot=15 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            out uint32 return
+        put put_TimeoutMilliseconds slot=16 inputs=1 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            in uint32 name=value
+    property redirect_standard_output
+        get get_RedirectStandardOutput slot=13 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            out boolean return
+        put put_RedirectStandardOutput slot=14 inputs=1 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            in boolean name=value
+    property redirect_standard_input
+        get get_RedirectStandardInput slot=11 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            out boolean return
+        put put_RedirectStandardInput slot=12 inputs=1 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            in boolean name=value
+    property redirect_standard_error
+        get get_RedirectStandardError slot=9 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            out boolean return
+        put put_RedirectStandardError slot=10 inputs=1 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            in boolean name=value
+    property interactive_console
+        get get_InteractiveConsole slot=7 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            out boolean return
+        put put_InteractiveConsole slot=8 inputs=1 outputs=0 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            in boolean name=value
+    property environment
+        get get_Environment slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessOptions shape=4
+            out parameterized type=Windows.Foundation.Collections.IMap<System.String,System.String> return
+
+class Windows.AI.IsolationSession.Preview.IsoSessionProcessResult python_type
+    py IsoSessionProcessResult
+    signature rc(Windows.AI.IsolationSession.Preview.IsoSessionProcessResult;{30c5f8a5-efb8-5872-b8f9-be625090b9ba})
+    default Windows.AI.IsolationSession.Preview.IIsoSessionProcessResult
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionProcessResult
+    property error
+        get get_Error slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessResult shape=4
+            out class type=Windows.AI.IsolationSession.Preview.IsoSessionError return
+    property process
+        get get_Process slot=7 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionProcessResult shape=4
+            out class type=Windows.AI.IsolationSession.Preview.IsoSessionProcess return
+
+class Windows.AI.IsolationSession.Preview.IsoSessionResult python_type
+    py IsoSessionResult
+    signature rc(Windows.AI.IsolationSession.Preview.IsoSessionResult;{c0f5de66-c487-571c-87a0-13a0854a7db0})
+    default Windows.AI.IsolationSession.Preview.IIsoSessionResult
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionResult
+    property error
+        get get_Error slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionResult shape=4
+            out class type=Windows.AI.IsolationSession.Preview.IsoSessionError return
+
+class Windows.AI.IsolationSession.Preview.IsoSessionUserResult python_type
+    py IsoSessionUserResult
+    signature rc(Windows.AI.IsolationSession.Preview.IsoSessionUserResult;{8733fb07-cce2-5483-95a7-0a68cbd7641a})
+    default Windows.AI.IsolationSession.Preview.IIsoSessionUserResult
+    requires Windows.AI.IsolationSession.Preview.IIsoSessionUserResult
+    property agent_user_name
+        get get_AgentUserName slot=6 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionUserResult shape=4
+            out string return
+    property agent_user_sid
+        get get_AgentUserSid slot=7 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionUserResult shape=4
+            out string return
+    property ephemeral_workspace_path
+        get get_EphemeralWorkspacePath slot=8 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionUserResult shape=4
+            out string return
+    property error
+        get get_Error slot=9 inputs=0 outputs=1 declaring=Windows.AI.IsolationSession.Preview.IIsoSessionUserResult shape=4
+            out class type=Windows.AI.IsolationSession.Preview.IsoSessionError return
+
+delegate Windows.Foundation.TypedEventHandler<Windows.AI.IsolationSession.Preview.IsoSessionProcess,System.Object> concrete
+    py winrt.windows.foundation.TypedEventHandler[IsoSessionProcess, Object]
+    guid caf65f95-7ff6-537d-8813-fba28e050a76
+    signature pinterface({9de1c534-6ae1-11e0-84e1-18a905bcc53f};rc(Windows.AI.IsolationSession.Preview.IsoSessionProcess;{1cccc074-ce04-527c-8b2f-d367930af570});cinterface(IInspectable))
+    base Windows.Foundation.TypedEventHandler
+    argument Windows.AI.IsolationSession.Preview.IsoSessionProcess
+    argument System.Object
+    method -
+        method Invoke slot=3 inputs=2 outputs=0 shape=51 reverse=4
+            in class type=Windows.AI.IsolationSession.Preview.IsoSessionProcess name=sender
+            in object name=args
+
+class System.Object external
+    py winrt.system.Object
+
+class System.String external
+    py winrt.system.String
+
+delegate Windows.Foundation.AsyncOperationCompletedHandler external parameterized
+    py winrt.windows.foundation.AsyncOperationCompletedHandler
+    guid fcdcf02c-e5d8-4478-915a-4d90b74b83a5
+
+enum Windows.Foundation.AsyncStatus external
+    py winrt.windows.foundation.AsyncStatus
+
+struct Windows.Foundation.EventRegistrationToken external
+    py winrt.windows.foundation.EventRegistrationToken
+
+struct Windows.Foundation.HResult external
+    py winrt.windows.foundation.HResult
+
+interface Windows.Foundation.IAsyncInfo external
+    py winrt.windows.foundation._IAsyncInfo
+    guid 00000036-0000-0000-c000-000000000046
+
+interface Windows.Foundation.IAsyncOperation external parameterized
+    py winrt.windows.foundation._IAsyncOperation
+    guid 9fc2b0bb-e446-44e2-aa61-9cab8f636af2
+
+interface Windows.Foundation.IClosable external
+    py winrt.windows.foundation._IClosable
+    guid 30d5a829-7fa4-4026-83bb-d75bae4ea99e
+
+delegate Windows.Foundation.TypedEventHandler external parameterized
+    py winrt.windows.foundation.TypedEventHandler
+    guid 9de1c534-6ae1-11e0-84e1-18a905bcc53f
+
+interface Windows.Foundation.Collections.IIterable external parameterized
+    py winrt.windows.foundation.collections._IIterable
+    guid faa585ea-6214-4217-afda-7f46de5869b3
+
+interface Windows.Foundation.Collections.IIterator external parameterized
+    py winrt.windows.foundation.collections._IIterator
+    guid 6a79e863-4300-459a-9966-cbb660963ee1
+
+interface Windows.Foundation.Collections.IKeyValuePair external parameterized
+    py winrt.windows.foundation.collections._IKeyValuePair
+    guid 02b51929-c1c4-4a7e-8940-0312b5c18500
+
+interface Windows.Foundation.Collections.IMap external parameterized
+    py winrt.windows.foundation.collections._IMap
+    guid 3c2925fe-8519-45c1-aa79-197b6718c1c1
+
+interface Windows.Foundation.Collections.IMapView external parameterized
+    py winrt.windows.foundation.collections._IMapView
+    guid e480ce40-a338-4ada-adcf-272272e48cb9
+
+struct Windows.UI.WindowId external
+    py winrt.windows.ui.WindowId

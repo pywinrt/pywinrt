@@ -38,6 +38,9 @@ enum Windows.Graphics.DirectX.DirectXColorSpace python_type
     constant YCC_STUDIO_G24_LEFT_P709 22
     constant YCC_STUDIO_G24_LEFT_P2020 23
     constant YCC_STUDIO_G24_TOP_LEFT_P2020 24
+    constant RGB_FULL_G10_NONE_P2020 25
+    constant RGB_FULL_G22_EXT_NONE_P709 26
+    constant RGB_FULL_G22_NONE_P3 27
 
 enum Windows.Graphics.DirectX.DirectXPixelFormat python_type
     py DirectXPixelFormat

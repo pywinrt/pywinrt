@@ -1645,7 +1645,7 @@
         },
         "winrt": {
             "forward": {
-                "": 1122,
+                "": 1125,
                 "f4": 141,
                 "f4f4": 3,
                 "f4f4f4": 1,
@@ -1682,7 +1682,7 @@
                 "i8ppp": 3,
                 "i8ppppp": 1,
                 "i8{f4f4f4f4}p": 1,
-                "p": 30209,
+                "p": 30258,
                 "pf4": 6,
                 "pf4p": 1,
                 "pf4pp": 1,
@@ -1697,7 +1697,7 @@
                 "pi8": 11,
                 "pi8p": 3,
                 "pi8pp": 2,
-                "pp": 7663,
+                "pp": 7673,
                 "ppf4": 1,
                 "ppf4p": 3,
                 "ppf8": 2,
@@ -1707,15 +1707,15 @@
                 "ppi8": 2,
                 "ppi8p": 2,
                 "ppi8pp": 2,
-                "ppp": 2668,
+                "ppp": 2670,
                 "pppf4p": 2,
                 "pppf8p": 2,
                 "pppi8p": 2,
                 "pppi8ppp": 1,
-                "pppp": 1275,
+                "pppp": 1276,
                 "ppppf8f8pp": 1,
                 "ppppf8p": 1,
-                "ppppp": 163,
+                "ppppp": 164,
                 "pppppp": 50,
                 "ppppppi8i8ppppppp": 1,
                 "ppppppp": 17,
@@ -1824,7 +1824,7 @@
                 "p{u4u4}p": 1,
                 "p{u4}": 1,
                 "p{u8u8}": 2,
-                "p{u8}p": 3,
+                "p{u8}p": 5,
                 "{f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4}": 1,
                 "{f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4}": 3,
                 "{f4f4f4f4f4f4}": 7,
@@ -1907,7 +1907,7 @@
                 "{i8i4}pp": 2,
                 "{i8i4}{i8i4}p": 4,
                 "{i8i8}pp": 2,
-                "{i8}": 1580,
+                "{i8}": 1581,
                 "{i8}p": 28,
                 "{i8}pp": 5,
                 "{i8}ppp": 1,
@@ -2540,8 +2540,8 @@
                     "Windows.Networking.BackgroundTransfer.BackgroundTransferFileRange"
                 ]
             },
-            "implementable_interfaces": 3515,
-            "delegates": 1820
+            "implementable_interfaces": 3518,
+            "delegates": 1824
         },
         "winui2": {
             "forward": {
