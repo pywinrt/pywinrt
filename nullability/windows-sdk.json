@@ -2767,6 +2767,904 @@
     ]
   },
   {
+    "namespace": "Windows.AI.IsolationSession.Preview",
+    "types": [
+      {
+        "name": "IsoSessionError",
+        "methods": [
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionError::.ctor()",
+            "name": ".ctor",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.String Windows.AI.IsolationSession.Preview.IsoSessionError::Format()",
+            "name": "Format",
+            "return": {
+              "type": {
+                "name": "System.String"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Windows.Foundation.HResult Windows.AI.IsolationSession.Preview.IsoSessionError::get_Code()",
+            "name": "get_Code",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.HResult"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.String Windows.AI.IsolationSession.Preview.IsoSessionError::get_Diagnostics()",
+            "name": "get_Diagnostics",
+            "return": {
+              "type": {
+                "name": "System.String"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.String Windows.AI.IsolationSession.Preview.IsoSessionError::get_FailingStage()",
+            "name": "get_FailingStage",
+            "return": {
+              "type": {
+                "name": "System.String"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean Windows.AI.IsolationSession.Preview.IsoSessionError::get_IsError()",
+            "name": "get_IsError",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.String Windows.AI.IsolationSession.Preview.IsoSessionError::get_Message()",
+            "name": "get_Message",
+            "return": {
+              "type": {
+                "name": "System.String"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.String Windows.AI.IsolationSession.Preview.IsoSessionError::get_Remediation()",
+            "name": "get_Remediation",
+            "return": {
+              "type": {
+                "name": "System.String"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Windows.Foundation.HResult Windows.AI.IsolationSession.Preview.IsoSessionError::get_UnderlyingError()",
+            "name": "get_UnderlyingError",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.HResult"
+              }
+            },
+            "parameters": []
+          }
+        ]
+      },
+      {
+        "name": "IsoSessionOps",
+        "methods": [
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionOps::.ctor()",
+            "name": ".ctor",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Windows.Foundation.IAsyncOperation`1<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> Windows.AI.IsolationSession.Preview.IsoSessionOps::AddUserAsync(System.String,System.String)",
+            "name": "AddUserAsync",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.IAsyncOperation`1",
+                "args": [
+                  {
+                    "name": "Windows.AI.IsolationSession.Preview.IsoSessionUserResult"
+                  }
+                ]
+              }
+            },
+            "parameters": [
+              {
+                "name": "optEnterpriseAccountName",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              },
+              {
+                "name": "optWamToken",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "Windows.Foundation.IAsyncOperation`1<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> Windows.AI.IsolationSession.Preview.IsoSessionOps::AddUserAsync2(System.String,System.String,System.String)",
+            "name": "AddUserAsync2",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.IAsyncOperation`1",
+                "args": [
+                  {
+                    "name": "Windows.AI.IsolationSession.Preview.IsoSessionUserResult"
+                  }
+                ]
+              }
+            },
+            "parameters": [
+              {
+                "name": "optAppId",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              },
+              {
+                "name": "optEnterpriseAccountName",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              },
+              {
+                "name": "optWamToken",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "Windows.Foundation.IAsyncOperation`1<Windows.AI.IsolationSession.Preview.IsoSessionUserResult> Windows.AI.IsolationSession.Preview.IsoSessionOps::AddUserAsync3(System.String,Windows.UI.WindowId)",
+            "name": "AddUserAsync3",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.IAsyncOperation`1",
+                "args": [
+                  {
+                    "name": "Windows.AI.IsolationSession.Preview.IsoSessionUserResult"
+                  }
+                ]
+              }
+            },
+            "parameters": [
+              {
+                "name": "optAppId",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              },
+              {
+                "name": "parentWindowId",
+                "kind": "in",
+                "type": {
+                  "name": "Windows.UI.WindowId"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Int32 Windows.AI.IsolationSession.Preview.IsoSessionOps::GetFeatureLevel(Windows.AI.IsolationSession.Preview.IsoSessionFeature)",
+            "name": "GetFeatureLevel",
+            "return": {
+              "type": {
+                "name": "System.Int32"
+              }
+            },
+            "parameters": [
+              {
+                "name": "feature",
+                "kind": "in",
+                "type": {
+                  "name": "Windows.AI.IsolationSession.Preview.IsoSessionFeature"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "Windows.Foundation.IAsyncOperation`1<Windows.AI.IsolationSession.Preview.IsoSessionResult> Windows.AI.IsolationSession.Preview.IsoSessionOps::RemoveUserAsync(System.String)",
+            "name": "RemoveUserAsync",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.IAsyncOperation`1",
+                "args": [
+                  {
+                    "name": "Windows.AI.IsolationSession.Preview.IsoSessionResult"
+                  }
+                ]
+              }
+            },
+            "parameters": [
+              {
+                "name": "agentUserName",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "Windows.Foundation.IAsyncOperation`1<Windows.AI.IsolationSession.Preview.IsoSessionProcessResult> Windows.AI.IsolationSession.Preview.IsoSessionOps::RunProcessWithOptionsAsync(System.String,System.String,System.String,Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions)",
+            "name": "RunProcessWithOptionsAsync",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.IAsyncOperation`1",
+                "args": [
+                  {
+                    "name": "Windows.AI.IsolationSession.Preview.IsoSessionProcessResult"
+                  }
+                ]
+              }
+            },
+            "parameters": [
+              {
+                "name": "agentUserName",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              },
+              {
+                "name": "processPath",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              },
+              {
+                "name": "arguments",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              },
+              {
+                "name": "options",
+                "kind": "in",
+                "type": {
+                  "name": "Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "Windows.Foundation.IAsyncOperation`1<Windows.AI.IsolationSession.Preview.IsoSessionResult> Windows.AI.IsolationSession.Preview.IsoSessionOps::StartSessionAsync(System.String,System.String)",
+            "name": "StartSessionAsync",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.IAsyncOperation`1",
+                "args": [
+                  {
+                    "name": "Windows.AI.IsolationSession.Preview.IsoSessionResult"
+                  }
+                ]
+              }
+            },
+            "parameters": [
+              {
+                "name": "agentUserName",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              },
+              {
+                "name": "optWamToken",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "Windows.Foundation.IAsyncOperation`1<Windows.AI.IsolationSession.Preview.IsoSessionResult> Windows.AI.IsolationSession.Preview.IsoSessionOps::StartSessionAsync2(System.String,Windows.UI.WindowId)",
+            "name": "StartSessionAsync2",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.IAsyncOperation`1",
+                "args": [
+                  {
+                    "name": "Windows.AI.IsolationSession.Preview.IsoSessionResult"
+                  }
+                ]
+              }
+            },
+            "parameters": [
+              {
+                "name": "agentUserName",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              },
+              {
+                "name": "parentWindowId",
+                "kind": "in",
+                "type": {
+                  "name": "Windows.UI.WindowId"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "Windows.Foundation.IAsyncOperation`1<Windows.AI.IsolationSession.Preview.IsoSessionResult> Windows.AI.IsolationSession.Preview.IsoSessionOps::StopSessionAsync(System.String)",
+            "name": "StopSessionAsync",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.IAsyncOperation`1",
+                "args": [
+                  {
+                    "name": "Windows.AI.IsolationSession.Preview.IsoSessionResult"
+                  }
+                ]
+              }
+            },
+            "parameters": [
+              {
+                "name": "agentUserName",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Int32 Windows.AI.IsolationSession.Preview.IsoSessionOps::get_BehaviorVersion()",
+            "name": "get_BehaviorVersion",
+            "return": {
+              "type": {
+                "name": "System.Int32"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean Windows.AI.IsolationSession.Preview.IsoSessionOps::get_IsAppScopedRegistrationSupported()",
+            "name": "get_IsAppScopedRegistrationSupported",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean Windows.AI.IsolationSession.Preview.IsoSessionOps::get_IsDeducedEnterpriseAgentUserSupported()",
+            "name": "get_IsDeducedEnterpriseAgentUserSupported",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean Windows.AI.IsolationSession.Preview.IsoSessionOps::get_IsEnterpriseAgentUserSupported()",
+            "name": "get_IsEnterpriseAgentUserSupported",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean Windows.AI.IsolationSession.Preview.IsoSessionOps::get_IsLocalAgentUserSupported()",
+            "name": "get_IsLocalAgentUserSupported",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          }
+        ]
+      },
+      {
+        "name": "IsoSessionProcess",
+        "methods": [
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcess::Close()",
+            "name": "Close",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcess::CloseStandardInput()",
+            "name": "CloseStandardInput",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcess::ResizeConsole(System.UInt16,System.UInt16)",
+            "name": "ResizeConsole",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "columns",
+                "kind": "in",
+                "type": {
+                  "name": "System.UInt16"
+                }
+              },
+              {
+                "name": "rows",
+                "kind": "in",
+                "type": {
+                  "name": "System.UInt16"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcess::SendCtrlClose()",
+            "name": "SendCtrlClose",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcess::Terminate()",
+            "name": "Terminate",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Int32 Windows.AI.IsolationSession.Preview.IsoSessionProcess::WaitForExit(System.UInt32)",
+            "name": "WaitForExit",
+            "return": {
+              "type": {
+                "name": "System.Int32"
+              }
+            },
+            "parameters": [
+              {
+                "name": "timeoutMs",
+                "kind": "in",
+                "type": {
+                  "name": "System.UInt32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "Windows.Foundation.EventRegistrationToken Windows.AI.IsolationSession.Preview.IsoSessionProcess::add_Exited(Windows.Foundation.TypedEventHandler`2<Windows.AI.IsolationSession.Preview.IsoSessionProcess,System.Object>)",
+            "name": "add_Exited",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.EventRegistrationToken"
+              }
+            },
+            "parameters": [
+              {
+                "name": "handler",
+                "kind": "in",
+                "type": {
+                  "name": "Windows.Foundation.TypedEventHandler`2",
+                  "args": [
+                    {
+                      "name": "Windows.AI.IsolationSession.Preview.IsoSessionProcess"
+                    },
+                    {
+                      "name": "System.Object"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.UInt64 Windows.AI.IsolationSession.Preview.IsoSessionProcess::get_ErrorHandle()",
+            "name": "get_ErrorHandle",
+            "return": {
+              "type": {
+                "name": "System.UInt64"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Int32 Windows.AI.IsolationSession.Preview.IsoSessionProcess::get_ExitCode()",
+            "name": "get_ExitCode",
+            "return": {
+              "type": {
+                "name": "System.Int32"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.UInt64 Windows.AI.IsolationSession.Preview.IsoSessionProcess::get_InputHandle()",
+            "name": "get_InputHandle",
+            "return": {
+              "type": {
+                "name": "System.UInt64"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean Windows.AI.IsolationSession.Preview.IsoSessionProcess::get_IsRunning()",
+            "name": "get_IsRunning",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.UInt64 Windows.AI.IsolationSession.Preview.IsoSessionProcess::get_OutputHandle()",
+            "name": "get_OutputHandle",
+            "return": {
+              "type": {
+                "name": "System.UInt64"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcess::remove_Exited(Windows.Foundation.EventRegistrationToken)",
+            "name": "remove_Exited",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "token",
+                "kind": "in",
+                "type": {
+                  "name": "Windows.Foundation.EventRegistrationToken"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "IsoSessionProcessOptions",
+        "methods": [
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::.ctor()",
+            "name": ".ctor",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Windows.Foundation.Collections.IMap`2<System.String,System.String> Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::get_Environment()",
+            "name": "get_Environment",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.Collections.IMap`2",
+                "args": [
+                  {
+                    "name": "System.String"
+                  },
+                  {
+                    "name": "System.String"
+                  }
+                ]
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::get_InteractiveConsole()",
+            "name": "get_InteractiveConsole",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::get_RedirectStandardError()",
+            "name": "get_RedirectStandardError",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::get_RedirectStandardInput()",
+            "name": "get_RedirectStandardInput",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Boolean Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::get_RedirectStandardOutput()",
+            "name": "get_RedirectStandardOutput",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.UInt32 Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::get_TimeoutMilliseconds()",
+            "name": "get_TimeoutMilliseconds",
+            "return": {
+              "type": {
+                "name": "System.UInt32"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.String Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::get_WorkingDirectory()",
+            "name": "get_WorkingDirectory",
+            "return": {
+              "type": {
+                "name": "System.String"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::put_InteractiveConsole(System.Boolean)",
+            "name": "put_InteractiveConsole",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.Boolean"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::put_RedirectStandardError(System.Boolean)",
+            "name": "put_RedirectStandardError",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.Boolean"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::put_RedirectStandardInput(System.Boolean)",
+            "name": "put_RedirectStandardInput",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.Boolean"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::put_RedirectStandardOutput(System.Boolean)",
+            "name": "put_RedirectStandardOutput",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.Boolean"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::put_TimeoutMilliseconds(System.UInt32)",
+            "name": "put_TimeoutMilliseconds",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.UInt32"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void Windows.AI.IsolationSession.Preview.IsoSessionProcessOptions::put_WorkingDirectory(System.String)",
+            "name": "put_WorkingDirectory",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "IsoSessionProcessResult",
+        "methods": [
+          {
+            "signature": "Windows.AI.IsolationSession.Preview.IsoSessionError Windows.AI.IsolationSession.Preview.IsoSessionProcessResult::get_Error()",
+            "name": "get_Error",
+            "return": {
+              "type": {
+                "name": "Windows.AI.IsolationSession.Preview.IsoSessionError"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Windows.AI.IsolationSession.Preview.IsoSessionProcess Windows.AI.IsolationSession.Preview.IsoSessionProcessResult::get_Process()",
+            "name": "get_Process",
+            "return": {
+              "type": {
+                "name": "Windows.AI.IsolationSession.Preview.IsoSessionProcess"
+              }
+            },
+            "parameters": []
+          }
+        ]
+      },
+      {
+        "name": "IsoSessionResult",
+        "methods": [
+          {
+            "signature": "Windows.AI.IsolationSession.Preview.IsoSessionError Windows.AI.IsolationSession.Preview.IsoSessionResult::get_Error()",
+            "name": "get_Error",
+            "return": {
+              "type": {
+                "name": "Windows.AI.IsolationSession.Preview.IsoSessionError"
+              }
+            },
+            "parameters": []
+          }
+        ]
+      },
+      {
+        "name": "IsoSessionUserResult",
+        "methods": [
+          {
+            "signature": "System.String Windows.AI.IsolationSession.Preview.IsoSessionUserResult::get_AgentUserName()",
+            "name": "get_AgentUserName",
+            "return": {
+              "type": {
+                "name": "System.String"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.String Windows.AI.IsolationSession.Preview.IsoSessionUserResult::get_AgentUserSid()",
+            "name": "get_AgentUserSid",
+            "return": {
+              "type": {
+                "name": "System.String"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.String Windows.AI.IsolationSession.Preview.IsoSessionUserResult::get_EphemeralWorkspacePath()",
+            "name": "get_EphemeralWorkspacePath",
+            "return": {
+              "type": {
+                "name": "System.String"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Windows.AI.IsolationSession.Preview.IsoSessionError Windows.AI.IsolationSession.Preview.IsoSessionUserResult::get_Error()",
+            "name": "get_Error",
+            "return": {
+              "type": {
+                "name": "Windows.AI.IsolationSession.Preview.IsoSessionError"
+              }
+            },
+            "parameters": []
+          }
+        ]
+      }
+    ]
+  },
+  {
     "namespace": "Windows.AI.MachineLearning",
     "types": [
       {
@@ -62212,6 +63110,16 @@
             ]
           },
           {
+            "signature": "System.Boolean Windows.ApplicationModel.Overlay.OverlayApp::get_OverlayAppEnabled()",
+            "name": "get_OverlayAppEnabled",
+            "return": {
+              "type": {
+                "name": "System.Boolean"
+              }
+            },
+            "parameters": []
+          },
+          {
             "signature": "Windows.ApplicationModel.Overlay.OverlayVisualState Windows.ApplicationModel.Overlay.OverlayApp::get_VisualState()",
             "name": "get_VisualState",
             "return": {
@@ -62220,6 +63128,24 @@
               }
             },
             "parameters": []
+          },
+          {
+            "signature": "System.Void Windows.ApplicationModel.Overlay.OverlayApp::put_OverlayAppEnabled(System.Boolean)",
+            "name": "put_OverlayAppEnabled",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "value",
+                "kind": "in",
+                "type": {
+                  "name": "System.Boolean"
+                }
+              }
+            ]
           },
           {
             "signature": "System.Void Windows.ApplicationModel.Overlay.OverlayApp::remove_Activated(Windows.Foundation.EventRegistrationToken)",

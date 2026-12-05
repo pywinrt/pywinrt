@@ -56,7 +56,7 @@ interface Windows.ApplicationModel.Overlay.IOverlayAppOptions
     guid 9e0dd89a-0f2a-5cfd-805d-dbb13164c146
 
 interface Windows.ApplicationModel.Overlay.IOverlayAppStatics
-    guid 2c112604-c435-53d0-9be6-6431e39eb26c
+    guid e074ee15-24c8-5e20-ab22-6f6a82bfe490
 
 interface Windows.ApplicationModel.Overlay.IOverlayCommand
     guid dde596f8-6093-5029-8cbc-06b046d328dc
@@ -88,6 +88,11 @@ class Windows.ApplicationModel.Overlay.OverlayApp python_type
     property visual_state
         get get_VisualState slot=8 inputs=0 outputs=1 declaring=Windows.ApplicationModel.Overlay.IOverlayApp shape=4
             out enum32 type=Windows.ApplicationModel.Overlay.OverlayVisualState return
+    property overlay_app_enabled static
+        get get_OverlayAppEnabled slot=8 inputs=0 outputs=1 declaring=Windows.ApplicationModel.Overlay.IOverlayAppStatics shape=4 static
+            out boolean return
+        put put_OverlayAppEnabled slot=9 inputs=1 outputs=0 declaring=Windows.ApplicationModel.Overlay.IOverlayAppStatics shape=4 static
+            in boolean name=value
     event activated
         add add_Activated slot=16 inputs=1 outputs=1 declaring=Windows.ApplicationModel.Overlay.IOverlayApp shape=51
             in delegate type=Windows.Foundation.EventHandler<Windows.ApplicationModel.Overlay.OverlayActivatedEventArgs> name=handler

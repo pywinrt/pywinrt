@@ -11,6 +11,11 @@ changelog](../../runtime/CHANGELOG.md), and each interop package, such as
 `interop/`. The releases before v4.0 are in the [changelog at the root of the
 repository](../../CHANGELOG.md).
 
+## [Unreleased]
+
+### Changed
+- Updated the Windows SDK to [10.0.28000.3231][Windows SDK 10.0.28000.3231], from 10.0.28000.2957.
+
 ## [4!10.0.28000.2957.1] - 2026-11-05
 
 Only the packages these changes touch are released, and the rest stay at
@@ -113,3 +118,4 @@ See the [4.0 release notes][4.0] for what these changes mean together.
 
 [4.0]: https://pywinrt.readthedocs.io/en/latest/release-notes/4.0/
 [Windows SDK 10.0.28000.2957]: https://www.nuget.org/packages/Microsoft.Windows.SDK.CPP/10.0.28000.2957
+[Windows SDK 10.0.28000.3231]: https://www.nuget.org/packages/Microsoft.Windows.SDK.CPP/10.0.28000.3231
