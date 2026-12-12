@@ -51,12 +51,6 @@ namespace py
         bool is_static;
     };
 
-    void set_member_not_available_error(member_site const& site) noexcept;
-    void to_PyErr(member_site const* site = nullptr) noexcept;
-    PyObject* take_raised_exception() noexcept;
-    void restore_raised_exception(PyObject* exception) noexcept;
-    int32_t report_unraisable(PyObject* source) noexcept;
-
     /**
      * The @c HRESULT that py::report_unraisable() returns, and therefore the
      * one that a Python exception escaping a WinRT callback is reported to
@@ -72,10 +66,16 @@ namespace py
     {
     };
 
-    void set_out_of_range_error(PyObject* obj, const char* type) noexcept;
+    PyObject* take_raised_exception() noexcept;
+    void restore_raised_exception(PyObject* exception) noexcept;
+    void to_PyErr(member_site const* site = nullptr) noexcept;
+    void set_hresult_error(int32_t hr, member_site const* site = nullptr) noexcept;
+    void set_member_not_available_error(member_site const& site) noexcept;
     void set_invalid_activation_error(const char* type_name) noexcept;
     void set_invalid_arg_count_error() noexcept;
     void set_invalid_kwd_args_error() noexcept;
+    void set_out_of_range_error(PyObject* obj, const char* type) noexcept;
+    int32_t report_unraisable(PyObject* source) noexcept;
 
     /**
      * Throws if @p obj is null, and otherwise hands it back, so that the check

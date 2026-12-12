@@ -793,16 +793,7 @@ namespace py::interp
         if (hr != 0)
         {
             auto const site = make_site(*member, *overload);
-
-            try
-            {
-                winrt::check_hresult(hr);
-            }
-            catch (...)
-            {
-                to_PyErr(&site);
-            }
-
+            set_hresult_error(hr, &site);
             return nullptr;
         }
 
@@ -962,16 +953,7 @@ namespace py::interp
             }
 
             auto const site = make_site(*failed_member, *failed);
-
-            try
-            {
-                winrt::check_hresult(hr);
-            }
-            catch (...)
-            {
-                to_PyErr(&site);
-            }
-
+            set_hresult_error(hr, &site);
             return nullptr;
         }
 
@@ -1207,20 +1189,12 @@ namespace py::interp
                 return nullptr;
             }
 
-            if (hr != 0)
+            if (hr < 0)
             {
                 auto const site = make_site(member, overload);
-
-                try
-                {
-                    winrt::check_hresult(hr);
-                }
-                catch (...)
-                {
-                    to_PyErr(&site);
-                    release_queried();
-                    return nullptr;
-                }
+                set_hresult_error(hr, &site);
+                release_queried();
+                return nullptr;
             }
 
             release_queried();

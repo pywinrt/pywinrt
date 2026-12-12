@@ -409,6 +409,28 @@ void py::to_PyErr(member_site const* site) noexcept
 }
 
 /**
+ * Sets the Python exception for @p hr, a failed @c HRESULT that a call of the
+ * member @p site names returned, or a call of one that is not known when
+ * @p site is @c nullptr.
+ *
+ * It is the exception py::to_PyErr() sets for what winrt::check_hresult()
+ * throws, which reads the error info the call left on the thread, so it is
+ * called right after the call failed, on the thread it failed on. A success
+ * code sets nothing.
+ */
+void py::set_hresult_error(int32_t hr, member_site const* site) noexcept
+{
+    try
+    {
+        winrt::check_hresult(hr);
+    }
+    catch (...)
+    {
+        to_PyErr(site);
+    }
+}
+
+/**
  * Raises the AttributeError for the member @p site names, whose interface the
  * object it was called on does not implement.
  */
