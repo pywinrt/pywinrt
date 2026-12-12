@@ -271,7 +271,7 @@ namespace
             return false;
         }
 
-        if (!(site->flags & py::site_is_static))
+        if (!site->is_static)
         {
             return false;
         }

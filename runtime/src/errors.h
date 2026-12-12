@@ -25,19 +25,13 @@ namespace py
         event,
     };
 
-    /// The member is reached without an instance, so a failure to reach it
-    /// cannot be blamed on the object.
-    inline constexpr uint32_t site_is_static = 1;
-    /// The member is a constructor.
-    inline constexpr uint32_t site_is_constructor = 2;
-
     /**
      * Identifies the projected member a call was made through, so that the
      * error can say which one failed.
      *
      * Every field is either a scalar or a pointer to a string that outlives
      * the call. An instance of this is made where the call fails and passed
-     * by pointer.
+     * on.
      */
     struct member_site
     {
@@ -52,8 +46,9 @@ namespace py
         /// Metadata name of the interface that declares the member, or
         /// @c nullptr when it is not reached through one.
         const char* interface_name;
-        /// Zero or more of the @c site_is_* flags above.
-        uint32_t flags;
+        /// Whether the member is reached without an instance, so that a
+        /// failure to reach it cannot be blamed on the object.
+        bool is_static;
     };
 
     void set_member_not_available_error(member_site const& site) noexcept;

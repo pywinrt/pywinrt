@@ -133,25 +133,13 @@ namespace py::interp
         member_site make_site(
             member_desc const& member, overload_desc const& overload) noexcept
         {
-            uint32_t flags{};
-
-            if (member.is_static)
-            {
-                flags |= site_is_static;
-            }
-
-            if (member.kind == table::group_kind::constructor)
-            {
-                flags |= site_is_constructor;
-            }
-
             return {
                 kind_of(member),
                 overload.in_count,
                 type_of(member, overload),
                 name_of(member, overload),
                 overload.iface_name,
-                flags};
+                member.is_static};
         }
 
         /**
