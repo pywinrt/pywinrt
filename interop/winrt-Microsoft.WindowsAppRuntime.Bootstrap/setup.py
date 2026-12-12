@@ -25,9 +25,9 @@ INCLUDE_DIRS: list[str] = []
 # nuget.org serves it, what it has to hash to and where in it the headers are.
 NUGET_PACKAGES = {
     "WASDK_FOUNDATION_PATH": (
-        "Microsoft.WindowsAppSDK.Foundation.2.7.0",
-        "https://api.nuget.org/v3-flatcontainer/microsoft.windowsappsdk.foundation/2.7.0/microsoft.windowsappsdk.foundation.2.7.0.nupkg",
-        "4131660bda7476eef751ce134c9847b5a79e4051809bffbf9dd171f4246afdf8",
+        "Microsoft.WindowsAppSDK.Foundation.2.7.2",
+        "https://api.nuget.org/v3-flatcontainer/microsoft.windowsappsdk.foundation/2.7.2/microsoft.windowsappsdk.foundation.2.7.2.nupkg",
+        "a9adc6a1b868aa3ff4b726a27998f2c6d40de025ca3aa5f695d7d93b04062b38",
         ["include"],
     ),
 }
@@ -120,8 +120,8 @@ def get_sbom() -> dict[str, object]:
             "component": {
                 "type": "library",
                 "name": "winrt-Microsoft.WindowsAppRuntime.Bootstrap",
-                "version": "4!2.7.0",
-                "purl": "pkg:pypi/winrt-microsoft-windowsappruntime-bootstrap@4!2.7.0",
+                "version": "4!2.7.2",
+                "purl": "pkg:pypi/winrt-microsoft-windowsappruntime-bootstrap@4!2.7.2",
                 "licenses": [{"expression": "MIT"}],
                 "supplier": {"name": "PyWinRT"},
             }
@@ -130,8 +130,8 @@ def get_sbom() -> dict[str, object]:
             {
                 "type": "library",
                 "name": PAYLOAD_DLL_NAME,
-                "version": "2.7.0",
-                "purl": "pkg:nuget/Microsoft.WindowsAppSDK.Foundation@2.7.0",
+                "version": "2.7.2",
+                "purl": "pkg:nuget/Microsoft.WindowsAppSDK.Foundation@2.7.2",
                 "licenses": [{"license": {"name": PAYLOAD_LICENSE_ID}}],
                 "supplier": {"name": "Microsoft Corporation"},
             }

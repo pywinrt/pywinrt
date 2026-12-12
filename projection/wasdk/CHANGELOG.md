@@ -21,6 +21,11 @@ What changed in `winrt-runtime`, which every package runs on, is in [its own
 changelog](../../runtime/CHANGELOG.md). The releases before v4.0 are in the
 [changelog at the root of the repository](../../CHANGELOG.md).
 
+## [Unreleased]
+
+### Changed
+- Updated the Windows App SDK to [2.7.2][Windows App SDK 2.7.2], from 2.7.0.
+
 ## [4!2.7.0] - 2026-11-23
 
 ### Added
@@ -118,3 +123,4 @@ See the [4.0 release notes][4.0] for what these changes mean together.
 [Windows App SDK 2.6.4]: https://github.com/microsoft/WindowsAppSDK/releases/tag/v2.6.4
 [Windows App SDK 2.6.5]: https://github.com/microsoft/WindowsAppSDK/releases/tag/v2.6.5
 [Windows App SDK 2.7.0]: https://github.com/microsoft/WindowsAppSDK/releases/tag/v2.7.0
+[Windows App SDK 2.7.2]: https://github.com/microsoft/WindowsAppSDK/releases/tag/v2.7.2

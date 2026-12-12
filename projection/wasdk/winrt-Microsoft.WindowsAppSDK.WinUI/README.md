@@ -37,11 +37,11 @@ This package provides the following modules:
 - `winrt.microsoft.ui.xaml.shapes`
 - `winrt.microsoft.ui.xaml.xamltypeinfo`
 
-The WinRT APIs in it are those of version 2.7.0 of the
+The WinRT APIs in it are those of version 2.7.2 of the
 `Microsoft.WindowsAppSDK` NuGet package.
 
 Its metadata comes from the `Microsoft.WindowsAppSDK.WinUI` component,
-version 2.7.0.
+version 2.7.2.
 
 ```
 pip install winrt-Microsoft.WindowsAppSDK.WinUI

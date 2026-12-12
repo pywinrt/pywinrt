@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "winrt-Microsoft.Windows.AI.MachineLearning"
-version = "4!2.7.0"
+version = "4!2.7.2"
 description = "PyWinRT projection of the Microsoft.Windows.AI.MachineLearning NuGet package"
 readme = "README.md"
 license = "MIT"
