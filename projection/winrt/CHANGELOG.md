@@ -11,9 +11,15 @@ changelog](../../runtime/CHANGELOG.md), and each interop package, such as
 `interop/`. The releases before v4.0 are in the [changelog at the root of the
 repository](../../CHANGELOG.md).
 
-## [Unreleased]
+## [4!10.0.28000.3231] - 2026-12-12
+
+### Added
+- The namespace `Windows.AI.IsolationSession.Preview`, in a package of its own.
+- `OverlayApp.overlay_app_enabled`.
+- `DirectXColorSpace` members such as `RGB_FULL_G22_NONE_P3`.
 
 ### Changed
+- BREAKING: `OverlayApp.create()` needs a Windows build with its new interface.
 - Updated the Windows SDK to [10.0.28000.3231][Windows SDK 10.0.28000.3231], from 10.0.28000.2957.
 
 ## [4!10.0.28000.2957.1] - 2026-11-05
