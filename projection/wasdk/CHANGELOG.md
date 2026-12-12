@@ -21,7 +21,7 @@ What changed in `winrt-runtime`, which every package runs on, is in [its own
 changelog](../../runtime/CHANGELOG.md). The releases before v4.0 are in the
 [changelog at the root of the repository](../../CHANGELOG.md).
 
-## [Unreleased]
+## [4!2.7.2] - 2026-12-12
 
 ### Changed
 - Updated the Windows App SDK to [2.7.2][Windows App SDK 2.7.2], from 2.7.0.
