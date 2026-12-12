@@ -6,19 +6,12 @@
 // so the unwinding path does not have to carry the error with it, and
 // py::to_PyErr() is the catch-all that a function Python calls ends with, so
 // that no C++ exception leaves it.
-//
-// Which Python exception any of this becomes is decided in errors.cpp rather
-// than here: this header classifies what it caught into one of the PODs below
-// and hands it to py::set_error() or py::set_member_not_available_error().
 
 #pragma once
 
 #include "prelude.h"
 
 #include <cstdint>
-#include <exception>
-#include <new>
-#include <stdexcept>
 
 namespace py
 {
@@ -83,47 +76,6 @@ namespace py
     };
 
     /**
-     * What py::to_PyErr() caught, which decides which Python exception
-     * py::set_error() raises.
-     */
-    enum class error_kind
-    {
-        /// A C++/WinRT @c hresult_error. Only this kind fills in @c hresult
-        /// and @c message.
-        hresult,
-        bad_alloc,
-        out_of_range,
-        invalid_argument,
-        /// Any other @c std::exception.
-        std_exception,
-        /// Something that is not a @c std::exception at all.
-        unknown,
-    };
-
-    /**
-     * A C++ exception, flattened by py::to_PyErr() inside its catch block and
-     * read by py::set_error() for the duration of the call.
-     *
-     * @c message is a local of the catch block that fills it in, and @c what
-     * belongs to the exception being handled, so neither outlives the call.
-     * py::set_error() copies what it keeps.
-     */
-    struct error_info
-    {
-        error_kind kind;
-        /// The @c HRESULT, for @c error_kind::hresult.
-        int32_t hresult;
-        /// The error message, not necessarily null-terminated.
-        const wchar_t* message;
-        /// Length of @c message in characters.
-        uint32_t message_length;
-        /// @c std::exception::what(), or @c nullptr for @c error_kind::unknown.
-        const char* what;
-        /// The member that was being called, or @c nullptr when it is not known.
-        member_site const* site;
-    };
-
-    /**
      * A call that never reached WinRT at all, because of how it was made.
      */
     enum class call_error
@@ -137,7 +89,7 @@ namespace py
     };
 
     void set_member_not_available_error(member_not_available const& info) noexcept;
-    void set_error(error_info const& info) noexcept;
+    void to_PyErr(member_site const* site = nullptr) noexcept;
     PyObject* take_raised_exception() noexcept;
     void restore_raised_exception(PyObject* exception) noexcept;
     void set_call_error(call_error error, member_site const* site) noexcept;
@@ -188,83 +140,6 @@ namespace py
     {
         throw member_not_available{
             kind, arg_count, type_name, member_name, interface_name};
-    }
-
-    /**
-     * Sets a Python exception for the C++ exception currently being handled.
-     *
-     * Must only be called from a catch block. @p site names the member that was
-     * being called, when the caller knows it.
-     */
-    inline WINRT_IMPL_NOINLINE void to_PyErr(member_site const* site = nullptr) noexcept
-    {
-        if (PyErr_Occurred())
-        {
-            // A Python exception is already pending - don't overwrite it
-            return;
-        }
-
-        // An error_info's message is a local of the catch block that fills it
-        // in, and its what() belongs to the exception being handled, so each
-        // of these makes the call from inside its own catch block rather than
-        // after the try.
-        auto set_std_error = [site](error_kind kind, std::exception const& e) noexcept
-        {
-            error_info info{};
-            info.kind = kind;
-            info.what = e.what();
-            info.site = site;
-
-            set_error(info);
-        };
-
-        try
-        {
-            throw;
-        }
-        catch (member_not_available const& e)
-        {
-            set_member_not_available_error(e);
-        }
-        catch (winrt::hresult_error const& e)
-        {
-            const auto message = e.message();
-
-            error_info info{};
-            info.kind = error_kind::hresult;
-            info.hresult = e.code().value;
-            info.message = message.c_str();
-            info.message_length = message.size();
-            info.site = site;
-
-            set_error(info);
-        }
-        catch (std::bad_alloc const& e)
-        {
-            set_std_error(error_kind::bad_alloc, e);
-        }
-        catch (std::out_of_range const& e)
-        {
-            set_std_error(error_kind::out_of_range, e);
-        }
-        catch (std::invalid_argument const& e)
-        {
-            set_std_error(error_kind::invalid_argument, e);
-        }
-        catch (std::exception const& e)
-        {
-            set_std_error(error_kind::std_exception, e);
-        }
-        catch (...)
-        {
-            // Whatever it is, it must not leave this noexcept function: a
-            // rethrow with nothing left to catch it terminates the process.
-            error_info info{};
-            info.kind = error_kind::unknown;
-            info.site = site;
-
-            set_error(info);
-        }
     }
 
     /**

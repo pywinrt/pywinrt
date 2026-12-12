@@ -2,9 +2,8 @@
 // raises, and what it says.
 //
 // Every failed WinRT call comes through here. The runtime's own code catches
-// the C++ exception in py::to_PyErr(), which flattens it into one of the PODs
-// in errors.h and calls in, and an interop package, which is compiled apart
-// from the runtime, gets its exception from
+// the C++ exception and hands it to py::to_PyErr(), and an interop package,
+// which is compiled apart from the runtime, gets its exception from
 // winrt.runtime.interop.hresult_error().
 // So the wording, the exception type and the HRESULT mapping belong to
 // winrt-runtime and can improve in a runtime release without rebuilding any
@@ -16,7 +15,10 @@
 #include "prelude.h"
 
 #include <cstdint>
+#include <exception>
+#include <new>
 #include <optional>
+#include <stdexcept>
 
 namespace
 {
@@ -254,6 +256,64 @@ namespace
         return winrt::impl::trim_hresult_message(
             legacy.get(), WINRT_IMPL_SysStringLen(legacy.get()));
     }
+
+    /**
+     * Whether @p hresult, the failure of a call of the member @p site names,
+     * may mean that this version of Windows does not have the member.
+     *
+     * A static member is reached through the activation factory, which is
+     * where a member this version of Windows does not have fails.
+     */
+    bool may_be_missing_static(py::member_site const* site, int32_t hresult) noexcept
+    {
+        if (!site)
+        {
+            return false;
+        }
+
+        if (!(site->flags & py::site_is_static))
+        {
+            return false;
+        }
+
+        return is_activation_failure(hresult);
+    }
+
+    /**
+     * Raises the exception for @p error, the failure of a call of the member
+     * @p site names, or of one that is not known when @p site is @c nullptr.
+     */
+    void set_error_from(
+        winrt::hresult_error const& error, py::member_site const* site) noexcept
+    {
+        auto const hresult = error.code().value;
+        auto const message = error.message();
+
+        // Asking ApiInformation here gives a better message than the HRESULT,
+        // and costs nothing until something has already gone wrong.
+        if (may_be_missing_static(site, hresult))
+        {
+            const auto in_metadata = is_in_metadata(
+                site->kind, site->type_name, site->member_name, site->arg_count);
+
+            if (in_metadata.has_value() && !in_metadata.value())
+            {
+                set_not_in_this_version_error(
+                    site->kind, site->type_name, site->member_name);
+
+                return;
+            }
+        }
+
+        py::pyobj_handle exc{
+            new_hresult_error(hresult, message.c_str(), message.size())};
+        if (!exc)
+        {
+            return;
+        }
+
+        PyErr_SetObject(reinterpret_cast<PyObject*>(Py_TYPE(exc.get())), exc.get());
+    }
 } // namespace
 
 /**
@@ -299,72 +359,56 @@ void py::restore_raised_exception(PyObject* exception) noexcept
 #endif
 }
 
-void py::set_error(py::error_info const& info) noexcept
+/**
+ * Sets a Python exception for the C++ exception currently being handled.
+ *
+ * Must only be called from a catch block. @p site names the member that was
+ * being called, when the caller knows it.
+ */
+void py::to_PyErr(member_site const* site) noexcept
 {
-    switch (info.kind)
+    if (PyErr_Occurred())
     {
-    case error_kind::hresult:
-    {
-        // A static member is reached through the activation factory, which is
-        // where a member this version of Windows does not have fails. Asking
-        // ApiInformation here gives a better message than the HRESULT, and
-        // costs nothing until something has already gone wrong.
-        if (info.site && (info.site->flags & site_is_static)
-            && is_activation_failure(info.hresult))
-        {
-            const auto in_metadata = is_in_metadata(
-                info.site->kind,
-                info.site->type_name,
-                info.site->member_name,
-                info.site->arg_count);
-
-            if (in_metadata.has_value() && !in_metadata.value())
-            {
-                set_not_in_this_version_error(
-                    info.site->kind, info.site->type_name, info.site->member_name);
-
-                return;
-            }
-        }
-
-        // The message is a local of the caller's catch block, which ends after
-        // this returns, so it is copied here.
-        pyobj_handle exc{
-            new_hresult_error(info.hresult, info.message, info.message_length)};
-
-        if (!exc)
-        {
-            return;
-        }
-
-        PyErr_SetObject(reinterpret_cast<PyObject*>(Py_TYPE(exc.get())), exc.get());
-        break;
+        // A Python exception is already pending - don't overwrite it
+        return;
     }
 
-    case error_kind::bad_alloc:
-        PyErr_SetString(PyExc_MemoryError, what_or(info.what, "bad allocation"));
-        break;
-
-    case error_kind::out_of_range:
-        PyErr_SetString(PyExc_IndexError, what_or(info.what, "out of range"));
-        break;
-
-    case error_kind::invalid_argument:
-        PyErr_SetString(PyExc_TypeError, what_or(info.what, "invalid argument"));
-        break;
-
-    case error_kind::std_exception:
-        PyErr_SetString(PyExc_RuntimeError, what_or(info.what, "unknown error"));
-        break;
-
-    case error_kind::unknown:
-    default:
-        // Nothing that is thrown on purpose lands here. It is reached from the
-        // catch (...) in py::to_PyErr(), for an exception of a type the
-        // runtime does not know about.
+    try
+    {
+        throw;
+    }
+    catch (member_not_available const& e)
+    {
+        set_member_not_available_error(e);
+    }
+    catch (winrt::hresult_error const& e)
+    {
+        set_error_from(e, site);
+    }
+    catch (std::bad_alloc const& e)
+    {
+        PyErr_SetString(PyExc_MemoryError, what_or(e.what(), "bad allocation"));
+    }
+    catch (std::out_of_range const& e)
+    {
+        PyErr_SetString(PyExc_IndexError, what_or(e.what(), "out of range"));
+    }
+    catch (std::invalid_argument const& e)
+    {
+        PyErr_SetString(PyExc_TypeError, what_or(e.what(), "invalid argument"));
+    }
+    catch (std::exception const& e)
+    {
+        PyErr_SetString(PyExc_RuntimeError, what_or(e.what(), "unknown error"));
+    }
+    catch (...)
+    {
+        // Nothing that is thrown on purpose lands here, only an exception of a
+        // type the runtime does not know about. Whatever it is, it must not
+        // leave this noexcept function: a rethrow with nothing left to catch
+        // it terminates the process.
         PyErr_SetString(
             PyExc_RuntimeError, "a C++ exception of an unknown type was thrown");
-        break;
     }
 }
 
