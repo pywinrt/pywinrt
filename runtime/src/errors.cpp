@@ -377,10 +377,6 @@ void py::to_PyErr(member_site const* site) noexcept
     {
         throw;
     }
-    catch (member_not_available const& e)
-    {
-        set_member_not_available_error(e);
-    }
     catch (winrt::hresult_error const& e)
     {
         set_error_from(e, site);
@@ -412,29 +408,33 @@ void py::to_PyErr(member_site const* site) noexcept
     }
 }
 
-void py::set_member_not_available_error(py::member_not_available const& info) noexcept
+/**
+ * Raises the AttributeError for the member @p site names, whose interface the
+ * object it was called on does not implement.
+ */
+void py::set_member_not_available_error(py::member_site const& site) noexcept
 {
     // The interface query answers whether this object implements the member.
     // ApiInformation answers whether this version of Windows has it at all,
     // which is the more useful thing to say when it does not.
     const auto in_metadata
-        = is_in_metadata(info.kind, info.type_name, info.member_name, info.arg_count);
+        = is_in_metadata(site.kind, site.type_name, site.member_name, site.arg_count);
 
     if (in_metadata.has_value() && !in_metadata.value())
     {
-        set_not_in_this_version_error(info.kind, info.type_name, info.member_name);
+        set_not_in_this_version_error(site.kind, site.type_name, site.member_name);
 
         return;
     }
 
-    if (!info.type_name)
+    if (!site.type_name)
     {
         PyErr_Format(
             PyExc_AttributeError,
             "%s '%s' requires '%s', which this object does not implement",
-            member_kind_name(info.kind),
-            info.member_name,
-            info.interface_name);
+            member_kind_name(site.kind),
+            site.member_name,
+            site.interface_name);
 
         return;
     }
@@ -444,10 +444,10 @@ void py::set_member_not_available_error(py::member_not_available const& info) no
     PyErr_Format(
         PyExc_AttributeError,
         "%s '%s.%s' requires '%s', which this object does not implement",
-        member_kind_name(info.kind),
-        info.type_name,
-        info.member_name,
-        info.interface_name);
+        member_kind_name(site.kind),
+        site.type_name,
+        site.member_name,
+        site.interface_name);
 }
 
 void py::set_call_error(py::call_error error, py::member_site const* site) noexcept

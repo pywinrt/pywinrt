@@ -1215,12 +1215,8 @@ namespace py::interp
 
             if (!available)
             {
-                throw_member_not_available(
-                    kind_of(member),
-                    type_of(member, overload),
-                    name_of(member, overload),
-                    overload.iface_name,
-                    overload.in_count);
+                set_member_not_available_error(make_site(member, overload));
+                return nullptr;
             }
 
             if (hr != 0)

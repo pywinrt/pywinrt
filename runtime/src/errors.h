@@ -25,25 +25,6 @@ namespace py
         event,
     };
 
-    /**
-     * Thrown when an object does not implement the interface that declares the
-     * member that is being called.
-     *
-     * The names point at strings that the loaded projection keeps, so they
-     * outlive the exception without having to be copied.
-     */
-    struct member_not_available
-    {
-        member_kind kind;
-        uint32_t arg_count;
-        /// Metadata name of the type that declares the member or @c nullptr for
-        /// a parameterized interface, which has no name in the metadata.
-        const char* type_name;
-        const char* member_name;
-        /// Metadata name of the interface that was queried for.
-        const char* interface_name;
-    };
-
     /// The member is reached without an instance, so a failure to reach it
     /// cannot be blamed on the object.
     inline constexpr uint32_t site_is_static = 1;
@@ -88,7 +69,7 @@ namespace py
         cannot_instantiate,
     };
 
-    void set_member_not_available_error(member_not_available const& info) noexcept;
+    void set_member_not_available_error(member_site const& site) noexcept;
     void to_PyErr(member_site const* site = nullptr) noexcept;
     PyObject* take_raised_exception() noexcept;
     void restore_raised_exception(PyObject* exception) noexcept;
@@ -129,17 +110,6 @@ namespace py
     inline WINRT_IMPL_NOINLINE void set_invalid_kwd_args_error() noexcept
     {
         set_call_error(call_error::keyword_arguments, nullptr);
-    }
-
-    [[noreturn]] inline WINRT_IMPL_NOINLINE void throw_member_not_available(
-        member_kind kind,
-        const char* type_name,
-        const char* member_name,
-        const char* interface_name,
-        uint32_t arg_count)
-    {
-        throw member_not_available{
-            kind, arg_count, type_name, member_name, interface_name};
     }
 
     /**
