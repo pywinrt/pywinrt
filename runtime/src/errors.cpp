@@ -450,26 +450,32 @@ void py::set_member_not_available_error(py::member_site const& site) noexcept
         site.interface_name);
 }
 
-void py::set_call_error(py::call_error error, py::member_site const* site) noexcept
+/**
+ * Raises the TypeError for a call of @p type_name, a type that cannot be
+ * constructed from Python.
+ */
+void py::set_invalid_activation_error(const char* type_name) noexcept
 {
-    switch (error)
-    {
-    case call_error::invalid_arg_count:
-        PyErr_SetString(PyExc_TypeError, "invalid parameter count");
-        break;
+    PyErr_Format(
+        PyExc_TypeError, "cannot create '%s' instances", type_name ? type_name : "?");
+}
 
-    case call_error::keyword_arguments:
-        PyErr_SetString(PyExc_TypeError, "keyword arguments are not supported");
-        break;
+/**
+ * Raises the TypeError for a call that no overload takes this many arguments
+ * for.
+ */
+void py::set_invalid_arg_count_error() noexcept
+{
+    PyErr_SetString(PyExc_TypeError, "invalid parameter count");
+}
 
-    case call_error::cannot_instantiate:
-    default:
-        PyErr_Format(
-            PyExc_TypeError,
-            "cannot create '%s' instances",
-            site && site->type_name ? site->type_name : "?");
-        break;
-    }
+/**
+ * Raises the TypeError for keyword arguments passed to a member that takes
+ * none.
+ */
+void py::set_invalid_kwd_args_error() noexcept
+{
+    PyErr_SetString(PyExc_TypeError, "keyword arguments are not supported");
 }
 
 /**

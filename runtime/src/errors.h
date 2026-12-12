@@ -56,24 +56,10 @@ namespace py
         uint32_t flags;
     };
 
-    /**
-     * A call that never reached WinRT at all, because of how it was made.
-     */
-    enum class call_error
-    {
-        /// No overload takes this many arguments.
-        invalid_arg_count,
-        /// Keyword arguments were passed to a member that takes none.
-        keyword_arguments,
-        /// The type cannot be constructed from Python.
-        cannot_instantiate,
-    };
-
     void set_member_not_available_error(member_site const& site) noexcept;
     void to_PyErr(member_site const* site = nullptr) noexcept;
     PyObject* take_raised_exception() noexcept;
     void restore_raised_exception(PyObject* exception) noexcept;
-    void set_call_error(call_error error, member_site const* site) noexcept;
     int32_t report_unraisable(PyObject* source) noexcept;
 
     /**
@@ -92,25 +78,9 @@ namespace py
     };
 
     void set_out_of_range_error(PyObject* obj, const char* type) noexcept;
-
-    inline WINRT_IMPL_NOINLINE void set_invalid_activation_error(
-        const char* const type_name) noexcept
-    {
-        const member_site site{
-            member_kind::method, 0, type_name, nullptr, nullptr, site_is_constructor};
-
-        set_call_error(call_error::cannot_instantiate, &site);
-    }
-
-    inline WINRT_IMPL_NOINLINE void set_invalid_arg_count_error() noexcept
-    {
-        set_call_error(call_error::invalid_arg_count, nullptr);
-    }
-
-    inline WINRT_IMPL_NOINLINE void set_invalid_kwd_args_error() noexcept
-    {
-        set_call_error(call_error::keyword_arguments, nullptr);
-    }
+    void set_invalid_activation_error(const char* type_name) noexcept;
+    void set_invalid_arg_count_error() noexcept;
+    void set_invalid_kwd_args_error() noexcept;
 
     /**
      * Throws if @p obj is null, and otherwise hands it back, so that the check
