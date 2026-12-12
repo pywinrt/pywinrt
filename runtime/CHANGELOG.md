@@ -22,6 +22,7 @@ repository](../CHANGELOG.md).
 - A 32-bit `Array` too big for memory raises `MemoryError` instead of crashing.
 - `Array(Object)` and `unbox_*()` raise `RuntimeError` on uncomposed subclasses.
 - Running out of memory copying an `Array` or struct no longer leads to a crash.
+- A member an object lacks is blamed on Windows only if Windows lacks it too.
 
 ## [4.2.1] - 2026-11-23
 

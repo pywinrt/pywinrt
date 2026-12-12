@@ -41,26 +41,98 @@ namespace py::interp
     namespace
     {
         /**
+         * The kind of member @p member is, as ApiInformation is asked about it
+         * and an error message names it.
+         */
+        member_kind kind_of(member_desc const& member) noexcept
+        {
+            switch (member.kind)
+            {
+            case table::group_kind::method:
+            case table::group_kind::constructor:
+                return member_kind::method;
+            case table::group_kind::property:
+                return member_kind::property;
+            case table::group_kind::event:
+                return member_kind::event;
+            }
+
+            return member_kind::method;
+        }
+
+        /**
+         * The name WinRT declares @p member by, as ApiInformation is asked
+         * about it and an error message names it.
+         *
+         * A property or an event is reached through an accessor, whose name in
+         * the table is the member's own behind a prefix that ends with the
+         * first underscore: get_, put_, add_ or remove_. The name is the rest
+         * of that string, so it outlives the call as the accessor's does.
+         */
+        char const* name_of(
+            member_desc const& member, overload_desc const& overload) noexcept
+        {
+            switch (member.kind)
+            {
+            case table::group_kind::method:
+            case table::group_kind::constructor:
+                return overload.winrt_name;
+            case table::group_kind::property:
+            case table::group_kind::event:
+            {
+                auto const separator = std::strchr(overload.winrt_name, '_');
+                if (!separator)
+                {
+                    return overload.winrt_name;
+                }
+
+                return separator + 1;
+            }
+            }
+
+            return overload.winrt_name;
+        }
+
+        /**
+         * The type ApiInformation is asked about @p member on, which an error
+         * message names it with.
+         *
+         * A class lists every member of every interface it implements, so a
+         * member is asked about on its class. An interface lists only its own
+         * members, and the members of the interfaces it requires are bound to
+         * it too, so a member of an interface is asked about on the interface
+         * that declares it.
+         */
+        char const* type_of(
+            member_desc const& member, overload_desc const& overload) noexcept
+        {
+            switch (member.declaring->category)
+            {
+            case table::category::interface_:
+            {
+                if (!overload.iface_name)
+                {
+                    return member.type_name;
+                }
+
+                return overload.iface_name;
+            }
+            case table::category::enum_:
+            case table::category::struct_:
+            case table::category::class_:
+            case table::category::delegate:
+                return member.type_name;
+            }
+
+            return member.type_name;
+        }
+
+        /**
          * Names the member a call was made through, for the error path.
          */
         member_site make_site(
             member_desc const& member, overload_desc const& overload) noexcept
         {
-            member_kind kind{};
-
-            switch (member.kind)
-            {
-            case table::group_kind::property:
-                kind = member_kind::property;
-                break;
-            case table::group_kind::event:
-                kind = member_kind::event;
-                break;
-            default:
-                kind = member_kind::method;
-                break;
-            }
-
             uint32_t flags{};
 
             if (member.is_static)
@@ -74,10 +146,10 @@ namespace py::interp
             }
 
             return {
-                kind,
+                kind_of(member),
                 overload.in_count,
-                member.type_name,
-                overload.winrt_name,
+                type_of(member, overload),
+                name_of(member, overload),
                 overload.iface_name,
                 flags};
         }
@@ -1144,10 +1216,9 @@ namespace py::interp
             if (!available)
             {
                 throw_member_not_available(
-                    member.kind == table::group_kind::property ? member_kind::property
-                                                               : member_kind::method,
-                    member.type_name,
-                    overload.winrt_name,
+                    kind_of(member),
+                    type_of(member, overload),
+                    name_of(member, overload),
                     overload.iface_name,
                     overload.in_count);
             }

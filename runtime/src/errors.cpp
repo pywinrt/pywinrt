@@ -383,10 +383,25 @@ void py::set_member_not_available_error(py::member_not_available const& info) no
         return;
     }
 
+    if (!info.type_name)
+    {
+        PyErr_Format(
+            PyExc_AttributeError,
+            "%s '%s' requires '%s', which this object does not implement",
+            member_kind_name(info.kind),
+            info.member_name,
+            info.interface_name);
+
+        return;
+    }
+
+    // Type.Member, as set_not_in_this_version_error() names it, which is how
+    // the WinRT documentation names it.
     PyErr_Format(
         PyExc_AttributeError,
-        "%s '%s' requires '%s', which this object does not implement",
+        "%s '%s.%s' requires '%s', which this object does not implement",
         member_kind_name(info.kind),
+        info.type_name,
         info.member_name,
         info.interface_name);
 }
