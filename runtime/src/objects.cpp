@@ -1278,24 +1278,3 @@ namespace py::interp
             name);
     }
 } // namespace py::interp
-
-/**
- * The @p iid interface of the WinRT object @p obj wraps.
- *
- * @returns @c false with a Python error set. A null @p result with a @c true
- * return is None, which is the empty interface.
- */
-bool py::unwrap_object(PyObject* obj, winrt::guid const& iid, void** result) noexcept
-{
-    try
-    {
-        *result = py::interp::unwrap_abi(obj, &iid);
-
-        return true;
-    }
-    catch (...)
-    {
-        to_PyErr();
-        return false;
-    }
-}
