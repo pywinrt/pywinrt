@@ -1089,17 +1089,10 @@ namespace py::interp
         // takes one, so letting go of it here is what gives it back.
         object_release(&outer.release()->head);
 
-        if (hr != 0)
+        if (hr < 0)
         {
-            try
-            {
-                winrt::check_hresult(hr);
-            }
-            catch (...)
-            {
-                to_PyErr();
-                return false;
-            }
+            set_hresult_error(hr);
+            return false;
         }
 
         abi_of(self) = abi;
