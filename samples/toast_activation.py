@@ -17,8 +17,12 @@ Example of how to use Windows Toast Notifications with Python.
 In particular, shows how to use a COM activator to receive toast activation
 so that it works even when the script is not running.
 
-Run this example from the web with:
-uv run --script https://raw.githubusercontent.com/pywinrt/pywinrt/main/samples/toast_activation.py
+Run this example from a clone of the repository with:
+uv run --script samples/toast_activation.py
+
+Windows starts the script by its path when a toast is activated after the
+script has exited. Run from a URL, the script is a temporary file that is gone
+by then, so activation only works while the script is running.
 
 When you are done, run again with the ``-Uninstall`` argument to remove any
 registry keys created by this script.
