@@ -64,8 +64,9 @@ The winrt-Windows.Storage package provides it.
 pip install winrt-Windows.Storage
 ```
 
-For a package of another family, see the table above, and for a module of the
-Windows App SDK, [Windows App SDK namespaces](api/microsoft/namespaces.md).
+For a module of the Windows App SDK,
+[Windows App SDK namespaces](api/microsoft/namespaces.md) names its package. For
+any other family, see the table above.
 
 Each package also has an `[all]` extra, which installs every package whose types
 it names, such as `winrt-Windows.Media.Ocr[all]`. Those name others in turn, so

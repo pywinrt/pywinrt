@@ -844,19 +844,17 @@ There is nothing in it to import.
 """
 
 WASDK_NAMESPACES_PAGE = """\
-<!-- warning: Please don't edit this file. It was automatically generated. -->
+<!-- WARNING: Please don't edit this file. It was automatically generated. -->
 
 # Windows App SDK namespaces
 
 A Windows App SDK package holds every namespace of the NuGet component it is
 named after, so its name does not say which namespaces are in it. This table
-gives the package of each namespace of Windows App SDK {nuget_version}.
+gives each namespace of Windows App SDK {nuget_version} with its module and
+package.
 
-A namespace's module is its name in lower case under `winrt`, so
-`Microsoft.UI.Xaml` is imported as `winrt.microsoft.ui.xaml`.
-
-| Namespace | Package |
-|---|---|
+| Namespace | Module | Package |
+|---|---|---|
 {rows}"""
 
 WASDK_README_IMPORTANT = """\
