@@ -843,6 +843,22 @@ This is a build-time dependency of every PyWinRT projection package.
 There is nothing in it to import.
 """
 
+WASDK_NAMESPACES_PAGE = """\
+<!-- warning: Please don't edit this file. It was automatically generated. -->
+
+# Windows App SDK namespaces
+
+A Windows App SDK package holds every namespace of the NuGet component it is
+named after, so its name does not say which namespaces are in it. This table
+gives the package of each namespace of Windows App SDK {nuget_version}.
+
+A namespace's module is its name in lower case under `winrt`, so
+`Microsoft.UI.Xaml` is imported as `winrt.microsoft.ui.xaml`.
+
+| Namespace | Package |
+|---|---|
+{rows}"""
+
 WASDK_README_IMPORTANT = """\
 **IMPORTANT**: Windows App SDK packages cannot be used without the Windows App
 Runtime. This has to be installed manually by the end user. Read the

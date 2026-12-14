@@ -39,6 +39,13 @@ PAYLOAD_DIR = "nuget"
 # What PEP 770 calls the bill of materials in a wheel.
 SBOM_NAME = "cyclonedx.json"
 
+# The page of the docs that names the package of each Windows App SDK
+# namespace. A package is named after the component it holds, so nothing else
+# says which one a namespace is in.
+WASDK_NAMESPACES_PAGE = (
+    versions.REPO_PATH / "docs" / "api" / "microsoft" / "namespaces.md"
+)
+
 
 def nupkg_url(package: str) -> str:
     """
@@ -986,6 +993,9 @@ versions.check_census()
 with open(versions.SHAPES_PATH, encoding="utf-8") as census_file:
     runtime_census = json.load(census_file)
 
+# the package of each Windows App SDK namespace, for WASDK_NAMESPACES_PAGE
+wasdk_namespaces: list[tuple[str, str]] = []
+
 for deps_path in sorted(versions.PROJECTION_PATH.glob("**/deps.json")):
     package_path = deps_path.parent
 
@@ -1048,6 +1058,9 @@ for deps_path in sorted(versions.PROJECTION_PATH.glob("**/deps.json")):
         f"{root_package.replace('-', '_')}.{winrt_ns_to_py_package(ns)}"
         for ns in namespaces
     ]
+
+    if family == "wasdk":
+        wasdk_namespaces.extend((ns, package_name) for ns in namespaces)
 
     required = set(deps["required"])
     referenced = set(deps["referenced"])
@@ -1112,6 +1125,17 @@ for deps_path in sorted(versions.PROJECTION_PATH.glob("**/deps.json")):
         families.NUGET_PACKAGES[family],
         NUGET_VERSIONS[family],
         component,
+    )
+
+with open_if_changed(WASDK_NAMESPACES_PAGE) as f:
+    f.write(
+        templates.WASDK_NAMESPACES_PAGE.format(
+            nuget_version=NUGET_VERSIONS["wasdk"],
+            rows="".join(
+                f"| `{ns}` | `{package}` |\n"
+                for ns, package in sorted(wasdk_namespaces)
+            ),
+        )
     )
 
 # create requirements.txt for the hand-written interop projects

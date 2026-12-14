@@ -36,7 +36,9 @@ How the packages are cut depends on where the API comes from:
 | WinUI 2 | one package | `winui2-Microsoft.UI.Xaml` gives the `winui2.microsoft.ui.*` modules |
 | WebView2 | one package | `winrt-Microsoft.Web.WebView2` gives `winrt.microsoft.web.webview2.core` |
 
-The page of a package on PyPI lists the modules it provides.
+The page of a package on PyPI lists the modules it provides. To go from a
+Windows App SDK namespace to its package, see
+[Windows App SDK namespaces](api/microsoft/namespaces.md).
 
 Some APIs that bridge WinRT and Win32 are packages of their own too, named for
 the namespace they extend, such as `winrt-Windows.Graphics.Capture.Interop`. So
@@ -62,7 +64,8 @@ The winrt-Windows.Storage package provides it.
 pip install winrt-Windows.Storage
 ```
 
-For a package of another family, see the table above.
+For a package of another family, see the table above, and for a module of the
+Windows App SDK, [Windows App SDK namespaces](api/microsoft/namespaces.md).
 
 Each package also has an `[all]` extra, which installs every package whose types
 it names, such as `winrt-Windows.Media.Ocr[all]`. Those name others in turn, so
