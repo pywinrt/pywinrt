@@ -1,7 +1,7 @@
 # Installing
 
-PyWinRT runs on Windows with CPython 3.11 or later. Its packages are on
-[PyPI](https://pypi.org/), with wheels for x86, x64 and ARM64.
+PyWinRT runs on Windows with CPython 3.11 or later, on x86, x64 and ARM64. Its
+packages are on [PyPI](https://pypi.org/).
 
 ## Which packages
 
