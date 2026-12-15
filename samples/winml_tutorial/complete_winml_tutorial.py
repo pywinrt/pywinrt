@@ -15,7 +15,7 @@
 """
 A port of the WinML C++/WinRT tutorial to Python
 
-https://docs.microsoft.com/en-us/windows/ai/get-started-desktop
+https://learn.microsoft.com/windows/ai/windows-ml/get-started-desktop
 """
 
 import asyncio

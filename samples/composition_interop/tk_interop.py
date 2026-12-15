@@ -20,9 +20,9 @@ from winrt.windows.ui.composition import Compositor, ContainerVisual
 from winrt.windows.ui.composition.interop import create_desktop_window_target
 
 """
-https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/using-the-visual-layer-with-win32
+https://learn.microsoft.com/windows/uwp/composition/using-the-visual-layer-with-win32
 
-Example from link above ported to PyWinRT an integrated with Tk
+Example from link above ported to PyWinRT and integrated with Tk
 """
 
 root = Tk()
