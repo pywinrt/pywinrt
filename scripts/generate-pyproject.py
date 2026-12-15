@@ -39,8 +39,9 @@ PAYLOAD_DIR = "nuget"
 # What PEP 770 calls the bill of materials in a wheel.
 SBOM_NAME = "cyclonedx.json"
 
-# The page of the docs that gives the package of each Windows App SDK
-# namespace, whose name is not the package's.
+# The page of the docs that gives the module and package of each Windows App
+# SDK namespace, since a package is named after its component and not after the
+# namespaces in it.
 WASDK_NAMESPACES_PAGE_PATH = (
     versions.REPO_PATH / "docs" / "api" / "microsoft" / "namespaces.md"
 )

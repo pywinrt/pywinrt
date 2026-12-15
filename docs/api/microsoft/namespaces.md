@@ -3,9 +3,9 @@
 # Windows App SDK namespaces
 
 A Windows App SDK package holds every namespace of the NuGet component it is
-named after, so its name does not say which namespaces are in it. This table
-gives each namespace of Windows App SDK 2.7.2 with its module and
-package.
+named after, so its name does not say which namespaces are in it.
+This table gives the module and package of each namespace of
+Windows App SDK 2.7.2.
 
 | Namespace | Module | Package |
 |---|---|---|

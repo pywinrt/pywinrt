@@ -6,8 +6,9 @@ the WebView2 control. Each is published on PyPI as one distribution per NuGet
 package it comes from: `winrt-Microsoft.WindowsAppSDK.WinUI` carries every
 namespace the App SDK's WinUI component defines, including
 `Microsoft.UI.Xaml`, which is imported in Python as
-`winrt.microsoft.ui.xaml`, and the
-[table of Windows App SDK namespaces](microsoft/namespaces.md) gives the rest.
+`winrt.microsoft.ui.xaml`. The
+[table of Windows App SDK namespaces](microsoft/namespaces.md) gives the module
+and package of each Windows App SDK namespace.
 
 These modules are generated, so their reference is Microsoft's documentation,
 <https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/>, read
