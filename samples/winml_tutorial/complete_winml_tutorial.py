@@ -1,3 +1,17 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#   "winrt-runtime>=4",
+#   "winrt-Windows.AI.MachineLearning",
+#   "winrt-Windows.Foundation",
+#   "winrt-Windows.Foundation.Collections",
+#   "winrt-Windows.Graphics.Imaging",
+#   "winrt-Windows.Media",
+#   "winrt-Windows.Storage",
+#   "winrt-Windows.Storage.Streams",
+# ]
+# ///
+
 """
 A port of the WinML C++/WinRT tutorial to Python
 
