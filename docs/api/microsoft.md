@@ -60,13 +60,25 @@ with bootstrap.initialize(options=bootstrap.InitializeOptions.ON_NO_MATCH_SHOW_U
 
 !!! warning
 
-    If you are using a Python runtime installed from the Microsoft Store,
-    this method will fail with `OSError(winerror=-2147024846)` (`0x80070032`, `ERROR_NOT_SUPPORTED`).
-    This happens because the Microsoft Store version of Python is a "packaged" app
-    and expects the dependency to be included in the package manifest. This should
-    be able to be worked around using other dynamic dependency APIs, but this has
-    not been extensively tested yet. See [Microsoft's Docs](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/framework-packages/use-the-dynamic-dependency-api)
-    for more information.
+    In a Python process that has a package identity, `initialize()` fails with
+    `OSError(winerror=-2147024846)` (`0x80070032`, `ERROR_NOT_SUPPORTED`),
+    because a packaged app is expected to declare the dependency in its package
+    manifest. That covers the older per-version Python apps from the Microsoft
+    Store (`PythonSoftwareFoundation.Python.3.x`) and Python run inside another
+    package, such as a sparse package. Runtimes installed by the Python install
+    manager have no package identity, whether the manager came from the
+    Microsoft Store or from python.org, so they are not affected.
+
+    If the package that Python runs in declares the Windows App Runtime in its
+    manifest, pass `InitializeOptions.ON_PACKAGE_IDENTITY_NOOP`. Then
+    `initialize()` does nothing there and still starts the runtime when Python
+    has no package identity. It does not help in the per-version Store apps,
+    whose manifests do not declare the runtime.
+
+    Windows 11's own dynamic dependency functions,
+    `TryCreatePackageDependency()` and `AddPackageDependency()`, may work
+    around this, but that has not been tested. See
+    [Microsoft's docs](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/framework-packages/use-the-dynamic-dependency-api).
 
 ## WebView2
 
