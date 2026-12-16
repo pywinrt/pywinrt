@@ -20,7 +20,7 @@
 
 """
 This is an example of how to use PyWinRT to capture a screen image from a
-command line program.
+command line program. It needs Windows 11.
 
 Run this example from the web with:
 uv run --script https://raw.githubusercontent.com/pywinrt/pywinrt/main/samples/screen_capture.py

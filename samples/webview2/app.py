@@ -11,6 +11,17 @@
 # ]
 # ///
 
+"""
+A WinUI 3 window with a WebView2 control that shows a web page.
+
+It needs the Windows App Runtime:
+https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads
+
+It also needs the WebView2 Runtime, the browser engine itself, which Windows 11
+includes and most Windows 10 PCs already have. The packages above do not
+include it.
+"""
+
 import atexit
 import tempfile
 from ctypes import WinError

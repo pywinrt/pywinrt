@@ -16,6 +16,9 @@
 A port of the WinML C++/WinRT tutorial to Python
 
 https://learn.microsoft.com/windows/ai/windows-ml/get-started-desktop
+
+The script needs the winml_content folder beside it, so run it from a clone of
+the repository.
 """
 
 import asyncio

@@ -10,6 +10,12 @@
 # ]
 # ///
 
+"""
+A WinUI 3 window with two buttons, loaded from XAML.
+
+It needs the Windows App Runtime:
+https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads
+"""
 
 from typing_extensions import override
 from winrt.microsoft.ui.xaml import (
