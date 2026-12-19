@@ -21,9 +21,9 @@ INCLUDE_DIRS: list[str] = []
 # nuget.org serves it, what it has to hash to and where in it the headers are.
 NUGET_PACKAGES = {
     "WEBVIEW2_PATH": (
-        "Microsoft.Web.WebView2.1.0.4370.26",
-        "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4370.26/microsoft.web.webview2.1.0.4370.26.nupkg",
-        "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4",
+        "Microsoft.Web.WebView2.1.0.4402.50",
+        "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4402.50/microsoft.web.webview2.1.0.4402.50.nupkg",
+        "ce932a5fc2e49a050839434eec3d31f8ff0b7cb8e2ffcc79cb541b256f4b1f2b",
         ["build/native/include", "build/native/include-winrt"],
     ),
 }
