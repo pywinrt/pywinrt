@@ -2534,6 +2534,8 @@ enum Microsoft.Web.WebView2.Core.CoreWebView2PermissionKind python_type
     constant MIDI_SYSTEM_EXCLUSIVE_MESSAGES 11
     constant WINDOW_MANAGEMENT 12
     constant PERSISTENT_STORAGE 13
+    constant LOCAL_NETWORK 14
+    constant LOOPBACK_NETWORK 15
 
 class Microsoft.Web.WebView2.Core.CoreWebView2PermissionRequestedEventArgs python_type
     py CoreWebView2PermissionRequestedEventArgs

@@ -369,6 +369,8 @@ class CoreWebView2PermissionKind(enum.IntEnum):
     MIDI_SYSTEM_EXCLUSIVE_MESSAGES = 11
     WINDOW_MANAGEMENT = 12
     PERSISTENT_STORAGE = 13
+    LOCAL_NETWORK = 14
+    LOOPBACK_NETWORK = 15
 
 class CoreWebView2PermissionState(enum.IntEnum):
     DEFAULT = 0
