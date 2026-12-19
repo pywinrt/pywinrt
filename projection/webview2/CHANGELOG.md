@@ -13,6 +13,9 @@ changelog](../../runtime/CHANGELOG.md). The releases before v4.0 are in the
 
 ## [Unreleased]
 
+### Changed
+- Updated WebView2 to [1.0.4402.50][WebView2 1.0.4402.50], from 1.0.4370.26.
+
 ### Fixed
 - `DropTarget.close()` no longer revokes a drop target that it did not register.
 - `register_drop_target()` and `DropTarget.close()` release the GIL around OLE.
@@ -90,3 +93,4 @@ See the [4.0 release notes][4.0] for what these changes mean together.
 
 [4.0]: https://pywinrt.readthedocs.io/en/latest/release-notes/4.0/
 [WebView2 1.0.4370.26]: https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26
+[WebView2 1.0.4402.50]: https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50
