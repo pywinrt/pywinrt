@@ -13,6 +13,9 @@ changelog](../../runtime/CHANGELOG.md). The releases before v4.0 are in the
 
 ## [Unreleased]
 
+### Added
+- `CoreWebView2PermissionKind.LOCAL_NETWORK` and `LOOPBACK_NETWORK`.
+
 ### Changed
 - Updated WebView2 to [1.0.4402.50][WebView2 1.0.4402.50], from 1.0.4370.26.
 
