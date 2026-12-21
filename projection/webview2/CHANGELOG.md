@@ -11,7 +11,7 @@ What changed in `winrt-runtime`, which every package runs on, is in [its own
 changelog](../../runtime/CHANGELOG.md). The releases before v4.0 are in the
 [changelog at the root of the repository](../../CHANGELOG.md).
 
-## [Unreleased]
+## [4!1.0.4402.50] - 2026-12-21
 
 ### Added
 - `CoreWebView2PermissionKind.LOCAL_NETWORK` and `LOOPBACK_NETWORK`.
