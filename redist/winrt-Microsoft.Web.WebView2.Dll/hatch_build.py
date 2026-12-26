@@ -15,14 +15,14 @@ from hatchling.builders.config import BuilderConfig
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 NUGET_PACKAGE = "Microsoft.Web.WebView2"
-NUGET_VERSION = "1.0.4402.50"
+NUGET_VERSION = "1.0.4443.33"
 
 # Where the .nupkg comes from and what it has to hash to. The build fetches it
 # rather than the source distribution carrying the .dll, so that nothing
 # calling itself source holds a prebuilt binary; the checksum, taken when this
 # file was generated, is what makes the download worth trusting.
-NUGET_URL = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4402.50/microsoft.web.webview2.1.0.4402.50.nupkg"
-NUGET_SHA256 = "ce932a5fc2e49a050839434eec3d31f8ff0b7cb8e2ffcc79cb541b256f4b1f2b"
+NUGET_URL = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4443.33/microsoft.web.webview2.1.0.4443.33.nupkg"
+NUGET_SHA256 = "a570cb0767db31c525040c4f889aa32cedbd71ff92d5fc2e0e98b85f9530d44b"
 
 # An unpacked copy of the NuGet package. scripts/build-bdist.py and
 # scripts/build-sdist.py point this at what scripts/fetch-tools.ps1
@@ -106,8 +106,8 @@ def get_sbom() -> dict[str, Any]:
             "component": {
                 "type": "library",
                 "name": "winrt-Microsoft.Web.WebView2.Dll",
-                "version": "4!1.0.4402.50",
-                "purl": "pkg:pypi/winrt-microsoft-web-webview2-dll@4!1.0.4402.50",
+                "version": "4!1.0.4443.33",
+                "purl": "pkg:pypi/winrt-microsoft-web-webview2-dll@4!1.0.4443.33",
                 "licenses": [{"expression": "MIT"}],
                 "supplier": {"name": "PyWinRT"},
             }

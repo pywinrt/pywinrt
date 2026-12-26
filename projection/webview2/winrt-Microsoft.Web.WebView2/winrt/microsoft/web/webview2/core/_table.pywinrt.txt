@@ -1509,6 +1509,57 @@ class Microsoft.Web.WebView2.Core.CoreWebView2DevToolsProtocolEventReceiver pyth
         remove remove_DevToolsProtocolEventReceived slot=7 inputs=1 outputs=0 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2DevToolsProtocolEventReceiver shape=26
             in event_token type=Windows.Foundation.EventRegistrationToken name=token
 
+enum Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory python_type
+    py CoreWebView2DiagnosticCategory
+    signature enum(Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory;i4)
+    constant NETWORK_REQUEST 0
+
+class Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor python_type
+    py CoreWebView2DiagnosticMonitor
+    signature rc(Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor;{3b85b72b-086f-5aa9-a802-4d6eb5505fc2})
+    default Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticMonitor
+    requires Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticMonitor
+    event diagnostic_received
+        add add_DiagnosticReceived slot=6 inputs=1 outputs=1 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticMonitor shape=51
+            in delegate type=Windows.Foundation.TypedEventHandler<Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor,Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs> name=handler
+            out event_token type=Windows.Foundation.EventRegistrationToken return
+        remove remove_DiagnosticReceived slot=7 inputs=1 outputs=0 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticMonitor shape=26
+            in event_token type=Windows.Foundation.EventRegistrationToken name=token
+    method close
+        method Close slot=10 inputs=0 outputs=0 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticMonitor shape=0
+    method remove_diagnostic_filter
+        method RemoveDiagnosticFilter slot=9 inputs=1 outputs=0 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticMonitor shape=4
+            in enum32 type=Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory name=Category
+    method set_diagnostic_filter
+        method SetDiagnosticFilter slot=8 inputs=2 outputs=0 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticMonitor shape=51
+            in enum32 type=Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory name=Category
+            in string name=jsonFilter
+
+class Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs python_type
+    py CoreWebView2DiagnosticReceivedEventArgs
+    signature rc(Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs;{8105a99b-fbd6-5dda-ad47-0e6fe9708709})
+    default Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticReceivedEventArgs
+    requires Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticReceivedEventArgs
+    property category
+        get get_Category slot=6 inputs=0 outputs=1 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticReceivedEventArgs shape=4
+            out enum32 type=Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory return
+    property details_as_json
+        get get_DetailsAsJson slot=7 inputs=0 outputs=1 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticReceivedEventArgs shape=4
+            out string return
+    property scope
+        get get_Scope slot=8 inputs=0 outputs=1 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticReceivedEventArgs shape=4
+            out enum32 type=Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticScope return
+    property timestamp
+        get get_Timestamp slot=9 inputs=0 outputs=1 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticReceivedEventArgs shape=4
+            out int64 return
+
+enum Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticScope python_type
+    py CoreWebView2DiagnosticScope
+    signature enum(Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticScope;i4)
+    constant WEBVIEW 0
+    constant PROFILE 1
+    constant ENVIRONMENT 2
+
 enum Microsoft.Web.WebView2.Core.CoreWebView2DownloadInterruptReason python_type
     py CoreWebView2DownloadInterruptReason
     signature enum(Microsoft.Web.WebView2.Core.CoreWebView2DownloadInterruptReason;i4)
@@ -1647,6 +1698,7 @@ class Microsoft.Web.WebView2.Core.CoreWebView2Environment python_type
     requires Microsoft.Web.WebView2.Core.ICoreWebView2Environment13
     requires Microsoft.Web.WebView2.Core.ICoreWebView2Environment14
     requires Microsoft.Web.WebView2.Core.ICoreWebView2Environment15
+    requires Microsoft.Web.WebView2.Core.ICoreWebView2Environment16
     requires Microsoft.Web.WebView2.Core.ICoreWebView2Environment2
     requires Microsoft.Web.WebView2.Core.ICoreWebView2Environment3
     requires Microsoft.Web.WebView2.Core.ICoreWebView2Environment4
@@ -1722,6 +1774,9 @@ class Microsoft.Web.WebView2.Core.CoreWebView2Environment python_type
     method create_core_webview2_pointer_info
         method CreateCoreWebView2PointerInfo slot=7 inputs=0 outputs=1 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2Environment3 shape=4
             out class type=Microsoft.Web.WebView2.Core.CoreWebView2PointerInfo return
+    method create_diagnostic_monitor
+        method CreateDiagnosticMonitor slot=6 inputs=0 outputs=1 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2Environment16 shape=4
+            out class type=Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor return
     method create_find_options
         method CreateFindOptions slot=6 inputs=0 outputs=1 declaring=Microsoft.Web.WebView2.Core.ICoreWebView2Environment15 shape=4
             out class type=Microsoft.Web.WebView2.Core.CoreWebView2FindOptions return
@@ -4444,6 +4499,12 @@ interface Microsoft.Web.WebView2.Core.ICoreWebView2DevToolsProtocolEventReceived
 interface Microsoft.Web.WebView2.Core.ICoreWebView2DevToolsProtocolEventReceiver
     guid b2a2be79-65fc-5537-8715-3d92bf31090b
 
+interface Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticMonitor
+    guid 3b85b72b-086f-5aa9-a802-4d6eb5505fc2
+
+interface Microsoft.Web.WebView2.Core.ICoreWebView2DiagnosticReceivedEventArgs
+    guid 8105a99b-fbd6-5dda-ad47-0e6fe9708709
+
 interface Microsoft.Web.WebView2.Core.ICoreWebView2DispatchAdapter python_type
     py _ICoreWebView2DispatchAdapter
     guid 7888a42d-18f3-5966-80cb-8cc25351bd0a
@@ -4491,6 +4552,9 @@ interface Microsoft.Web.WebView2.Core.ICoreWebView2Environment14
 
 interface Microsoft.Web.WebView2.Core.ICoreWebView2Environment15
     guid 37b49c50-b262-5563-a5ed-ae60182495c0
+
+interface Microsoft.Web.WebView2.Core.ICoreWebView2Environment16
+    guid 23e9a14b-937f-55ee-a7a8-9ddf33c29288
 
 interface Microsoft.Web.WebView2.Core.ICoreWebView2Environment2
     guid 0b634668-1017-5fc7-9921-f1f51866a8c0
@@ -6416,6 +6480,18 @@ delegate Windows.Foundation.TypedEventHandler<Microsoft.Web.WebView2.Core.CoreWe
         method Invoke slot=3 inputs=2 outputs=0 shape=51 reverse=4
             in class type=Microsoft.Web.WebView2.Core.CoreWebView2DedicatedWorker name=sender
             in object name=args
+
+delegate Windows.Foundation.TypedEventHandler<Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor,Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs> concrete
+    py winrt.windows.foundation.TypedEventHandler[CoreWebView2DiagnosticMonitor, CoreWebView2DiagnosticReceivedEventArgs]
+    guid cf12d477-0d96-520d-91ea-7fe959e900fe
+    signature pinterface({9de1c534-6ae1-11e0-84e1-18a905bcc53f};rc(Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor;{3b85b72b-086f-5aa9-a802-4d6eb5505fc2});rc(Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs;{8105a99b-fbd6-5dda-ad47-0e6fe9708709}))
+    base Windows.Foundation.TypedEventHandler
+    argument Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor
+    argument Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs
+    method -
+        method Invoke slot=3 inputs=2 outputs=0 shape=51 reverse=4
+            in class type=Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor name=sender
+            in class type=Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs name=args
 
 delegate Windows.Foundation.TypedEventHandler<Microsoft.Web.WebView2.Core.CoreWebView2DownloadOperation,System.Object> concrete
     py winrt.windows.foundation.TypedEventHandler[CoreWebView2DownloadOperation, Object]

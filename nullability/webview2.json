@@ -5749,6 +5749,153 @@
         ]
       },
       {
+        "name": "CoreWebView2DiagnosticMonitor",
+        "methods": [
+          {
+            "signature": "System.Void Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor::Close()",
+            "name": "Close",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Void Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor::RemoveDiagnosticFilter(Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory)",
+            "name": "RemoveDiagnosticFilter",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "Category",
+                "kind": "in",
+                "type": {
+                  "name": "Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor::SetDiagnosticFilter(Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory,System.String)",
+            "name": "SetDiagnosticFilter",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "Category",
+                "kind": "in",
+                "type": {
+                  "name": "Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory"
+                }
+              },
+              {
+                "name": "jsonFilter",
+                "kind": "in",
+                "type": {
+                  "name": "System.String"
+                }
+              }
+            ]
+          },
+          {
+            "signature": "Windows.Foundation.EventRegistrationToken Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor::add_DiagnosticReceived(Windows.Foundation.TypedEventHandler`2<Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor,Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs>)",
+            "name": "add_DiagnosticReceived",
+            "return": {
+              "type": {
+                "name": "Windows.Foundation.EventRegistrationToken"
+              }
+            },
+            "parameters": [
+              {
+                "name": "handler",
+                "kind": "in",
+                "type": {
+                  "name": "Windows.Foundation.TypedEventHandler`2",
+                  "args": [
+                    {
+                      "name": "Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor"
+                    },
+                    {
+                      "name": "Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "signature": "System.Void Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor::remove_DiagnosticReceived(Windows.Foundation.EventRegistrationToken)",
+            "name": "remove_DiagnosticReceived",
+            "return": {
+              "type": {
+                "name": "System.Void"
+              }
+            },
+            "parameters": [
+              {
+                "name": "token",
+                "kind": "in",
+                "type": {
+                  "name": "Windows.Foundation.EventRegistrationToken"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "CoreWebView2DiagnosticReceivedEventArgs",
+        "methods": [
+          {
+            "signature": "Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs::get_Category()",
+            "name": "get_Category",
+            "return": {
+              "type": {
+                "name": "Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.String Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs::get_DetailsAsJson()",
+            "name": "get_DetailsAsJson",
+            "return": {
+              "type": {
+                "name": "System.String"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticScope Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs::get_Scope()",
+            "name": "get_Scope",
+            "return": {
+              "type": {
+                "name": "Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticScope"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "System.Int64 Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs::get_Timestamp()",
+            "name": "get_Timestamp",
+            "return": {
+              "type": {
+                "name": "System.Int64"
+              }
+            },
+            "parameters": []
+          }
+        ]
+      },
+      {
         "name": "CoreWebView2DownloadOperation",
         "methods": [
           {
@@ -6321,6 +6468,16 @@
             "return": {
               "type": {
                 "name": "Microsoft.Web.WebView2.Core.CoreWebView2PointerInfo"
+              }
+            },
+            "parameters": []
+          },
+          {
+            "signature": "Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor Microsoft.Web.WebView2.Core.CoreWebView2Environment::CreateDiagnosticMonitor()",
+            "name": "CreateDiagnosticMonitor",
+            "return": {
+              "type": {
+                "name": "Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor"
               }
             },
             "parameters": []
