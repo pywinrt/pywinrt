@@ -1581,13 +1581,13 @@
         },
         "webview2": {
             "forward": {
-                "": 31,
+                "": 32,
                 "f8": 10,
                 "i8": 1,
                 "i8p": 2,
                 "i8pp": 1,
-                "p": 738,
-                "pp": 215,
+                "p": 744,
+                "pp": 218,
                 "ppp": 51,
                 "pppp": 22,
                 "ppppp": 3,
@@ -1598,7 +1598,7 @@
                 "{f4f4f4f4}pp": 1,
                 "{f4f4}": 5,
                 "{f4f4}p": 1,
-                "{i8}": 76,
+                "{i8}": 77,
                 "{u1u1u1u1}": 2
             },
             "reverse": [
@@ -1641,7 +1641,7 @@
                 ]
             },
             "implementable_interfaces": 68,
-            "delegates": 74
+            "delegates": 75
         },
         "winrt": {
             "forward": {

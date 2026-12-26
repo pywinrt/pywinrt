@@ -29,6 +29,8 @@ __all__ = [
     "CoreWebView2ContextMenuTargetKind",
     "CoreWebView2CookieSameSiteKind",
     "CoreWebView2DefaultDownloadDialogCornerAlignment",
+    "CoreWebView2DiagnosticCategory",
+    "CoreWebView2DiagnosticScope",
     "CoreWebView2DownloadInterruptReason",
     "CoreWebView2DownloadState",
     "CoreWebView2FaviconImageFormat",
@@ -97,6 +99,8 @@ __all__ = [
     "CoreWebView2DedicatedWorkerCreatedEventArgs",
     "CoreWebView2DevToolsProtocolEventReceivedEventArgs",
     "CoreWebView2DevToolsProtocolEventReceiver",
+    "CoreWebView2DiagnosticMonitor",
+    "CoreWebView2DiagnosticReceivedEventArgs",
     "CoreWebView2DownloadOperation",
     "CoreWebView2DownloadStartingEventArgs",
     "CoreWebView2Environment",
@@ -218,6 +222,14 @@ class CoreWebView2DefaultDownloadDialogCornerAlignment(enum.IntEnum):
     TOP_RIGHT = 1
     BOTTOM_LEFT = 2
     BOTTOM_RIGHT = 3
+
+class CoreWebView2DiagnosticCategory(enum.IntEnum):
+    NETWORK_REQUEST = 0
+
+class CoreWebView2DiagnosticScope(enum.IntEnum):
+    WEBVIEW = 0
+    PROFILE = 1
+    ENVIRONMENT = 2
 
 class CoreWebView2DownloadInterruptReason(enum.IntEnum):
     NONE = 0
@@ -1601,6 +1613,38 @@ class CoreWebView2DevToolsProtocolEventReceiver(winrt.system.Object):
     def remove_dev_tools_protocol_event_received(self, token: windows_foundation.EventRegistrationToken, /) -> None: ...
 
 @typing.final
+class CoreWebView2DiagnosticMonitor(winrt.system.Object):
+    def __new__(cls, _: typing.Never, /) -> typing.Self:
+        """WinRT gives this class no constructor; an instance comes from a method or property that returns one."""
+    # System.Void Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor::Close()
+    def close(self) -> None: ...
+    # System.Void Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor::RemoveDiagnosticFilter(Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory)
+    def remove_diagnostic_filter(self, category: CoreWebView2DiagnosticCategory, /) -> None: ...
+    # System.Void Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor::SetDiagnosticFilter(Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory,System.String)
+    def set_diagnostic_filter(self, category: CoreWebView2DiagnosticCategory, json_filter: str, /) -> None: ...
+    # Windows.Foundation.EventRegistrationToken Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor::add_DiagnosticReceived(Windows.Foundation.TypedEventHandler`2<Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor,Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs>)
+    def add_diagnostic_received(self, handler: windows_foundation.TypedEventHandler[CoreWebView2DiagnosticMonitor, CoreWebView2DiagnosticReceivedEventArgs], /) -> windows_foundation.EventRegistrationToken: ...
+    # System.Void Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor::remove_DiagnosticReceived(Windows.Foundation.EventRegistrationToken)
+    def remove_diagnostic_received(self, token: windows_foundation.EventRegistrationToken, /) -> None: ...
+
+@typing.final
+class CoreWebView2DiagnosticReceivedEventArgs(winrt.system.Object):
+    def __new__(cls, _: typing.Never, /) -> typing.Self:
+        """WinRT gives this class no constructor; an instance comes from a method or property that returns one."""
+    # Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticCategory Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs::get_Category()
+    @_property
+    def category(self) -> CoreWebView2DiagnosticCategory: ...
+    # System.String Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs::get_DetailsAsJson()
+    @_property
+    def details_as_json(self) -> str: ...
+    # Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticScope Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs::get_Scope()
+    @_property
+    def scope(self) -> CoreWebView2DiagnosticScope: ...
+    # System.Int64 Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticReceivedEventArgs::get_Timestamp()
+    @_property
+    def timestamp(self) -> winrt.system.Int64: ...
+
+@typing.final
 class CoreWebView2DownloadOperation(winrt.system.Object):
     def __new__(cls, _: typing.Never, /) -> typing.Self:
         """WinRT gives this class no constructor; an instance comes from a method or property that returns one."""
@@ -1721,6 +1765,8 @@ class CoreWebView2Environment(winrt.system.Object, metaclass=CoreWebView2Environ
     def create_core_webview2_controller_options(self) -> CoreWebView2ControllerOptions: ...
     # Microsoft.Web.WebView2.Core.CoreWebView2PointerInfo Microsoft.Web.WebView2.Core.CoreWebView2Environment::CreateCoreWebView2PointerInfo()
     def create_core_webview2_pointer_info(self) -> CoreWebView2PointerInfo: ...
+    # Microsoft.Web.WebView2.Core.CoreWebView2DiagnosticMonitor Microsoft.Web.WebView2.Core.CoreWebView2Environment::CreateDiagnosticMonitor()
+    def create_diagnostic_monitor(self) -> CoreWebView2DiagnosticMonitor: ...
     # Microsoft.Web.WebView2.Core.CoreWebView2FindOptions Microsoft.Web.WebView2.Core.CoreWebView2Environment::CreateFindOptions()
     def create_find_options(self) -> CoreWebView2FindOptions: ...
     # Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings Microsoft.Web.WebView2.Core.CoreWebView2Environment::CreatePrintSettings()
