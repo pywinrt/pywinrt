@@ -13,6 +13,9 @@ changelog](../../runtime/CHANGELOG.md). The releases before v4.0 are in the
 
 ## [Unreleased]
 
+### Added
+- The diagnostic API, `CoreWebView2Environment.create_diagnostic_monitor()`.
+
 ### Changed
 - Updated WebView2 to [1.0.4443.33][WebView2 1.0.4443.33], from 1.0.4402.50.
 
