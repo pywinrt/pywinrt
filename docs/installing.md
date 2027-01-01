@@ -40,10 +40,10 @@ The page of a package on PyPI lists the modules it provides.
 
 Some APIs that bridge WinRT and Win32 are packages of their own too, named for
 the namespace they extend, such as `winrt-Windows.Graphics.Capture.Interop`. So
-are the Windows App SDK's bootstrapper,
-`winrt-Microsoft.WindowsAppRuntime.Bootstrap`, and the
-WebView2 runtime component, `winrt-Microsoft.Web.WebView2.Dll`. Their modules
-are in the [API reference](api/index.md).
+are the Windows App SDK's bootstrapper, in
+`winrt-Microsoft.WindowsAppRuntime.Bootstrap`, and the WebView2 DLL,
+`Microsoft.Web.WebView2.Core.dll`, in `winrt-Microsoft.Web.WebView2.Dll`. Their
+modules are in the [API reference](api/index.md).
 
 ## A package that is not installed
 
