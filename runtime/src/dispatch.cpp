@@ -133,25 +133,13 @@ namespace py::interp
         member_site make_site(
             member_desc const& member, overload_desc const& overload) noexcept
         {
-            uint32_t flags{};
-
-            if (member.is_static)
-            {
-                flags |= site_is_static;
-            }
-
-            if (member.kind == table::group_kind::constructor)
-            {
-                flags |= site_is_constructor;
-            }
-
             return {
                 kind_of(member),
                 overload.in_count,
                 type_of(member, overload),
                 name_of(member, overload),
                 overload.iface_name,
-                flags};
+                member.is_static};
         }
 
         /**
@@ -805,16 +793,7 @@ namespace py::interp
         if (hr != 0)
         {
             auto const site = make_site(*member, *overload);
-
-            try
-            {
-                winrt::check_hresult(hr);
-            }
-            catch (...)
-            {
-                to_PyErr(&site);
-            }
-
+            set_hresult_error(hr, &site);
             return nullptr;
         }
 
@@ -974,16 +953,7 @@ namespace py::interp
             }
 
             auto const site = make_site(*failed_member, *failed);
-
-            try
-            {
-                winrt::check_hresult(hr);
-            }
-            catch (...)
-            {
-                to_PyErr(&site);
-            }
-
+            set_hresult_error(hr, &site);
             return nullptr;
         }
 
@@ -1215,28 +1185,16 @@ namespace py::interp
 
             if (!available)
             {
-                throw_member_not_available(
-                    kind_of(member),
-                    type_of(member, overload),
-                    name_of(member, overload),
-                    overload.iface_name,
-                    overload.in_count);
+                set_member_not_available_error(make_site(member, overload));
+                return nullptr;
             }
 
-            if (hr != 0)
+            if (hr < 0)
             {
                 auto const site = make_site(member, overload);
-
-                try
-                {
-                    winrt::check_hresult(hr);
-                }
-                catch (...)
-                {
-                    to_PyErr(&site);
-                    release_queried();
-                    return nullptr;
-                }
+                set_hresult_error(hr, &site);
+                release_queried();
+                return nullptr;
             }
 
             release_queried();

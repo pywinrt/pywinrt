@@ -103,8 +103,3 @@ namespace py::interp
     PyObject* runtime_class_name_of(
         winrt::Windows::Foundation::IInspectable object) noexcept;
 } // namespace py::interp
-
-namespace py
-{
-    bool unwrap_object(PyObject* obj, winrt::guid const& iid, void** result) noexcept;
-} // namespace py

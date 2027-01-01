@@ -115,17 +115,10 @@ namespace
         auto const hr
             = static_cast<::IUnknown*>(winrt::get_abi(value))
                   ->QueryInterface(*static_cast<winrt::guid const*>(info.guid), &abi);
-        if (hr != 0)
+        if (hr < 0)
         {
-            try
-            {
-                winrt::check_hresult(hr);
-            }
-            catch (...)
-            {
-                py::to_PyErr();
-                return nullptr;
-            }
+            py::set_hresult_error(hr);
+            return nullptr;
         }
 
         return py::interp::wrap_abi(info.py_type.get(), abi);
